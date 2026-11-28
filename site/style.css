@@ -414,3 +414,4 @@ body{font-size:16px}
 .winwrap{border-radius:22px;box-shadow:0 30px 80px -20px rgba(79,107,255,.35)}
 }
 @media(max-width:700px){.hero-t h1{font-size:45px!important}}
+@media(min-width:961px){.pin>.scene{position:absolute;inset:0}.pin>.caps{position:absolute}.pin>.hero-t{position:absolute}}
