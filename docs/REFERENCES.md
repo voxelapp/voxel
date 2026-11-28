@@ -44,3 +44,10 @@ Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyle
 | Preline | Custom licence (not an SPDX one), not reviewed in full | Not used | |
 | Dribbble freebies | Per-shot terms | Reference for mood only, nothing copied | |
 | Framer Marketplace SaaS templates, https://www.framer.com/marketplace/templates/categories/saas/ | Framer Community terms: free templates carry a limited commercial licence, no redistribution or republishing of the template, and templates live inside Framer with no code export (https://www.framer.com/legal/community-terms) | Not used as code. Reference for layout and pacing only | Voxel is public AGPL, so a Framer template cannot be included or republished |
+| shadcn-admin, https://github.com/satnaing/shadcn-admin | MIT | Reference for app dashboard cards, tabs and sidebar density | Live demo reviewed |
+| TailAdmin free, https://github.com/TailAdmin/free-react-tailwind-admin-dashboard | MIT | Reference for stats cards and chart layout | Live demo reviewed |
+| Flowbite admin dashboard, https://github.com/themesberg/flowbite-admin-dashboard | MIT | Reference | |
+| Tailwind Toolbox landing page, https://github.com/tailwindtoolbox/Landing-Page | MIT | Reference for section order | |
+| Heroicons, Tabler Icons, Phosphor, Octicons | MIT | Icon alternatives if Lucide gaps appear | |
+| Lucide, https://github.com/lucide-icons/lucide | ISC (plus MIT for Feather-derived icons), already used in the app | Icons | GitHub shows no single SPDX id; the licence file has both notices |
+| Radix Colors, https://github.com/radix-ui/colors | MIT | Reference for accessible neutral scales | |
