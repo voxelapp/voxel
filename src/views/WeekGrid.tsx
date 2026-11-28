@@ -4,7 +4,7 @@ import { CalEvent, Cal, Item } from '../shared/types'
 import { addEvent, patchEvent, deleteEvent } from '../data/events'
 import { fmtH } from '../data/time'
 
-const HOUR = 56, H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
+const HOUR = 80, H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '')
 const fmtDay = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString('en-US', o)
 interface Props { days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]

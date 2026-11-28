@@ -16,6 +16,8 @@ import { useCycleDriver } from './data/cycle'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
+import { Wordmark } from './ui/Mark'
+import { About } from './ui/About'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
 import { addFiles } from './data/files'
@@ -61,13 +63,19 @@ function App() {
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragover', over); window.removeEventListener('dragleave', leave); window.removeEventListener('drop', drop) }
   }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2400); return () => clearTimeout(t) } }, [toast])
+  const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
+  const toggleSb = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
+  const frameless = !!(window as any).slate?.frameless
+  useEffect(() => { document.documentElement.classList.toggle('has-tb', frameless) }, [frameless])
   const wing = wings.find(w => w.id === wingId)
   if (!wing) return <div className="boot"><i className="logo" /></div>
   const data = { repos, items, wings, wing, reloadWings, capture: () => setOv('cap'), search: () => setOv('cmd') }
   return (
     <DataCtx.Provider value={data}>
-      <div className="backdrop"><i /><i /><i /></div>
-      <div className="app">
+      <button className="sbtoggle" title="Toggle sidebar (Ctrl+B)" onClick={toggleSb}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg></button>
+      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}</div>}
+      <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">
           <div className="panes"><div className={"pane-a" + (split ? " has-split" : "")} style={split ? { flex: `0 0 ${splitW * 100}%` } : undefined}>
@@ -82,7 +90,7 @@ function App() {
           <PlayerBar />
         </main>
       </div>
-      <SyncDialog /><AskHost />
+      <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
       {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}

@@ -3,8 +3,8 @@ const path = require('path')
 if (!app.requestSingleInstanceLock()) app.quit()
 let win
 function create() {
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 980, minHeight: 640, backgroundColor: '#0a0a0a', title: require('../brand.json').name, show: false,
-    autoHideMenuBar: true, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.cjs') } })
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 980, minHeight: 640, backgroundColor: '#191919', title: require('../brand.json').name, show: false,
+    autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#191919', symbolColor: '#b4b4b4', height: 36 }, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.cjs') } })
   Menu.setApplicationMenu(null)
   win.once('ready-to-show', () => win.show())
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' } })
