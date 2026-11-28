@@ -1,66 +1,67 @@
 {
  "updated": "2026-11-28T07:51:10Z",
- "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
+ "summary": "Voxel is a study planner first and a notes app second. Study planning, tracking and the Cobalt look are shipped on Windows; the current work is a flatter structure where subjects are tags, then a polish pass.",
  "milestone": {
-  "name": "Study planning and tracking",
+  "name": "One flat workspace and polish",
   "steps": [
    {
-    "t": "Planner-first Home with quick add",
+    "t": "Study planning and tracking: exams, syllabus, tests, reminders",
     "s": "done"
    },
    {
-    "t": "Focus timer with session summary",
+    "t": "Windows installer with auto-update (v0.1.9)",
     "s": "done"
    },
    {
-    "t": "Themes: Notion Dark, OLED Black, Light",
+    "t": "Cobalt brand theme: Dark, Black, Light",
     "s": "done"
    },
    {
-    "t": "Windows installer and auto-update",
+    "t": "First-run onboarding and tour",
     "s": "done"
    },
    {
-    "t": "Reminders and notifications",
+    "t": "README and project docs",
     "s": "done"
    },
    {
-    "t": "Multi-exam countdowns",
-    "s": "done"
-   },
-   {
-    "t": "Syllabus tracker",
-    "s": "done"
-   },
-   {
-    "t": "Test mode",
-    "s": "done"
-   },
-   {
-    "t": "Daily-note link in the planner",
-    "s": "done"
-   },
-   {
-    "t": "Templates and PDF export",
+    "t": "Flat structure: subjects as tags with a filter, not separate spaces",
     "s": "now"
+   },
+   {
+    "t": "Timed practice for multi-subject papers",
+    "s": "now"
+   },
+   {
+    "t": "Polish: app-wide motion, restyled controls, free-element sweep",
+    "s": "todo"
+   },
+   {
+    "t": "Landing page redesign",
+    "s": "todo"
+   },
+   {
+    "t": "Second brain: linked knowledge view",
+    "s": "todo"
    }
   ]
  },
  "inProgress": [
   {
-   "t": "Note templates and PDF export",
-   "d": "Start notes from a template; export a note or a revision pack as PDF"
+   "t": "Flat workspace",
+   "d": "Subject filter on Home, Notes, Tasks, Tests, Syllabus, Calendar"
   },
   {
-   "t": "Release v0.1.4",
-   "d": "Windows build running"
+   "t": "Multi-subject timed practice",
+   "d": "Sections per subject with a per-subject breakdown that feeds the test tracker"
   }
  ],
  "next": [
+  "Polish pass: smooth motion everywhere, custom date and select controls",
+  "Landing page redesign",
+  "Second brain",
   "Android build",
-  "macOS build",
-  "Site refresh",
-  "Quality pass on every screen"
+  "macOS build"
  ],
  "now": {
   "t": "Polish pass: clear-sample fix, sidebar animation",
