@@ -23,6 +23,7 @@ export function About() {
       <h2>{BRAND.name}</h2>
       <p className="muted">One quiet place for everything you study.</p>
       <div className="about-v">Version {VERSION}</div>
+      <div className="about-links"><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-welcome')) }}>Welcome screens</button></div>
       <div className="themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={th === t.id} className={'tsw ' + t.id + (th === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setTh(t.id) }}><i />{t.label}</button>)}</div>
       <div className="remset"><label className="rs-row"><span>Reminders</span><input type="checkbox" className="sw" role="switch" checked={rem.on} onChange={e => upd({ on: e.target.checked })} /></label>
         {rem.on && <><label className="rs-row"><span>Events, minutes before</span><select value={rem.eventLead} onChange={e => upd({ eventLead: +e.target.value })}>{[0, 5, 10, 15, 30, 60].map(n => <option key={n} value={n}>{n || 'At start'}</option>)}</select></label>

@@ -75,8 +75,12 @@ export async function seedIfEmpty(r: Repos) {
   r.notify(); window.dispatchEvent(new Event('palace-events')); window.dispatchEvent(new Event('palace-time'))
 }
 export async function clearSample(r: Repos) {
-  const all = await r.db.items.toArray()
-  for (const i of all) if (i.data?.sample && !i.deletedAt) await r.items.remove(i.id)
+  const now = Date.now(), all = (await r.db.items.toArray()).filter(i => i.data?.sample && !i.deletedAt)
+  await r.db.transaction('rw', r.db.items, r.db.outbox, async () => {
+    await r.db.items.bulkPut(all.map(i => ({ ...i, deletedAt: now, updatedAt: now })))
+    await r.db.outbox.bulkAdd(all.map(i => ({ table: 'items' as const, rowId: i.id, op: 'upsert' as const, at: now })))
+  })
+  r.notify()
   await r.db.events.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-events'))
   await r.db.time.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-time'))
 }

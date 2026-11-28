@@ -9,12 +9,31 @@ function create() {
   win.once('ready-to-show', () => win.show())
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' } })
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url) } })
+  if (process.env.VOXEL_FLOW) {
+    win.setAlwaysOnTop(true, 'screen-saver'); const dir = process.env.VOXEL_FLOW; fs.mkdirSync(dir, { recursive: true })
+    win.webContents.once('did-finish-load', async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms)); const js = c => win.webContents.executeJavaScript(c)
+      const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
+      const click = t => js(`(()=>{const e=[...document.querySelectorAll('.onb button')].find(b=>b.textContent.trim()==='${t}'); if(e) e.click()})()`)
+      try {
+        await w(7000); win.focus()
+        for (let k = 1; k <= 5; k++) { await shot('o' + k); await click('Next'); await w(700) }
+        await js(`(()=>{const i=document.querySelector('.ob-f input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'Alex'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+        await click('Physics'); await click('Chemistry'); await click('Maths'); await w(400); await shot('o6_prefs')
+        await click('Continue'); await w(800); await shot('o7_done')
+        await click('Show me around'); await w(1800)
+        for (let k = 1; k <= 9; k++) { await shot('tour' + k); const fin = await js(`/That is the tour/.test(document.querySelector('.tour-tip b')?.textContent||'')`); if (fin) break; await js(`document.querySelector('.tt-f .btn.primary').click()`); await w(1300) }
+        await js(`[...document.querySelectorAll('.tt-f button')].find(b=>/Clear sample/.test(b.textContent))?.click()`); await w(2500); await shot('after_clear')
+      } catch (e) { fs.writeFileSync(path.join(dir, 'error.txt'), String(e)) }
+      app.quit()
+    })
+  }
   if (process.env.VOXEL_SHOTS) {
     win.setAlwaysOnTop(true, 'screen-saver'); const fs = require('fs'); const dir = process.env.VOXEL_SHOTS; fs.mkdirSync(dir, { recursive: true })
     win.webContents.once('did-finish-load', async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)); const js = c => win.webContents.executeJavaScript(c)
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
-      await w(6000); win.focus(); await shot('1_home')
+      await js(`localStorage.setItem('voxel.welcome','1');localStorage.setItem('voxel.tour','1');location.reload()`); await w(7000); win.focus(); await shot('1_home')
       for (const [v, n] of [['Calendar', '2_calendar'], ['Focus', '3_focus'], ['Tasks', '4_tasks'], ['Notes', '5_notes'], ['Syllabus', '7_syllabus'], ['Tests', '8_tests']]) {
         await js(`[...document.querySelectorAll('.nav button')].find(e=>e.textContent.includes('${v}')).click()`); await w(1200); await shot(n)
       }

@@ -48,3 +48,6 @@ Tests now has two tabs. Tracker holds every test as a goal item with data.kind '
 
 ## App icon and title bar
 electron-builder skips icon stamping when signAndEditExecutable is false, so the exe kept the Electron icon. An afterPack step now stamps the Voxel icon and version info with rcedit, the window sets its own icon and an explicit app user model id (so the taskbar groups and labels it correctly), and icon.ico carries 16 to 256 px. On Windows a drag region swallows clicks on controls underneath, which made the collapsed-sidebar toggle unclickable. The drag area now starts to the right of the wordmark and toggle.
+
+## First run
+A new profile opens a welcome sequence: five illustrated screens (plan, track, measure, focus), a preferences step (name, theme, subjects, optional official syllabi, whether to show sample content) and a finish screen, then an optional guided tour that spotlights the sidebar, search, capture, exam countdowns, syllabus, tests, focus and spaces. Skip is available everywhere. The name is stored on the device only. Sample content is clearly labelled, can be switched off during setup, cleared in one click from the Home banner or the command palette, and the tour ends by offering to clear it. About has "Take the tour" and "Welcome screens" to replay both. Clearing sample content is a single bulk write.

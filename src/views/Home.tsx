@@ -5,10 +5,12 @@ import { useUI } from '../store'
 import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
 import { parseTaskInput, useEvents } from '../data/events'
+import { userName } from '../data/onboard'
 import { upcomingExams, daysText } from '../data/exams'
 import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
+import { askConfirm } from '../ui/Ask'
 import { CheckSquare, FileText } from 'lucide-react'
 
 export function Home() {
@@ -20,7 +22,7 @@ export function Home() {
   const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   const mine = items.filter(i => !i.deletedAt && i.wingId === wing.id)
   const notes = mine.filter(i => i.type === 'note'), open = mine.filter(i => i.type === 'task' && i.status !== 'done')
-  const h = new Date().getHours(); const greet = h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+  const h = new Date().getHours(); const nm = userName(), greet = (h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm : '')
   const upnext = [...open].sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15)).slice(0, 6)
   const overdue = open.filter(t => t.dueAt && isOverdue(t.dueAt, false)).length, today = open.filter(t => t.dueAt && dueLabel(t.dueAt) === 'Today').length
   const pinned = notes.filter(n => n.pinned)
@@ -63,7 +65,7 @@ export function Home() {
           <section className="side-card"><span className="eyebrow">Tasks</span><a className="cardgo" onClick={() => useUI.getState().goTasks('all')}>All tasks</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => useUI.getState().goTasks('all')}><b>{open.length}</b><span>Open</span></button><button className="fact" onClick={() => useUI.getState().goTasks('today')}><b>{today}</b><span>Due today</span></button><button className="fact" onClick={() => useUI.getState().goTasks('overdue')}><b style={overdue ? { color: 'var(--danger)' } : undefined}>{overdue}</b><span>Overdue</span></button></div></section>
           {pinned.length > 0 && <section className="side-card"><span className="eyebrow">Pinned</span>{pinned.map(n => <div key={n.id} className="row" style={{ padding: '10px 0', borderBottom: 0 }} onClick={() => useUI.getState().open(n.id)}><Pin size={14} color="var(--ink-3)" /><div className="tx"><div className="tt">{n.title}</div></div></div>)}</section>}
-          {sample && <div className="tipline">Showing sample content in {spaceName(wing.id)} and other spaces. <a style={{ color: 'var(--blue)', cursor: 'pointer', fontWeight: 700 }} onClick={() => clearSample(repos)}>Clear it</a></div>}
+          {sample && <div className="tipline">Showing sample content in {spaceName(wing.id)} and other spaces. <button className="btn sm" style={{ marginLeft: 8 }} onClick={async () => { if (await askConfirm('Delete all sample notes, tasks, exams and focus history? Your own content is kept.', 'Clear sample content')) clearSample(repos) }}>Clear sample content</button></div>}
         </aside>
       </div></div>
     </div>

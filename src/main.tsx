@@ -19,6 +19,9 @@ import { SyncDialog } from './ui/SyncDialog'
 import { Wordmark } from './ui/Mark'
 import { SyllabusView } from './views/Syllabus'
 import { TestsView } from './views/Tests'
+import { Onboarding } from './ui/Onboarding'
+import { Tour } from './ui/Tour'
+import { needsWelcome, needsTour } from './data/onboard'
 import { useReminders } from './data/reminders'
 import { useEvents } from './data/events'
 import { TimerChip, StopSummary } from './ui/FocusBits'
@@ -72,6 +75,9 @@ function App() {
   const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
   const toggleSb = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
+  const [welcome, setWelcome] = useState(needsWelcome), [tour, setTour] = useState(false)
+  useEffect(() => { if (!welcome && needsTour()) setTour(true) }, [welcome])
+  useEffect(() => { const w = () => setWelcome(true), t = () => setTour(true); window.addEventListener('vx-welcome', w); window.addEventListener('vx-tour', t); return () => { window.removeEventListener('vx-welcome', w); window.removeEventListener('vx-tour', t) } }, [])
   const frameless = !!(window as any).slate?.frameless
   useEffect(() => { document.documentElement.classList.toggle('has-tb', frameless) }, [frameless])
   const { events: remEvents } = useEvents()
@@ -104,6 +110,8 @@ function App() {
       <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
+      {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); if (w) setWing(w); setWelcome(false); useUI.getState().go('home') }} />}
+      {tour && !welcome && <Tour repos={repos} hasSample={items.some(i => !i.deletedAt && i.data?.sample)} onClose={() => setTour(false)} />}
       {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
       {ov === 'cap' && <QuickCapture repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
     </DataCtx.Provider>
