@@ -1,4 +1,5 @@
 import { BRAND } from '../brand'
+import { NumberField } from '../ui/Controls'
 import { askConfirm } from '../ui/Ask'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Layers, Play, Settings2, Trash2, Pencil, X, ArrowLeft, Undo2 } from 'lucide-react'
@@ -78,7 +79,7 @@ function DeckPage({ deck }: { deck: Deck }) {
   useEffect(() => setNm(deck.name), [deck.id])
   const q = buildQueue(cards, reviews, deck.conf); const notes = [...new Map(cards.sort((a, b) => a.createdAt - b.createdAt).map(c => [c.noteId, c])).values()].reverse()
   const setConf = (p: Partial<typeof DEFAULT_CONF>) => updateDeck(deck.id, { conf: { ...deck.conf, ...p } })
-  const num = (k: 'newPerDay' | 'reviewCap', lbl: string) => <label className="fld inl"><span>{lbl}</span><input type="number" min={0} max={9999} value={deck.conf[k]} onChange={e => setConf({ [k]: Math.max(0, +e.target.value || 0) })} /></label>
+  const num = (k: 'newPerDay' | 'reviewCap', lbl: string) => <label className="fld inl"><span>{lbl}</span><NumberField min={0} max={9999} value={deck.conf[k]} onChange={v => setConf({ [k]: Math.max(0, +v || 0) })} label={lbl} /></label>
   return <div className="view cards">
     <header className="head"><button className="iconbtn" aria-label="Back to decks" onClick={() => open(null)}><ArrowLeft size={16} /></button>
       <div style={{ minWidth: 0 }}><input className="deck-title" value={nm} onChange={e => setNm(e.target.value)} onBlur={() => nm.trim() && nm !== deck.name && updateDeck(deck.id, { name: nm.trim() })} onKeyDown={e => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} /><div className="sub">{cards.length} cards · {q.counts.new} new · {q.counts.learn} learning · {q.counts.due} to review today</div></div>

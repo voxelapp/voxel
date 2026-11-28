@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Select } from './Controls'
 import { X } from 'lucide-react'
 import { useUI, SplitSpec } from '../store'
 import { useData } from '../ctx'
@@ -28,9 +29,9 @@ export function SplitPane() {
     <div className="split-div" role="separator" aria-orientation="vertical" onPointerDown={drag} onDoubleClick={() => setSplitW(.5)} />
     <div className="pane-b" ref={ref}>
       <div className="sp-h">
-        <select value={split.kind} onChange={e => setSplit({ kind: e.target.value as any })} aria-label="Pane content">{KINDS.map(k => <option key={k.v} value={k.v} disabled={mainKind[view] === k.v}>{k.label}</option>)}</select>
-        {split.kind === 'note' && <select value={note?.id ?? ''} onChange={e => setSplit({ kind: 'note', id: e.target.value })} aria-label="Note">{notes.map(n => <option key={n.id} value={n.id}>{n.title || 'Untitled'}</option>)}</select>}
-        {split.kind === 'file' && <select value={file?.id ?? ''} onChange={e => setSplit({ kind: 'file', id: e.target.value })} aria-label="File">{files.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select>}
+        <Select value={split.kind} onChange={v => setSplit({ kind: v as any })} options={KINDS.filter(k => mainKind[view] !== k.v).map(k => ({ value: k.v, label: k.label }))} label="Pane content" />
+        {split.kind === 'note' && <Select value={note?.id ?? ''} onChange={v => setSplit({ kind: 'note', id: v })} options={notes.map(n => ({ value: n.id, label: n.title || 'Untitled' }))} label="Note" />}
+        {split.kind === 'file' && <Select value={file?.id ?? ''} onChange={v => setSplit({ kind: 'file', id: v })} options={files.map(f => ({ value: f.id, label: f.name }))} label="File" />}
         <span style={{ flex: 1 }} /><button className="iconbtn" aria-label="Close split" title="Close split (Ctrl+\)" onClick={() => setSplit(null)}><X size={15} /></button></div>
       <div className="sp-b">
         {split.kind === 'note' && (note ? <Editor key={note.id} item={note} /> : <div className="empty"><b>No notes yet</b></div>)}

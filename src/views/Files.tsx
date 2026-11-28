@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Select } from '../ui/Controls'
 import { Columns2, Paperclip, Search, Upload, Trash2, Download, Link2, Music2, LayoutGrid, List as ListIc, X } from 'lucide-react'
 import { FileThumb } from './FileThumb'
 import { addFiles, removeFile, linkFile, useFiles, kind, size } from '../data/files'
@@ -56,7 +57,7 @@ export function Files() {
           {cur ? <>
             <div className="viewer-h"><div className="tx" style={{ minWidth: 0 }}><b className="vt">{cur.name}</b><span className="meta-s">{size(cur.size)} · added {ago(cur.createdAt)}</span></div>
               <span className="sp" style={{ flex: 1 }} />
-              <label className="link-pick"><Link2 size={14} /><select value={cur.itemId ?? ''} onChange={e => linkFile(cur.id, e.target.value || null)} aria-label="Linked to"><option value="">Not linked</option>{notes.map(n => <option key={n.id} value={n.id}>{(n.type === 'task' ? 'Task: ' : 'Note: ') + (n.title || 'Untitled')}</option>)}</select></label>
+              <label className="link-pick"><Link2 size={14} /><Select value={cur.itemId ?? ''} onChange={v => linkFile(cur.id, v || null)} options={[{ value: '', label: 'Not linked' }, ...notes.map(n => ({ value: n.id, label: (n.type === 'task' ? 'Task: ' : 'Note: ') + (n.title || 'Untitled') }))]} label="Linked to" /></label>
               {linked && <button className="btn sm" onClick={() => useUI.getState().open(linked.id)}>Open {linked.type}</button>}
               <button className="iconbtn" aria-label="Open in split view" title="Open in split view" onClick={() => useUI.getState().setSplit({ kind: 'note' })}><Columns2 size={16} /></button>
               <button className="iconbtn" aria-label="Save a copy" title="Save a copy" onClick={save}><Download size={16} /></button>
