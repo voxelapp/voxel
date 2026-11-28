@@ -906,3 +906,7 @@ input[type=checkbox].sw:checked::after{transform:translateX(14px);background:#ff
 .sy-ta{width:100%;min-height:200px;background:var(--raised);border:1px solid var(--hair);border-radius:8px;padding:11px;color:var(--ink);font:13.5px/1.5 var(--ui);resize:vertical}
 .sy-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 .lv.l2::after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid var(--on-accent,#191919);border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pbtn{cursor:pointer;border:1px solid var(--hair);background:var(--raised);color:var(--ink);padding:6px 12px;border-radius:999px;font:500 13px var(--ui)}
+.pbtn:hover{border-color:var(--ink-3)}.pbtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sy-ta:disabled{opacity:.4}

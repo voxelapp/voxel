@@ -1,0 +1,231 @@
+[
+ {
+  "id": "cbse-12-physics",
+  "name": "CBSE Class XII Physics (Code 042)",
+  "sections": [
+   {
+    "name": "Electrostatics",
+    "topics": [
+     "Electric Charges and Fields",
+     "Electrostatic Potential and Capacitance"
+    ]
+   },
+   {
+    "name": "Current Electricity",
+    "topics": [
+     "Current Electricity"
+    ]
+   },
+   {
+    "name": "Magnetic Effects of Current and Magnetism",
+    "topics": [
+     "Moving Charges and Magnetism",
+     "Magnetism and Matter"
+    ]
+   },
+   {
+    "name": "Electromagnetic Induction and Alternating Currents",
+    "topics": [
+     "Electromagnetic Induction",
+     "Alternating Current"
+    ]
+   },
+   {
+    "name": "Electromagnetic waves",
+    "topics": [
+     "Electromagnetic Waves"
+    ]
+   },
+   {
+    "name": "Optics",
+    "topics": [
+     "Ray Optics and Optical Instruments",
+     "Wave Optics"
+    ]
+   },
+   {
+    "name": "Dual Nature of Radiation and Matter",
+    "topics": [
+     "Dual Nature of Radiation and Matter"
+    ]
+   },
+   {
+    "name": "Atoms and Nuclei",
+    "topics": [
+     "Atoms",
+     "Nuclei"
+    ]
+   },
+   {
+    "name": "Electronic Devices",
+    "topics": [
+     "Semiconductor Electronics: Materials, Devices and Simple Circuits"
+    ]
+   }
+  ],
+  "source": {
+   "name": "CBSE Academic Unit, curriculum 2025-26",
+   "url": "https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Physics_SrSec_2025-26.pdf",
+   "date": "2026-11-28"
+  }
+ },
+ {
+  "id": "cbse-12-chemistry",
+  "name": "CBSE Class XII Chemistry (Code 043)",
+  "sections": [
+   {
+    "name": "Units",
+    "topics": [
+     "Solutions",
+     "Electrochemistry",
+     "Chemical Kinetics",
+     "d and f Block Elements",
+     "Coordination Compounds",
+     "Haloalkanes and Haloarenes",
+     "Alcohols, Phenols and Ethers",
+     "Aldehydes, Ketones and Carboxylic Acids",
+     "Amines",
+     "Biomolecules"
+    ]
+   }
+  ],
+  "source": {
+   "name": "CBSE Academic Unit, curriculum 2025-26",
+   "url": "https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Chemistry_SrSec_2025-26.pdf",
+   "date": "2026-11-28"
+  }
+ },
+ {
+  "id": "cbse-12-maths",
+  "name": "CBSE Class XII Mathematics (Code 041)",
+  "sections": [
+   {
+    "name": "Relations and Functions",
+    "topics": [
+     "Relations and Functions",
+     "Inverse Trigonometric Functions"
+    ]
+   },
+   {
+    "name": "Algebra",
+    "topics": [
+     "Matrices",
+     "Determinants"
+    ]
+   },
+   {
+    "name": "Calculus",
+    "topics": [
+     "Continuity and Differentiability",
+     "Applications of Derivatives",
+     "Integrals",
+     "Application of the Integrals",
+     "Differential Equations"
+    ]
+   },
+   {
+    "name": "Vectors and Three-dimensional Geometry",
+    "topics": [
+     "Vectors",
+     "Three-dimensional Geometry"
+    ]
+   },
+   {
+    "name": "Linear Programming Problem",
+    "topics": [
+     "Linear Programming"
+    ]
+   },
+   {
+    "name": "Probability",
+    "topics": [
+     "Probability"
+    ]
+   }
+  ],
+  "source": {
+   "name": "CBSE Academic Unit, curriculum 2025-26",
+   "url": "https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Maths_SrSec_2025-26.pdf",
+   "date": "2026-11-28"
+  }
+ },
+ {
+  "id": "jee-main",
+  "name": "JEE Main Paper 1 (B.E./B.Tech.)",
+  "sections": [
+   {
+    "name": "Mathematics",
+    "topics": [
+     "Sets, Relations, and Functions",
+     "Complex Numbers and Quadratic Equations",
+     "Matrices and Determinants",
+     "Permutations and Combinations",
+     "Binomial Theorem and its Simple Applications",
+     "Sequence and Series",
+     "Limit, Continuity, and Differentiability",
+     "Integral Calculus",
+     "Differential Equations",
+     "Co-ordinate Geometry",
+     "Three Dimensional Geometry",
+     "Vector Algebra",
+     "Statistics and Probability",
+     "Trigonometry"
+    ]
+   },
+   {
+    "name": "Physics",
+    "topics": [
+     "Physics and Measurement",
+     "Kinematics",
+     "Laws of Motion",
+     "Work, Energy, and Power",
+     "Rotational Motion",
+     "Gravitation",
+     "Properties of Solids and Liquids",
+     "Thermodynamics",
+     "Kinetic Theory of Gases",
+     "Oscillations and Waves",
+     "Electrostatics",
+     "Magnetic Effects of Current and Magnetism",
+     "Electromagnetic Induction and Alternating Currents",
+     "Electromagnetic Waves",
+     "Optics",
+     "Dual Nature of Matter and Radiation",
+     "Atoms and Nuclei",
+     "Electronic Devices",
+     "Experimental Skills"
+    ]
+   },
+   {
+    "name": "Chemistry",
+    "topics": [
+     "Some Basic Concepts in Chemistry",
+     "Atomic Structure",
+     "Chemical Bonding and Molecular Structure",
+     "Chemical Thermodynamics",
+     "Solutions",
+     "Equilibrium",
+     "Redox Reactions and Electrochemistry",
+     "Chemical Kinetics",
+     "Classification of Elements and Periodicity in Properties",
+     "P- Block Elements",
+     "d - and f- Block Elements",
+     "Co-ordination Compounds",
+     "Purification and Characterisation of Organic Compounds",
+     "Some Basic Principles of Organic Chemistry",
+     "Hydrocarbons",
+     "Organic Compounds Containing Halogens",
+     "Organic Compounds Containing Oxygen",
+     "Organic Compounds Containing Nitrogen",
+     "Biomolecules",
+     "Principles Related to Practical Chemistry"
+    ]
+   }
+  ],
+  "source": {
+   "name": "NTA syllabus notice (JEE Main 2024 edition, latest PDF found)",
+   "url": "https://www.nta.ac.in/Download/Notice/Notice_20231102100841.pdf",
+   "date": "2026-11-28"
+  }
+ }
+]

@@ -5,6 +5,7 @@ import { askText, askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
 import { isSyllabus, sectionsOf, counts, nextLevel, parseOutline, newId, newSyllabusData, LEVELS, Section, SyllabusData } from '../data/syllabus'
 import type { Item } from '../shared/types'
+import PRESETS from '../data/presets.json'
 
 export function SyllabusView() {
   const { items, wing, repos } = useData()
@@ -17,7 +18,7 @@ export function SyllabusView() {
       <div className="scroll"><div className="syl">
         {list.map(s => <SyllabusCard key={s.id} item={s} />)}
         {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus in this space yet" hint="Paste your course outline and track every topic through to exam day." />}
-        {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs) => { await repos.items.create({ type: 'goal', title, wingId: wing.id, data: newSyllabusData(secs) as any }); setAdding(false) }} />}
+        {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}
       </div></div>
     </div>
   )
@@ -52,12 +53,16 @@ function SyllabusCard({ item }: { item: Item }) {
   </section>
 }
 
-function AddSyllabus({ onClose, onCreate }: { onClose: () => void; onCreate: (title: string, s: Section[]) => void }) {
-  const [title, setTitle] = useState(''), [text, setText] = useState('')
-  const secs = parseOutline(text), n = counts(secs).n
+function AddSyllabus({ onClose, onCreate }: { onClose: () => void; onCreate: (title: string, s: Section[], source?: SyllabusData['source']) => void }) {
+  const [title, setTitle] = useState(''), [text, setText] = useState(''), [pre, setPre] = useState<(typeof PRESETS)[number] | null>(null)
+  const secs = pre ? pre.sections.map(s => ({ id: newId(), name: s.name, topics: s.topics.map(t => ({ id: newId(), t, s: 0 as const })) })) : parseOutline(text), n = counts(secs).n
+  const pick = (p: (typeof PRESETS)[number] | null) => { setPre(p); if (p) setTitle(p.name) }
   return <section className="card syc"><h2>New syllabus</h2>
+    <div className="muted small" style={{ marginTop: 8 }}>Start from an official syllabus, or paste your own below</div>
+    <div className="presets">{PRESETS.map(p => <button key={p.id} className={'chip pbtn' + (pre?.id === p.id ? ' on' : '')} onClick={() => pick(pre?.id === p.id ? null : p)}>{p.name}</button>)}</div>
+    {pre && <div className="muted small">Source: <a className="lnk" href={pre.source.url} target="_blank" rel="noreferrer">{pre.source.name}</a>, checked {pre.source.date}. Check it against your own school or exam notice.</div>}
     <input className="sy-in" placeholder="Name, for example Biology Unit Plan" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
-    <textarea className="sy-ta" placeholder={'Paste your outline. Lines starting with # are sections, other lines are topics:\n\n# Cell biology\n- Membranes\n- Respiration\n# Genetics\n- Inheritance'} value={text} onChange={e => setText(e.target.value)} />
+    <textarea className="sy-ta" disabled={!!pre} placeholder={'Paste your outline. Lines starting with # are sections, other lines are topics:\n\n# Cell biology\n- Membranes\n- Respiration\n# Genetics\n- Inheritance'} value={text} onChange={e => setText(e.target.value)} />
     <div className="sy-foot"><span className="muted small">{n ? `${secs.length} sections, ${n} topics` : 'Nothing parsed yet'}</span>
-      <div><button className="btn" onClick={onClose}>Cancel</button> <button className="btn primary" disabled={!title.trim() || !n} onClick={() => onCreate(title.trim(), secs)}>Create</button></div></div></section>
+      <div><button className="btn" onClick={onClose}>Cancel</button> <button className="btn primary" disabled={!title.trim() || !n} onClick={() => onCreate(title.trim(), secs, pre?.source)}>Create</button></div></div></section>
 }
