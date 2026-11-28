@@ -1,129 +1,203 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxel · Study planner, tests and focus, built block by block</title>
+<title>Voxel: Plan, track and focus. Free, local-first, open source.</title>
 <meta name="description" content="Voxel is a free, local-first desktop app for planning a syllabus, logging tests and keeping a study streak. Open source.">
 <link rel="icon" href="logo.svg">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-serif-latin-400-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-latin-wght-normal.woff2">
 <link rel="stylesheet" href="style.css">
-</head><body id="top">
-<div class="frame">
-<i class="rail l"></i><i class="rail r"></i>
-
-<header class="nav"><div class="nav-in">
-<a class="brand" href="#top" aria-label="Voxel"><svg class="wmk" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></a>
-<nav><a href="#stack">How it works</a><a href="#features">Features</a><a href="#app">The app</a><a href="#local">Local-first</a><a href="#faq">FAQ</a></nav>
-<a class="btn sm" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe">Download</a>
+</head><body>
+<header class="top"><div class="w top-in">
+<a class="brand" href="#" aria-label="Voxel"><svg class="wmk" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></a>
+<nav><a href="#plan">Plan</a><a href="#track">Track</a><a href="#keys">Keyboard</a><a href="#local">Local-first</a><a href="#faq">FAQ</a></nav>
+<a class="btn pri" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe">Download</a>
 </div></header>
 
-<section class="hero sec" data-tag="01 · START">
-<div class="hero-copy">
-<p class="chip"><b></b>v0.1 · Windows · Free and open source</p>
-<h1>Plan your syllabus<br><span class="dim">block by block.</span></h1>
-<p class="lede">One calm desktop app for the whole study loop. Break a syllabus into chapters, schedule the week, log every test, keep the streak alive. Everything stays on your machine.</p>
-<div class="cta">
-<a class="btn pri" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe"><span>Download for Windows</span></a>
-<a class="btn" href="https://github.com/voxelapp/voxel"><span>View source</span></a>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="grid"></i><i class="dots"></i><svg class="waves" id="waves" viewBox="0 0 2400 600" preserveAspectRatio="none"></svg></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<section class="story" id="story">
+<div class="pin">
+<div class="hero-t" id="heroT">
+<h1><span class="ln"><span>Build your syllabus,</span></span><span class="ln"><span class="grad serif">one block at a time.</span></span></h1>
+<p class="lede">Every topic you master places a block on your tower. Syllabus, tasks, calendar, tests and focus in one local-first desktop app. This is the real interface: scroll, click a tower.</p>
+<div class="cta"><a class="btn pri lg glowbtn" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe">Download for Windows</a><a class="btn lg" href="https://github.com/voxelapp/voxel">View source</a></div>
+</div>
+<div class="caps" id="caps">
+<div class="cap-c" data-i="0"><span class="cn">01 / 06</span><h2>Your syllabus becomes a skyline.</h2><p>Every topic you master places a block on its subject's tower. Tall towers are covered. Stubs need you. Click a tower and watch it grow.</p></div>
+<div class="cap-c" data-i="1"><span class="cn">02 / 06</span><h2>Know exactly what is left.</h2><p>The topics behind the blocks. Tap a dot to move one from not started, to learning, to confident.</p></div>
+<div class="cap-c" data-i="2"><span class="cn">03 / 06</span><h2>One list for everything due.</h2><p>Tick things off. Filter by subject and the whole app narrows with you.</p></div>
+<div class="cap-c" data-i="3"><span class="cn">04 / 06</span><h2>Give every block a day.</h2><p>Tasks and events share one source, so the week grid is never out of date.</p></div>
+<div class="cap-c" data-i="4"><span class="cn">05 / 06</span><h2>Sit down and start.</h2><p>A timer tied to a subject. Every session is logged toward your streak.</p></div>
+<div class="cap-c" data-i="5"><span class="cn">06 / 06</span><h2>Measure, then adjust.</h2><p>Marks per paper, trends, and the weakest subject called out for you.</p></div>
+<div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="scene"><div class="winwrap" id="winwrap">
+<div class="win" id="win">
+<aside class="side">
+<div class="wbrand"><svg class="wmk" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></div>
+<div class="search"><svg class="i"><use href="#i-search"/></svg>Search<kbd>Ctrl K</kbd></div>
+<nav class="wnav" id="wnav">
+<button data-p="build" class="on"><svg class="i"><use href="#i-cube"/></svg>Build</button>
+<button data-p="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
+<button data-p="tasks"><svg class="i"><use href="#i-check"/></svg>Tasks<span class="n" id="taskN">6</span></button>
+<button data-p="cal"><svg class="i"><use href="#i-cal"/></svg>Calendar</button>
+<button data-p="focus"><svg class="i"><use href="#i-timer"/></svg>Focus</button>
+<button data-p="syl"><svg class="i"><use href="#i-list"/></svg>Syllabus</button>
+<button data-p="tests"><svg class="i"><use href="#i-clip"/></svg>Tests</button>
+</nav>
+<div class="sect">SUBJECTS</div>
+<div class="subs" id="subs">
+<button data-s="all" class="on"><i style="--c:#7a8296"></i>All subjects</button>
+<button data-s="bio"><i style="--c:#6f8fe0"></i>Biology</button>
+<button data-s="mat"><i style="--c:#4fb3a3"></i>Mathematics</button>
+<button data-s="phy"><i style="--c:#9a7fd6"></i>Physics</button>
+<button data-s="che"><i style="--c:#e0805c"></i>Chemistry</button>
+</div>
+<div class="sync">Sync: off</div>
+</aside>
+<main class="wmain">
+<div class="chiprow" id="chiprow"><button class="ch on" data-s="all">All subjects</button><button class="ch" data-s="bio"><i style="--c:#6f8fe0"></i>Biology</button><button class="ch" data-s="mat"><i style="--c:#4fb3a3"></i>Mathematics</button><button class="ch" data-s="phy"><i style="--c:#9a7fd6"></i>Physics</button><button class="ch" data-s="che"><i style="--c:#e0805c"></i>Chemistry</button></div>
+<div class="panes">
+<!-- BUILD -->
+<div class="pane on" data-pane="build">
+<div class="ph"><div><h2>Build</h2><p>Every topic you master places a block. <span class="subname">All subjects</span></p></div><div class="acts"><span class="btn sm"><b id="bCount">0</b>&nbsp;/&nbsp;<span id="bTotal">0</span>&nbsp;blocks</span></div></div>
+<div class="city"><svg id="towers" viewBox="0 0 760 520" role="img" aria-label="Isometric towers, one per subject. Each block is a topic."></svg>
+<div class="clegend"><span><i class="gh"></i>Not started</span><span><i class="ln"></i>Learning</span><span><i class="so"></i>Confident</span><em>Click a tower to build it up</em></div></div>
+</div>
+<!-- HOME -->
+<div class="pane" data-pane="home">
+<div class="ph"><div><h2>Good morning</h2><p>Saturday · <span class="subname">All subjects</span></p></div><div class="acts"><span class="btn sm">Start today's note</span><span class="btn sm blue">+ Capture <kbd>Ctrl N</kbd></span></div></div>
+<div class="two">
+<div>
+<div class="sect2">UP NEXT</div>
+<ul class="tl" data-list="home"></ul>
+</div>
+<div class="stack">
+<div class="card"><h3>EXAMS</h3>
+<div class="row"><div><b>Mock test 5</b><small>Fri, Dec 4</small></div><em>6 days</em></div>
+<div class="row"><div><b>Chemistry unit test</b><small>Thu, Dec 10</small></div><em>12 days</em></div>
+</div>
+<div class="card"><h3>SYLLABUS</h3>
+<div class="row"><div><b>Physics course outline</b></div><em class="pc" data-sub="phy">44%</em></div>
+<div class="row"><div><b>Biology unit plan</b></div><em class="pc" data-sub="bio">36%</em></div>
+</div>
+</div></div>
+</div>
+<!-- TASKS -->
+<div class="pane" data-pane="tasks">
+<div class="ph"><div><h2>Tasks</h2><p><span class="subname">All subjects</span> · <span id="openCount">6</span> open</p></div></div>
+<ul class="tl full" data-list="tasks"></ul>
+</div>
+<!-- CAL -->
+<div class="pane" data-pane="cal">
+<div class="ph"><div><h2>Calendar</h2><p>This week</p></div></div>
+<div class="wk" id="wk"></div>
+</div>
+<!-- FOCUS -->
+<div class="pane" data-pane="focus">
+<div class="ph"><div><h2>Focus</h2><p>One subject, one block of time.</p></div></div>
+<div class="focus">
+<svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pg" id="ringPg"/></svg>
+<div class="ft"><b id="fTime">25:00</b><span id="fSub">Mathematics</span></div>
+<div class="fb"><button class="btn blue" id="fGo">Start</button><button class="btn" id="fReset">Reset</button></div>
+<p class="fnote">Today <b id="fToday">1h 20m</b> · Streak <b>9 days</b></p>
 </div>
 </div>
-<div class="hero-art"><svg id="heroIso" viewBox="0 0 640 560" role="img" aria-label="Isometric stack of study blocks"></svg><span class="cap">FIG.01 · A SYLLABUS, STACKED</span></div>
-<div class="ticker"><div><b>0</b><span>accounts needed</span></div><div><b>100%</b><span>works offline</span></div><div><b>3</b><span>themes: dark, black, light</span></div><div><b>AGPL-3.0</b><span>open source</span></div></div>
+<!-- SYLLABUS -->
+<div class="pane" data-pane="syl">
+<div class="ph"><div><h2>Syllabus</h2><p><span class="subname">All subjects</span> · tap a dot to move a topic from not started, to learning, to confident</p></div><div class="acts"><span class="btn sm blue">+ Add syllabus</span></div></div>
+<div class="syl" id="syl"></div>
+</div>
+<!-- TESTS -->
+<div class="pane" data-pane="tests">
+<div class="ph"><div><h2>Tests</h2><p>Marks by subject and trends</p></div></div>
+<div class="stats"><div><b>64.6%</b><span>Average</span></div><div><b>77.5%</b><span>Best</span></div><div><b>68.7%</b><span>Latest</span></div><div><b class="ok">+2.1</b><span>Recent change</span></div></div>
+<svg class="line" viewBox="0 0 600 120" preserveAspectRatio="none"><polyline points="20,90 150,78 280,38 410,66 540,52" /><g><circle cx="20" cy="90" r="4"/><circle cx="150" cy="78" r="4"/><circle cx="280" cy="38" r="4"/><circle cx="410" cy="66" r="4"/><circle cx="540" cy="52" r="5" class="last"/></g></svg>
+<div class="bars"><div><span>Maths</span><i style="--w:58%"></i><b>57.8%</b></div><div><span>Physics</span><i style="--w:65%"></i><b>64.7%</b></div><div><span>Chemistry</span><i style="--w:65%"></i><b>65%</b></div></div>
+</div>
+</div></main>
+</div>
+
+<div class="sat s1"><div class="sat-h">STREAK</div><div class="sat-b"><b>9</b><span>days</span></div><div class="mini-heat" id="mh"></div></div>
+<div class="sat s2"><div class="sat-h">LATEST TEST</div><div class="sat-b"><b>68.7%</b><span class="ok">+2.1</span></div></div>
+<div class="sat s3"><svg class="i"><use href="#i-timer"/></svg><b>24:12</b><span>Mathematics</span></div>
+</div></div>
+<p class="hint" id="hint">SCROLL</p>
+</div>
+</section>
+<div class="marq" aria-hidden="true"><div id="marq"><span>SYLLABUS</span><span>TASKS</span><span>CALENDAR</span><span>FOCUS</span><span>TESTS</span><span>NOTES</span><span>STREAKS</span><span>SYLLABUS</span><span>TASKS</span><span>CALENDAR</span><span>FOCUS</span><span>TESTS</span><span>NOTES</span><span>STREAKS</span></div></div>
+
+<section class="man w"><p class="eyebrow">WHY BLOCKS</p><p class="mt" id="mt">A syllabus is too big to feel. So Voxel cuts it into {c}blocks you can finish, stacks them into a {c}tower for every subject, and lets you see at a glance where you stand.</p></section>
+<section class="sec w" id="system"><div class="sh"><p class="eyebrow">THE BLOCK SYSTEM</p><h2>Three states. <span class="serif">One skyline.</span></h2></div>
+<div class="cells">
+<div class="cell"><svg viewBox="0 0 120 120" class="iso"><path d="M60 22 96 42 96 82 60 102 24 82 24 42Z" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/><path d="M24 42 60 62 96 42M60 62V102" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".35"/></svg><span class="n">/01</span><h3>Not started</h3><p>A dashed ghost slot. It marks the topics the syllabus asks for, so nothing hides.</p></div>
+<div class="cell"><svg viewBox="0 0 120 120" class="iso"><defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#4F6BFF" opacity=".55"/></pattern></defs><path d="M60 22 96 42 60 62 24 42Z" fill="url(#hp)" stroke="#7d93ff"/><path d="M24 42 60 62V102L24 82Z" fill="url(#hp)" stroke="#7d93ff"/><path d="M96 42 60 62V102L96 82Z" fill="url(#hp)" stroke="#7d93ff" opacity=".7"/></svg><span class="n">/02</span><h3>Learning</h3><p>A hatched block. You have started it but it is not yours yet.</p></div>
+<div class="cell"><svg viewBox="0 0 120 120" class="iso"><path d="M60 22 96 42 60 62 24 42Z" fill="#8ea1ff"/><path d="M24 42 60 62V102L24 82Z" fill="#4F6BFF"/><path d="M96 42 60 62V102L96 82Z" fill="#3a52d6"/></svg><span class="n">/03</span><h3>Confident</h3><p>A solid block in the subject's colour. It stays on the tower for good.</p></div>
+<div class="cell"><svg viewBox="0 0 120 120" class="iso"><g><path d="M60 62 84 74 60 86 36 74Z" fill="#8ea1ff"/><path d="M36 74 60 86V104L36 92Z" fill="#4F6BFF"/><path d="M84 74 60 86V104L84 92Z" fill="#3a52d6"/><path d="M60 40 84 52 60 64 36 52Z" fill="#8ea1ff"/><path d="M36 52 60 64V86L36 74Z" fill="#4F6BFF"/><path d="M84 52 60 64V86L84 74Z" fill="#3a52d6"/><path d="M60 18 84 30 60 42 36 30Z" fill="none" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/></g></svg><span class="n">/04</span><h3>The tower</h3><p>Tall means covered. A stub with ghosts above means work left. Your week starts there.</p></div>
+</div></section>
+
+<section class="sec w" id="readout"><div class="sh"><p class="eyebrow">THE READOUT</p><h2>Your whole syllabus, <span class="serif">in one number.</span></h2></div>
+<div class="ro"><div class="ro-main"><canvas id="dm" width="900" height="260"></canvas><p>Blocks placed out of blocks in your syllabus. It moves the moment you finish a topic. Click a tower above to watch it change.</p></div>
+<div class="ro-side"><div class="gl"><span>THIS WEEK</span><b>+6</b><small>blocks placed</small></div><div class="gl"><span>WEAKEST TOWER</span><b>Maths</b><small>shortest, start here</small></div><div class="gl"><span>STREAK</span><b>9</b><small>days with a block</small></div></div></div></section>
+
+<section class="sec w" id="plan">
+<div class="sh"><p class="eyebrow">PLAN</p><h2>Cut the syllabus into blocks you can finish.</h2><p>Every chapter becomes a checkable block with a place on your week. Voxel keeps one list of work and shows it as tasks, calendar and a Today view, so nothing lives in two places.</p></div>
+<div class="g3">
+<div class="card f"><h3>SYLLABUS TREE</h3><div class="mini" id="miniSyl"></div><p>Subjects, chapters and topics. Progress rolls up to each subject.</p></div>
+<div class="card f"><h3>SUBJECT FILTER</h3><div class="chips" id="chipDemo"><button class="ch on" data-k="all">All</button><button class="ch" data-k="bio"><i style="--c:#6f8fe0"></i>Biology</button><button class="ch" data-k="mat"><i style="--c:#4fb3a3"></i>Maths</button><button class="ch" data-k="phy"><i style="--c:#9a7fd6"></i>Physics</button></div><ul class="tl mini2" id="filterList"></ul><p>One flat workspace. Pick a subject and the whole app narrows to it.</p></div>
+<div class="card f"><h3>THIS WEEK</h3><div class="wk small" id="wk2"></div><p>A week grid and a task list from the same source.</p></div>
+</div>
 </section>
 
-<section class="sec stack" id="stack" data-tag="02 · THE STACK">
-<div class="stack-in">
-<div class="stack-copy">
-<p class="eyebrow">HOW IT FITS TOGETHER</p>
-<h2>Four layers.<br><span class="dim">One steady routine.</span></h2>
-<ol class="layers">
-<li class="on" data-i="0"><span class="mono">LAYER 01 · SYLLABUS</span><h3>Know exactly what is left</h3><p>Subjects, chapters and topics as a tree. Tick them off, see coverage per subject, and filter the whole app by one subject at a time.</p></li>
-<li data-i="1"><span class="mono">LAYER 02 · PLANNER</span><h3>Give each block a day</h3><p>A week grid and a task list that share one source. Drag a topic onto a day, set a time, and it shows up in Today.</p></li>
-<li data-i="2"><span class="mono">LAYER 03 · FOCUS</span><h3>Sit down and start</h3><p>A timer tied to a subject. Every session is logged, so the streak and weekly hours are real numbers.</p></li>
-<li data-i="3"><span class="mono">LAYER 04 · TESTS</span><h3>Measure, then adjust</h3><p>Log mocks and papers with section scores. Trends and weak topics point the next week of blocks.</p></li>
-</ol>
-</div>
-<div class="stack-art"><div class="sticky"><svg id="stackIso" viewBox="0 0 640 640" role="img" aria-label="Exploded layers: syllabus, planner, focus, tests"></svg><span class="cap" id="stackCap">LAYER 01 · SYLLABUS</span></div></div>
+<section class="sec w" id="track">
+<div class="sh"><p class="eyebrow">TRACK</p><h2>See what is moving, and what is not.</h2><p>Log every mock and paper with marks per subject. Voxel shows the trend, flags the weakest subject and keeps a streak of focused days.</p></div>
+<div class="g2">
+<div class="card f"><h3>TEST TREND · SAMPLE</h3><div class="bigstats"><div><b>64.6%</b><span>Average</span></div><div><b>77.5%</b><span>Best</span></div><div><b class="ok">+2.1</b><span>Recent change</span></div></div>
+<svg class="line big" viewBox="0 0 600 140" preserveAspectRatio="none"><polyline points="20,110 130,96 240,70 350,84 460,44 580,52"/><g><circle cx="20" cy="110" r="4"/><circle cx="130" cy="96" r="4"/><circle cx="240" cy="70" r="4"/><circle cx="350" cy="84" r="4"/><circle cx="460" cy="44" r="4"/><circle cx="580" cy="52" r="5" class="last"/></g></svg>
+<div class="weak">Weakest subject: <b>Maths</b> at 57.8% average, and improving. Start your next revision block there.</div></div>
+<div class="card f"><h3>STREAK · SAMPLE</h3><div class="heat" id="heat"></div><div class="legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>More</span></div><p>Every focused day fills a block. Miss one and it shows, quietly.</p></div>
 </div>
 </section>
 
-<section class="sec feat" id="features" data-tag="03 · BLOCKS">
-<div class="head"><p class="eyebrow">WHAT YOU GET</p><h2>Built for the long haul.<br><span class="dim">Small pieces, all connected.</span></h2></div>
-<div class="grid6">
-<article><div class="tile"><svg data-art="syllabus" viewBox="0 0 320 200"></svg></div><h3>Syllabus tree</h3><p>Chapters and topics with progress rolled up to each subject.</p><span class="mono">SUBJECT FILTER · COVERAGE</span></article>
-<article><div class="tile"><svg data-art="week" viewBox="0 0 320 200"></svg></div><h3>Week planner</h3><p>Seven columns, one drag. Blocks land on the day you pick.</p><span class="mono">WEEK GRID · TODAY VIEW</span></article>
-<article><div class="tile"><svg data-art="tests" viewBox="0 0 320 200"></svg></div><h3>Test log</h3><p>Marks, sections and time per paper, with a trend you can read at a glance.</p><span class="mono">SCORES · TRENDS</span></article>
-<article><div class="tile"><svg data-art="streak" viewBox="0 0 320 200"></svg></div><h3>Streak wall</h3><p>Every focused day raises a tile. Missing one is visible, never punished.</p><span class="mono">HEATMAP · STREAK</span></article>
-<article><div class="tile"><svg data-art="notes" viewBox="0 0 320 200"></svg></div><h3>Notes and files</h3><p>Markdown notes next to the chapter they belong to. Attach PDFs locally.</p><span class="mono">MARKDOWN · ATTACHMENTS</span></article>
-<article><div class="tile"><svg data-art="palette" viewBox="0 0 320 200"></svg></div><h3>Command palette</h3><p>Jump to a subject, start a timer or add a task without leaving the keyboard.</p><span class="mono">CTRL + K</span></article>
-</div>
+<section class="sec w" id="keys">
+<div class="sh"><p class="eyebrow">KEYBOARD</p><h2>Everything is one shortcut away.</h2><p>Press Ctrl K anywhere in the app to jump to a subject, start a timer or capture a task. Try it below.</p></div>
+<div class="pal"><div class="pal-in"><svg class="i"><use href="#i-search"/></svg><input id="palIn" placeholder="Type a command, for example focus" autocomplete="off" aria-label="Command palette demo"></div><ul id="palList"></ul></div>
 </section>
 
-<section class="sec why" data-tag="04 · WHY BLOCKS">
-<p class="eyebrow">WHY BLOCKS</p>
-<p class="lit" id="lit">A syllabus is too big to hold in your head, so cut it into pieces you can finish. Each block is small, has a place on the calendar and leaves a mark when it is done. Stack enough of them and the exam stops being a wall. It becomes a tower you built.</p>
+<section class="sec w" id="local">
+<div class="sh"><p class="eyebrow">LOCAL-FIRST</p><h2>Your data stays in one folder on your computer.</h2></div>
+<div class="g3">
+<div class="card f"><h3>NO ACCOUNT</h3><p class="big">Open the app and start. Nothing is uploaded unless you turn sync on.</p></div>
+<div class="card f"><h3>PORTABLE</h3><p class="big">Export everything as JSON whenever you like. Back it up like any other folder.</p></div>
+<div class="card f"><h3>OPEN SOURCE</h3><p class="big">AGPL-3.0. Read the code, file an issue or build it yourself.</p></div>
+</div>
+<div class="themes-row"><p class="eyebrow">THREE THEMES</p><p>The app ships with Dark, Black and Light. Switch any time in Settings.</p><div class="swatches"><i class="sw sd"><b></b><b></b></i><i class="sw sb"><b></b><b></b></i><i class="sw sl"><b></b><b></b></i></div></div>
 </section>
 
-<section class="sec app" id="app" data-tag="05 · THE APP">
-<div class="head"><p class="eyebrow">THE REAL APP</p><h2>Straight from Windows.<br><span class="dim">Real screenshots, sample data.</span></h2></div>
-<div class="tabs" role="tablist">
-<button class="on" data-img="home">Home</button><button data-img="syllabus">Syllabus</button><button data-img="tasks">Tasks</button><button data-img="calendar">Calendar</button><button data-img="tests">Tests</button><button data-img="focus">Focus</button>
-</div>
-<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img id="shotImg" src="img/home.png" alt="Voxel app screenshot" width="1280" height="800"></div>
-<p class="cap c">CAPTURED ON A WINDOWS RUNNER · SAMPLE DATA</p>
-</section>
-
-<section class="sec dark metrics" data-tag="06 · MARKS">
-<div class="m-in">
-<div class="m-copy">
-<p class="eyebrow">TRACK WHAT MOVES</p>
-<h2>Every test becomes<br><span class="dim">a bar you can compare.</span></h2>
-<div class="nums">
-<div><b>12</b><span>PAPERS LOGGED IN THE SAMPLE</span></div>
-<div><b>+18<small>%</small></b><span>SAMPLE TREND, LAST 6 TESTS</span></div>
-</div>
-</div>
-<div class="m-art"><svg id="barIso" viewBox="0 0 640 420" role="img" aria-label="Isometric bar chart of twelve sample test scores"></svg><span class="cap">FIG.02 · SAMPLE SCORES, ONE PAPER PER BAR</span></div>
-</div>
-</section>
-
-<section class="sec presets" data-tag="07 · START">
-<div class="head"><p class="eyebrow">START FROM A BLUEPRINT</p><h2>Pick a shape.<br><span class="dim">Edit every block.</span></h2></div>
-<div class="cards4">
-<article><svg data-art="p1" viewBox="0 0 240 150"></svg><span class="mono">EXAM PRESET</span><h3>Board exam year</h3><p class="mono sm">6 SUBJECTS · 3 MOCKS PER TERM</p></article>
-<article><svg data-art="p2" viewBox="0 0 240 150"></svg><span class="mono">EXAM PRESET</span><h3>Entrance prep</h3><p class="mono sm">3 SUBJECTS · WEEKLY PAPERS</p></article>
-<article><svg data-art="p3" viewBox="0 0 240 150"></svg><span class="mono">SEMESTER</span><h3>University term</h3><p class="mono sm">5 COURSES · LABS + ASSIGNMENTS</p></article>
-<article><svg data-art="p4" viewBox="0 0 240 150"></svg><span class="mono">BLANK</span><h3>Start empty</h3><p class="mono sm">YOUR SUBJECTS · YOUR RULES</p></article>
-</div>
-</section>
-
-<section class="sec local" id="local" data-tag="08 · LOCAL">
-<div class="loc-in">
-<div><p class="eyebrow">LOCAL-FIRST</p><h2>Your data lives<br><span class="dim">in one folder.</span></h2></div>
-<div class="loc-list">
-<div><span class="mono">01</span><h3>No account to start</h3><p>Open the app and begin. Nothing is uploaded unless you turn sync on.</p></div>
-<div><span class="mono">02</span><h3>Plain, portable files</h3><p>Export everything as JSON any time. Back it up like any other folder.</p></div>
-<div><span class="mono">03</span><h3>Open source, AGPL-3.0</h3><p>Read the code, file an issue, build it yourself.</p></div>
-</div>
-</div>
-</section>
-
-<section class="sec faq" id="faq" data-tag="09 · FAQ">
-<div class="head"><p class="eyebrow">QUESTIONS</p><h2>Short answers.</h2></div>
+<section class="sec w" id="faq">
+<div class="sh"><p class="eyebrow">QUESTIONS</p><h2>Short answers.</h2></div>
 <div class="acc">
 <details open><summary>Is it really free?</summary><p>Yes. Voxel is open source under AGPL-3.0 and there is no paid tier.</p></details>
 <details><summary>Which platforms are supported?</summary><p>Windows today. Android is next, then macOS.</p></details>
 <details><summary>Where is my data stored?</summary><p>On your computer. Sync is optional and off by default.</p></details>
 <details><summary>Do reminders work when the app is closed?</summary><p>Not yet. Reminders fire while the app is open. Background reminders are on the list.</p></details>
-<details><summary>Can I import an existing syllabus?</summary><p>You can start from a preset or paste a list of chapters. Every block stays editable.</p></details>
+<details><summary>Can I start from a template?</summary><p>You can start from a preset or an empty workspace. Every subject, chapter and topic stays editable.</p></details>
 </div>
 </section>
 
-<section class="sec cta-end" data-tag="10 · BEGIN">
-<h2>Build the first block<br><span class="dim">today.</span></h2>
-<div class="cta c"><a class="btn pri" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe"><span>Download for Windows</span></a><a class="btn" href="https://github.com/voxelapp/voxel/releases"><span>All releases</span></a></div>
-</section>
+<section class="end w"><h2>Open it and start the first <span class="rb">block.</span></h2><div class="cta c"><a class="btn pri lg" href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe">Download for Windows</a><a class="btn lg" href="https://github.com/voxelapp/voxel/releases">All releases</a></div></section>
+<footer><div class="w f-in"><a class="brand" href="#" aria-label="Voxel"><svg class="wmk" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></a><div class="fl"><a href="https://github.com/voxelapp/voxel">GitHub</a><a href="https://github.com/voxelapp/voxel/releases">Releases</a><a href="status/">Build status</a></div><span>AGPL-3.0</span></div></footer>
 
-<footer><div class="f-in"><a class="brand" href="#top" aria-label="Voxel"><svg class="wmk" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></a><div class="f-links"><a href="https://github.com/voxelapp/voxel">GitHub</a><a href="https://github.com/voxelapp/voxel/releases">Releases</a><a href="status/">Build status</a></div><span class="mono">AGPL-3.0 · BUILT IN THE OPEN</span></div></footer>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M11 6h9M11 13h9M4 19h.01M11 19h9"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></symbol>
+</defs></svg>
 <script src="site.js"></script>
+<div class="bigwrap" aria-hidden="true"><svg class="bigwm" viewBox="0 0 2879 920" fill="currentColor" role="img" aria-label="Voxel"><rect x="0.0" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="821.4" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="985.7" y="0.0" width="165.8" height="231.5" opacity="0.55"/><rect x="164.3" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="657.1" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="821.4" y="230.0" width="165.8" height="231.5" opacity="0.7"/><rect x="328.6" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="657.1" y="460.0" width="165.8" height="231.5" opacity="0.85"/><rect x="492.9" y="690.0" width="165.8" height="231.5" opacity="1"/><path d="M1252.1 930.9Q1172.1 930.9 1113.1 895.7Q1054.2 860.4 1022.1 797.1Q990.0 733.7 990.0 649.7Q990.0 564.8 1022.1 501.3Q1054.2 437.8 1113.1 402.5Q1172.1 367.3 1252.1 367.3Q1332.4 367.3 1391.2 402.5Q1450.1 437.8 1482.2 501.3Q1514.3 564.8 1514.3 649.7Q1514.3 733.7 1482.2 797.1Q1450.1 860.4 1391.2 895.7Q1332.4 930.9 1252.1 930.9ZM1252.1 825.5Q1295.5 825.5 1324.2 802.0Q1353.0 778.5 1367.2 738.5Q1381.4 698.6 1381.4 649.3Q1381.4 599.6 1367.2 559.6Q1353.0 519.6 1324.2 496.2Q1295.5 472.8 1252.1 472.8Q1208.8 472.8 1180.2 496.2Q1151.6 519.6 1137.4 559.4Q1123.2 599.3 1123.2 649.3Q1123.2 698.6 1137.4 738.5Q1151.6 778.5 1180.2 802.0Q1208.8 825.5 1252.1 825.5ZM1545.8 920.0 1758.1 589.0 1757.8 690.4 1556.5 374.1H1699.8L1754.1 465.6Q1778.4 507.3 1797.4 547.2Q1816.4 587.1 1835.9 624.4H1782.9Q1803.3 587.3 1821.5 547.3Q1839.7 507.3 1864.8 465.6L1921.0 374.1H2061.6L1857.4 692.6V592.9L2069.6 920.0H1927.2L1861.4 811.9Q1836.9 770.6 1817.7 731.0Q1798.5 691.5 1778.7 655.1H1832.0Q1812.8 691.5 1794.9 731.0Q1777.0 770.6 1752.6 811.9L1686.8 920.0ZM2366.6 930.9Q2284.2 930.9 2224.5 896.5Q2164.8 862.0 2132.7 799.0Q2100.7 736.0 2100.7 650.3Q2100.7 566.1 2132.4 502.4Q2164.1 438.8 2222.1 403.0Q2280.2 367.3 2358.5 367.3Q2409.3 367.3 2454.6 383.6Q2499.9 399.9 2534.8 433.7Q2569.7 467.4 2589.7 519.4Q2609.6 571.5 2609.6 643.1V683.0H2160.6V595.7H2544.6L2483.5 621.1Q2483.5 575.5 2469.5 541.3Q2455.4 507.1 2427.8 488.0Q2400.2 469.0 2359.2 469.0Q2318.2 469.0 2289.4 488.3Q2260.7 507.7 2245.6 540.1Q2230.5 572.5 2230.5 612.5V673.2Q2230.5 724.1 2247.7 759.0Q2265.0 793.9 2296.1 811.6Q2327.3 829.2 2368.4 829.2Q2395.8 829.2 2418.2 821.4Q2440.6 813.6 2456.8 798.1Q2472.9 782.6 2481.4 759.7L2601.2 784.0Q2588.1 828.1 2556.1 861.2Q2524.1 894.2 2476.1 912.6Q2428.1 930.9 2366.6 930.9ZM2812.4 192.5V920.0H2681.6V192.5Z"/></svg></div>
 </body></html>
