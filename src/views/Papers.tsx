@@ -3,6 +3,7 @@ import { Plus, Trash2, Pencil, Paperclip, TrendingUp, TrendingDown, Minus, Calen
 import { inScope, useData } from '../ctx'
 import { askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
+import { Select, NumberField, DateField } from '../ui/Controls'
 import { Attachments } from './Attachments'
 import { addFiles } from '../data/files'
 import { PAPER_TYPES, PaperData, SubjectMark, isPaper, dataOf, phase, daysUntil, totalOf, paperPct, hasMarks, insights, pct } from '../data/papers'
@@ -62,17 +63,17 @@ export function Papers() {
         <div className="syh"><h2>{draft.id ? 'Edit test' : 'Add test'}</h2><button className="iconbtn" aria-label="Close" onClick={() => setDraft(null)}><X size={15} /></button></div>
         <input className="sy-in" autoFocus placeholder="Name, for example Mock test 4 or Unit test: Thermodynamics" value={draft.title} onChange={e => set({ title: e.target.value })} />
         <div className="tgrid">
-          <label>Date<input type="date" value={draft.date} onChange={e => set({ date: e.target.value })} /></label>
-          <label>Type<select value={draft.type} onChange={e => set({ type: e.target.value })}>{PAPER_TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
-          <label>Subject<select value={draft.wingId ?? ''} onChange={e => set({ wingId: e.target.value || null })}>{wings.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-          <label>Minutes (optional)<input type="number" min={0} value={draft.durationMin} onChange={e => set({ durationMin: e.target.value })} /></label>
+          <label>Date<DateField label="Date" value={draft.date} onChange={v => set({ date: v })} /></label>
+          <label>Type<Select label="Type" value={draft.type} onChange={v => set({ type: v })} options={PAPER_TYPES.map(t => ({ value: t, label: t }))} /></label>
+          <label>Subject<Select label="Subject" value={draft.wingId ?? ''} onChange={v => set({ wingId: v || null })} options={wings.map(x => ({ value: x.id, label: x.name }))} /></label>
+          <label>Minutes (optional)<NumberField min={0} value={draft.durationMin} onChange={v => set({ durationMin: v })} /></label>
         </div>
         <div className="pp-sub-h"><b>Subjects</b><span className="muted small">Leave marks empty for a test that has not happened yet</span></div>
         {draft.subjects.map((s, k) => <div className="pp-row" key={k}>
           <input placeholder="Subject" value={s.name} onChange={e => setSub(k, { name: e.target.value })} />
-          <input type="number" min={0} placeholder="Marks" aria-label="Marks scored" value={s.score} onChange={e => setSub(k, { score: e.target.value })} />
+          <NumberField min={0} placeholder="Marks" label="Marks scored" value={s.score} onChange={v => setSub(k, { score: v })} />
           <span className="muted">/</span>
-          <input type="number" min={1} placeholder="Out of" aria-label="Maximum marks" value={s.max} onChange={e => setSub(k, { max: e.target.value })} />
+          <NumberField min={1} placeholder="Out of" label="Maximum marks" value={s.max} onChange={v => setSub(k, { max: v })} />
           <button className="iconbtn" aria-label="Remove subject" onClick={() => setDraft(d => d && { ...d, subjects: d.subjects.filter((_, j) => j !== k) })}><X size={14} /></button></div>)}
         <div className="pp-chips">{known.filter(n => !draft.subjects.some(s => s.name === n)).slice(0, 8).map(n => <button key={n} className="chip" onClick={() => setDraft(d => d && { ...d, subjects: [...d.subjects, { name: n, score: '', max: lastMax(n) }] })}>+ {n}</button>)}
           <button className="chip" onClick={() => setDraft(d => d && { ...d, subjects: [...d.subjects, { name: '', score: '', max: '100' }] })}>+ Other</button></div>

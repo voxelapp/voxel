@@ -3,6 +3,7 @@ import { ClipboardCheck, Trash2 } from 'lucide-react'
 import { inScope, useData } from '../ctx'
 import { askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
+import { Select, NumberField } from '../ui/Controls'
 import { Papers } from './Papers'
 import { isTest, newRun, newPaperRun, sectionScores, sectionIndex, toPaperData, Section, score, cycleMark, slowest, remaining, mmss, TestRun } from '../data/tests'
 
@@ -60,20 +61,20 @@ function Setup({ wings, onStart }: { wings: { id: string; name: string }[]; onSt
     <input className="sy-in" placeholder="Paper name, for example Full mock 3" value={title} onChange={e => setTitle(e.target.value)} />
     <div className="seg" style={{ margin: '10px 0' }}><button className={multi ? '' : 'on'} onClick={() => setMulti(false)}>One subject</button><button className={multi ? 'on' : ''} onClick={() => setMulti(true)}>Several subjects</button></div>
     {!multi && <div className="tgrid">
-      <label>Subject<select value={w ?? ''} onChange={e => setW(e.target.value || null)}><option value="">Any</option>{wings.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-      <label>Minutes<input type="number" min={1} value={dur} onChange={e => num(e.target.value, setDur, 1)} /></label>
-      <label>Questions<input type="number" min={1} value={n} onChange={e => num(e.target.value, setN, 1)} /></label>
-      <label>Marks per correct<input type="number" min={1} value={plus} onChange={e => num(e.target.value, setPlus, 1)} /></label>
-      <label>Lost per wrong<input type="number" min={0} value={minus} onChange={e => num(e.target.value, setMinus, 0)} /></label>
+      <label>Subject<Select label="Subject" value={w ?? ''} onChange={v => setW(v || null)} options={[{ value: '', label: 'Any' }, ...wings.map(x => ({ value: x.id, label: x.name }))]} /></label>
+      <label>Minutes<NumberField min={1} value={dur} onChange={v => num(v, setDur, 1)} /></label>
+      <label>Questions<NumberField min={1} value={n} onChange={v => num(v, setN, 1)} /></label>
+      <label>Marks per correct<NumberField min={1} value={plus} onChange={v => num(v, setPlus, 1)} /></label>
+      <label>Lost per wrong<NumberField min={0} value={minus} onChange={v => num(v, setMinus, 0)} /></label>
     </div>}
     {multi && <div className="secs">
       <div className="secrow head"><span>Subject</span><span>Questions</span><span>Minutes</span><span>Marks per correct</span><span>Lost per wrong</span><span /></div>
       {secs.map((x, i) => <div className="secrow" key={i}>
         <input list="subj-names" className="sy-in" value={x.name} onChange={e => upd(i, 'name', e.target.value)} placeholder="Subject" />
-        <input type="number" min={1} value={x.total} onChange={e => upd(i, 'total', e.target.value)} aria-label="Questions" />
-        <input type="number" min={1} value={x.min} onChange={e => upd(i, 'min', e.target.value)} aria-label="Minutes" />
-        <input type="number" min={1} value={x.plus} onChange={e => upd(i, 'plus', e.target.value)} aria-label="Marks per correct" />
-        <input type="number" min={0} value={x.minus} onChange={e => upd(i, 'minus', e.target.value)} aria-label="Lost per wrong" />
+        <NumberField min={1} value={x.total} onChange={v => upd(i, 'total', v)} label="Questions" />
+        <NumberField min={1} value={x.min} onChange={v => upd(i, 'min', v)} label="Minutes" />
+        <NumberField min={1} value={x.plus} onChange={v => upd(i, 'plus', v)} label="Marks per correct" />
+        <NumberField min={0} value={x.minus} onChange={v => upd(i, 'minus', v)} label="Lost per wrong" />
         <button className="iconbtn" aria-label="Remove subject" disabled={secs.length < 2} onClick={() => setSecs(a => a.filter((_, j) => j !== i))}><Trash2 size={14} /></button></div>)}
       <datalist id="subj-names">{known.map(k => <option key={k} value={k} />)}</datalist>
       <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}><button className="btn sm" onClick={() => setSecs(a => [...a, { name: '', total: 20, plus: 4, minus: 1, min: 40 }])}>Add subject</button>{PRESETS.map(p => <button key={p.label} className="btn sm" onClick={() => setSecs(p.names.map(name => ({ name, total: 25, plus: 4, minus: 1, min: 60 })))}>{p.label}</button>)}</div>
