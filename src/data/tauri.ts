@@ -35,10 +35,10 @@ if (inTauri && !(window as any).slate) {
     chrome: () => {},
     pdf: (html: string) => printHtml(html),
     drive: {
-      status: async () => ({ configured: false, connected: false }),
-      connect: async () => ({ ok: false, error: 'not-configured' }),
-      token: async () => { throw new Error('not-connected') },
-      disconnect: async () => true,
+      status: () => T.core.invoke('drive_status'),
+      connect: () => T.core.invoke('drive_connect'),
+      token: () => T.core.invoke('drive_token'),
+      disconnect: () => T.core.invoke('drive_disconnect'),
     },
   }
 }

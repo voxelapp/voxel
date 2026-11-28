@@ -1,3 +1,4 @@
+mod drive;
 use tauri::Manager;
 #[cfg(desktop)]
 use std::sync::Mutex;
@@ -46,6 +47,7 @@ pub fn run() {
             });
     }
     let app = b
+        .invoke_handler(tauri::generate_handler![drive::drive_status, drive::drive_connect, drive::drive_token, drive::drive_disconnect])
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
