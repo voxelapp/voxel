@@ -822,7 +822,9 @@ mark.cz{background:none;color:var(--ink);font-weight:640;border-bottom:2px solid
 html:not(.has-tb) .sbtoggle{top:14px;left:208px}
 html:not(.has-tb) .app.nosb~*,html:not(.has-tb) .sbtoggle{}
 html:not(.has-tb):has(.app.nosb) .sbtoggle{left:12px;background:var(--raised)}
-.has-tb .titlebar{padding-left:44px}
+.has-tb .titlebar{padding-left:14px}
+.has-tb .sbtoggle{top:54px;left:80px}
+.has-tb:has(.app.nosb) .sbtoggle{top:6px;left:68px}
 
 /* focus chip and session summary */
 .fchip{position:fixed;left:12px;bottom:52px;z-index:40;width:220px;display:flex;border-radius:10px;background:var(--float);box-shadow:var(--shadow-pop);overflow:hidden}
