@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T15:56:39Z",
+ "updated": "2026-11-28T16:04:38Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Pomodoro",
-  "since": "2026-11-28T15:56:39Z"
+  "t": "Pomodoro live",
+  "since": "2026-11-28T16:04:38Z"
  },
  "history": [
   {
@@ -259,6 +259,10 @@
   {
    "at": "2026-11-28T15:56:39Z",
    "t": "App pomodoro done, building landing recreation"
+  },
+  {
+   "at": "2026-11-28T16:04:38Z",
+   "t": "Landing pomodoro deployed, app pomodoro committed locally"
   }
  ]
 }
