@@ -1,144 +1,187 @@
 <div align="center">
 
-<img src="public/brand/voxel.svg" alt="Voxel" width="72" />
-
-<h1 style="border-bottom: none">
-  <b>Voxel</b><br />
-  Plan, track and ace your studies
-</h1>
-
-<p>
-  A local-first, open-source study planner for Windows.<br />
-  Notes, tasks, exam countdowns, syllabus tracking, test marks and focus time in one calm workspace.
-</p>
-
-<p>
-  <a href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-111111?style=for-the-badge&logo=windows&logoColor=white" /></a>
-</p>
-
-<p>
-  <a href="https://voxelapp.github.io/voxel/">Website</a> |
-  <a href="https://github.com/voxelapp/voxel/releases/latest">Releases</a> |
-  <a href="https://voxelapp.github.io/voxel/status/">Build status</a> |
-  <a href="docs/PRODUCT.md">Product notes</a> |
-  <a href="docs/ROADMAP.md">Roadmap</a>
-</p>
-
-[![Latest release](https://img.shields.io/github/v/release/voxelapp/voxel?color=444&label=release)](https://github.com/voxelapp/voxel/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/voxelapp/voxel/total?color=444)](https://github.com/voxelapp/voxel/releases)
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-444.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/voxelapp/voxel?color=444)](https://github.com/voxelapp/voxel/stargazers)
+<img src="docs/brand/banner.png" alt="Voxel: study in blocks, see the tower rise" width="100%" />
 
 <br />
 
-<img src="docs/screens/home.png" alt="Voxel home" width="100%" />
+<p>
+  <b>Voxel</b> is a local-first study planner. Every topic you master places a block on its subject's tower,<br />
+  so you can see at a glance what is covered and what still needs you.
+</p>
+
+<p>
+  <a href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-4F6BFF?style=for-the-badge&logo=windows&logoColor=white" /></a>
+  &nbsp;
+  <a href="https://voxelapp.github.io/voxel/"><img alt="Website" src="https://img.shields.io/badge/Website-141518?style=for-the-badge&logoColor=white" /></a>
+</p>
+
+<p>
+  <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/voxelapp/voxel?style=flat-square&color=4F6BFF&label=release" /></a>
+  <a href="https://github.com/voxelapp/voxel/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/voxelapp/voxel/total?style=flat-square&color=3249c4" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-2a2f3d?style=flat-square" /></a>
+  <img alt="Local first" src="https://img.shields.io/badge/data-stays%20on%20your%20PC-2a2f3d?style=flat-square" />
+  <img alt="No account" src="https://img.shields.io/badge/account-none-2a2f3d?style=flat-square" />
+</p>
+
+<p>
+  <a href="#install">Install</a> ·
+  <a href="#what-you-get">Features</a> ·
+  <a href="#keyboard">Keyboard</a> ·
+  <a href="#build-from-source">Build</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="https://voxelapp.github.io/voxel/status/">Build status</a>
+</p>
+
+<img src="docs/screens/home.png" alt="Voxel home: subject towers, exams, weekly goal" width="100%" />
 
 </div>
 
 <br />
 
-## What is Voxel
+## The idea
 
-Voxel is a desktop app built around one idea: studying goes better when planning and tracking live in the same place as your notes. Your exams, syllabus, tests and daily tasks sit on one Home screen, so you always know what is next and how far along you are. Everything is stored on your own machine.
+A syllabus is too big to feel. Voxel cuts it into **blocks you can finish** and stacks them into a **tower for every subject**. A filled block means a topic you are confident in. A hatched block is one you are still learning. A dashed outline is not started yet. Tall towers are covered. Stubs need you.
 
-## Study planning, built in
+Planning, notes, tasks, tests and focus time live next to each other, so the answer to "what should I do next" is always on the Home screen.
+
+<div align="center">
+<img src="docs/screens/syllabus.png" alt="Syllabus tracker with subject towers" width="100%" />
+</div>
+
+## What you get
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-**Exam countdowns**<br />
-Days left for every exam, on Home and in the calendar.
-
-**Syllabus tracker**<br />
-Tap a topic to move it from not started to learning to confident. Start from an official public syllabus (CBSE Class XII, JEE Main 2026), each with its source link and check date, or build your own.
-
-**Test tracker**<br />
-Upcoming, awaiting marks and past tests. Per-subject marks, notes, a mistakes-to-fix field, and the question paper attached to the test. Insights show your average, trend and weakest subject.
+### Towers
+Blocks per subject, fed by your syllabus. Click a tower and watch it grow. A weekly block goal keeps you honest.
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-<img src="docs/screens/tests.png" alt="Test tracker" width="100%" />
+### Syllabus
+Tap a topic to move it from not started, to learning, to confident. Start from a ready-made preset or build your own.
+
+</td>
+<td width="33%" valign="top">
+
+### Tests
+Upcoming and past papers, marks per subject, a mistakes-to-fix field and the question paper attached. Insights show trend and your weakest subject.
 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td valign="top">
 
-<img src="docs/screens/syllabus.png" alt="Syllabus tracker" width="100%" />
+### Timed practice
+Run a paper against the clock with per-subject sections. Results show a tower per subject and land in your tracker.
 
 </td>
-<td width="50%" valign="top">
+<td valign="top">
 
-**Timed practice**<br />
-Run a paper against the clock, log the result, and see it in your past tests.
+### Focus
+Subject-tagged sessions, cycles, ambient sound, streaks and per-subject hours.
 
-**Reminders and daily note**<br />
-Reminders for tasks and tests, and a one-key daily note to start the day.
+</td>
+<td valign="top">
 
-**Templates and PDF export**<br />
-Cornell notes, weekly planner and exam revision templates. Export any note as a PDF.
+### Tasks and calendar
+Quick add with natural language (`tomorrow`, `p1`, `#tag`), priorities, per-task timers, week, day and month views.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Notes
+Markdown with preview, tags, callouts, tables, `[[backlinks]]`, a canvas view, templates and PDF export.
+
+</td>
+<td valign="top">
+
+### Cards
+Spaced-repetition decks that schedule themselves, ten minutes a day.
+
+</td>
+<td valign="top">
+
+### Files
+Drop in PDFs, images and audio and read them in the built-in viewer.
 
 </td>
 </tr>
 </table>
 
-## Everything else you need to study
-
-- **Notes**: Markdown editor with preview, tags, callouts, tables, highlights, `[[backlinks]]` and a canvas view.
-- **Tasks**: quick add with natural language (`tomorrow`, `p1`, `#tag`), priorities and a per-task timer.
-- **Calendar**: week, day and month views, drag to create, move and resize events.
-- **Focus**: sessions with a subject and intent, ambient sound, streaks, per-subject hours and history.
-- **Files**: drop in PDFs, images and audio and read them in the built-in viewer.
-- **Command palette**: `Ctrl+K` to search and run anything.
-
 <div align="center">
+<img src="docs/screens/tests.png" alt="Test tracker and insights" width="49%" />
+<img src="docs/screens/focus.png" alt="Focus stats" width="49%" />
+<br />
 <img src="docs/screens/tasks.png" alt="Tasks" width="49%" />
-<img src="docs/screens/focus.png" alt="Focus" width="49%" />
+<img src="docs/screens/calendar.png" alt="Calendar week view" width="49%" />
 </div>
 
-## A proper first run
+## Local first, for real
 
-A short illustrated welcome, a preferences step (name, theme, subjects, optional syllabus presets), then a guided tour that spotlights the real app. Sample content is clearly marked and can be cleared in one click. Replay the tour any time from About.
+- No account. Open the app and start.
+- Your data lives in one folder on your computer. Nothing is uploaded unless you turn sync on.
+- Export everything as JSON whenever you like.
+- AGPL-3.0, so you can read every line.
 
-<div align="center">
-<img src="docs/screens/onboarding.png" alt="Welcome screens" width="49%" />
-<img src="docs/screens/tour.png" alt="Guided tour" width="49%" />
-</div>
+## Three themes
 
-## Themes
-
-Dark, Black and Light, switched live from About. Solid surfaces, no glass, one signature colour: Cobalt (`#4F6BFF`). See [docs/BRAND.md](docs/BRAND.md).
+Dark, Black and Light, switched live. One signature colour, Cobalt `#4F6BFF`, on neutral graphite. See [docs/BRAND.md](docs/BRAND.md).
 
 ## Install
 
-1. Download [Voxel-Installer.exe](https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe) (or Setup / portable zip from the [releases page](https://github.com/voxelapp/voxel/releases/latest)).
-2. Run it. Voxel updates itself in the background when a new release is published.
+1. Download [**Voxel-Installer.exe**](https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe), or pick the setup or portable zip from the [latest release](https://github.com/voxelapp/voxel/releases/latest).
+2. Run it. Voxel updates itself when a new release is published.
 
-Windows builds are produced and checked by CI on a real Windows runner. Progress and the latest verified build are on the [status page](https://voxelapp.github.io/voxel/status/). Android and macOS builds are planned.
+| Asset | What it is |
+| --- | --- |
+| `Voxel-Installer.exe` | One-click installer |
+| `Voxel-Setup-<version>.exe` | Standard setup |
+| `Voxel-<version>-win.zip` | Portable build |
 
-## Run from source
+Builds are made and checked on a real Windows runner in CI. There is no code signing yet, so SmartScreen may warn on first run. Current version and progress live on the [status page](https://voxelapp.github.io/voxel/status/).
+
+## Keyboard
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl` `K` | Search and command palette |
+| `Ctrl` `N` | Capture a note |
+| `Ctrl` `F` | Start the focus timer |
+| `Ctrl` `B` | Show or hide the sidebar |
+| `Ctrl` `\` | Split view |
+| `Ctrl` `1` to `9` | Switch section |
+
+## Build from source
 
 ```bash
 npm install
-npm run dev      # in the browser
-npm start        # in Electron
-npx vitest run   # tests
+npm run dev       # in the browser
+npm start         # in Electron
+npx vitest run    # tests
 ```
 
-Stack: Electron, Vite, React 18, zustand, Dexie (IndexedDB), zod. Your data stays in the app's local storage.
+Stack: Electron, Vite, React 18, zustand, Dexie (IndexedDB), zod.
 
-## Not done yet
+## Roadmap
 
-- Google Drive and Calendar sync are written but not verified live.
-- Reminders fire only while the app is open.
-- No code signing yet, so Windows SmartScreen may warn on first run.
+- [x] Windows installer, portable zip and auto-update
+- [x] Syllabus towers, weekly block goal, timed practice with subject towers
+- [x] Reminders, templates, PDF export, test tracker
+- [ ] Full pomodoro timer with rounds, breaks and a session log
+- [ ] Android (Capacitor)
+- [ ] macOS
+- [ ] Code signing
+- [ ] Verified Google Drive and Calendar sync
 
-## Acknowledgements
+The working list is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Voxel learns from open-source apps and tools. Adopted patterns and asset sources are logged in [docs/REFERENCES.md](docs/REFERENCES.md) and [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
+## Credits and license
 
-## License
+Adopted patterns and asset sources are logged in [docs/REFERENCES.md](docs/REFERENCES.md) and [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
 
-GNU AGPLv3. Copyright (C) 2026 Voxel contributors. See [LICENSE](LICENSE) and [NOTICE](NOTICE). If you run a modified version as a network service, the AGPL requires you to offer its source to your users.
+GNU AGPLv3. Copyright (C) 2026 Voxel contributors. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
