@@ -10,7 +10,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx vite build
       - run: node node_modules/electron/install.js
-      - name: Readme app shots
+      - name: Launch the app and capture
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
@@ -28,4 +28,4 @@ jobs:
           Get-ChildItem shots -Recurse | Select-Object FullName,Length
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: Readme app shots
+        with: { name: app-shots, path: shots }
