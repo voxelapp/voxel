@@ -22,11 +22,11 @@
    },
    {
     "t": "Reminders and notifications",
-    "s": "now"
+    "s": "done"
    },
    {
     "t": "Multi-exam countdowns",
-    "s": "todo"
+    "s": "now"
    },
    {
     "t": "Syllabus tracker",
@@ -48,19 +48,19 @@
  },
  "inProgress": [
   {
-   "t": "Reminders and notifications",
-   "d": "Due-time alerts for tasks and exams, delivered by the desktop app"
+   "t": "Multi-exam countdowns",
+   "d": "Days left per exam across subjects, shown on Home"
   },
   {
    "t": "Release v0.1.3",
-   "d": "Title bar and sidebar toggle refinements"
+   "d": "Reminders, title bar and sidebar toggle refinements; Windows build running"
   }
  ],
  "next": [
-  "Exam countdowns across several subjects",
   "Syllabus tracker with official-source presets",
   "Timed test mode",
   "Daily-note link from the planner",
+  "Templates and PDF export",
   "Android build",
   "macOS build"
  ],
