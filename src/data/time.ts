@@ -6,17 +6,27 @@ import { sharedDb } from './repo'
 const KEY = 'palace.timer'
 interface Active { itemId: string | null; label: string; start: number; wingId?: string | null }
 const load = (): Active | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch { return null } }
-interface T { active: Active | null; start(itemId: string | null, label: string, wingId?: string | null): Promise<void>; stop(): Promise<void> }
+interface Pending { a: Active; end: number }
+interface T { active: Active | null; pending: Pending | null; start(itemId: string | null, label: string, wingId?: string | null): Promise<void>; stop(o?: { quiet?: boolean }): Promise<void>; commit(e?: { label?: string; wingId?: string | null; notes?: string } | null): Promise<void> }
 export const useTimer = create<T>((set, get) => ({
-  active: load(),
+  active: load(), pending: null,
   async start(itemId, label, wingId) {
-    if (get().active) await get().stop()
+    if (get().active) await get().stop({ quiet: true })
     const a = { itemId, label, start: Date.now(), wingId: wingId ?? null }; localStorage.setItem(KEY, JSON.stringify(a)); set({ active: a })
   },
-  async stop() {
+  async stop(o) {
     const a = get().active; if (!a) return
     const end = Date.now(); localStorage.removeItem(KEY); set({ active: null })
-    if (end - a.start >= 5000) await sharedDb.time.add({ id: uid(), itemId: a.itemId, label: a.label, wingId: a.wingId ?? null, start: a.start, end, updatedAt: end })
+    if (end - a.start < 5000) { window.dispatchEvent(new Event('palace-time')); return }
+    if (o?.quiet) { set({ pending: { a, end } }); await get().commit(); return }
+    set({ pending: { a, end } })
+  },
+  async commit(e) {
+    const p = get().pending; if (!p) return
+    set({ pending: null })
+    if (e === null) { window.dispatchEvent(new Event('palace-time')); return }
+    const label = (e?.label ?? p.a.label).trim() || p.a.label
+    await sharedDb.time.add({ id: uid(), itemId: p.a.itemId, label, wingId: e?.wingId !== undefined ? e.wingId : p.a.wingId ?? null, start: p.a.start, end: p.end, updatedAt: p.end, ...(e?.notes?.trim() ? { notes: e.notes.trim() } : {}) })
     window.dispatchEvent(new Event('palace-time'))
   },
 }))

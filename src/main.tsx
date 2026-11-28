@@ -17,6 +17,7 @@ import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
 import { Wordmark } from './ui/Mark'
+import { TimerChip, StopSummary } from './ui/FocusBits'
 import { About } from './ui/About'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
@@ -62,6 +63,7 @@ function App() {
     window.addEventListener('dragenter', enter); window.addEventListener('dragover', over); window.addEventListener('dragleave', leave); window.addEventListener('drop', drop)
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragover', over); window.removeEventListener('dragleave', leave); window.removeEventListener('drop', drop) }
   }, [])
+  useEffect(() => { const f = (e: Event) => setToast({ n: Date.now(), t: (e as CustomEvent).detail }); window.addEventListener('vx-toast', f); return () => window.removeEventListener('vx-toast', f) }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2400); return () => clearTimeout(t) } }, [toast])
   const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
   const toggleSb = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
@@ -90,6 +92,7 @@ function App() {
           <PlayerBar />
         </main>
       </div>
+      <TimerChip /><StopSummary />
       <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}

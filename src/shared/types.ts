@@ -25,7 +25,7 @@ export interface WingRepo { list(): Promise<Wing[]>; create(name: string, color:
 export interface OutboxEntry { seq?: number; table: 'items'|'wings'; rowId: string; op: 'upsert'; at: number }
 export const uid = () => (crypto as Crypto).randomUUID()
 
-export interface TimeEntry { id: string; itemId: string | null; label: string; start: number; end: number; updatedAt: number; wingId?: string | null }
+export interface TimeEntry { id: string; itemId: string | null; label: string; start: number; end: number; updatedAt: number; wingId?: string | null; notes?: string }
 
 export interface FileRec { id: string; itemId: string | null; name: string; mime: string; size: number; blob: Blob; createdAt: number; updatedAt: number; deletedAt: number | null }
 export interface TrackRec { id: string; name: string; mime: string; size: number; blob: Blob; createdAt: number }

@@ -7,6 +7,7 @@ import { useFiles, size } from '../data/files'
 import { useDecks, useCards } from '../data/cards'
 import { usePlayer } from '../data/player'
 import { useTimer } from '../data/time'
+import { toast } from '../ui/FocusBits'
 import { clearSample } from '../data/repo'
 import { TEMPLATES } from '../data/templates'
 import { parseQuick, addEvent } from '../data/events'
@@ -40,7 +41,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     { id: 'a-note', group: 'Actions', label: 'New note', hint: 'Ctrl N', icon: FilePlus, run: done(async () => openItem(await repos.items.create({ type: 'note', title: 'Untitled', wingId }))) },
     { id: 'a-daily', group: 'Actions', label: "Open today's note", icon: CalendarDays, run: done(async () => { const key = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); const ex = items.find(i => !i.deletedAt && i.data?.daily === key); openItem(ex ?? await repos.items.create({ type: 'note', title: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: '## Plan\n\n## Notes\n\n', tags: ['daily'], data: { daily: key }, wingId })) }) },
     { id: 'a-task', group: 'Actions', label: 'New task', icon: CheckSquare, run: done(async () => openItem(await repos.items.create({ type: 'task', title: 'New task', wingId }))) },
-    { id: 'a-focus', group: 'Actions', label: timer.active ? 'Stop focus timer' : 'Start focus timer', icon: Timer, run: done(() => timer.active ? timer.stop() : timer.start(null, 'Study session', useUI.getState().wingId)) },
+    { id: 'a-focus', group: 'Actions', label: timer.active ? 'Stop focus timer' : 'Start focus timer', icon: Timer, run: done(() => timer.active ? timer.stop() : timer.start(null, 'Study session', useUI.getState().wingId).then(() => { toast('Focus timer started. Click the timer chip to open Focus.') })) },
     ...(['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards'] as const).map((v, n) => ({ id: 'g-' + v, group: 'Actions', label: 'Go to ' + v[0].toUpperCase() + v.slice(1), hint: 'Ctrl ' + (n + 1), icon: ArrowRight, run: done(() => useUI.getState().go(v)) })),
     ...(['note', 'file', 'tasks', 'calendar', 'focus'] as const).map(k => ({ id: 'sp-' + k, group: 'Actions', label: 'Open split: ' + ({ note: 'Note', file: 'File / PDF', tasks: 'Tasks', calendar: 'Calendar', focus: 'Focus' })[k], hint: 'Ctrl \\', icon: ArrowRight, run: done(() => useUI.getState().setSplit({ kind: k })) })),
     ...(useUI.getState().split ? [{ id: 'sp-x', group: 'Actions', label: 'Close split view', icon: ArrowRight, run: done(() => useUI.getState().setSplit(null)) }] : []),

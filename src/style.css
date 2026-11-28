@@ -823,3 +823,26 @@ html:not(.has-tb) .sbtoggle{top:14px;left:208px}
 html:not(.has-tb) .app.nosb~*,html:not(.has-tb) .sbtoggle{}
 html:not(.has-tb):has(.app.nosb) .sbtoggle{left:12px;background:var(--raised)}
 .has-tb .titlebar{padding-left:44px}
+
+/* focus chip and session summary */
+.fchip{position:fixed;left:12px;bottom:52px;z-index:40;width:220px;display:flex;border-radius:10px;background:var(--float);box-shadow:var(--shadow-pop);overflow:hidden}
+.has-tb .fchip,.fchip{bottom:52px}
+.app.nosb~.fchip{bottom:16px}
+.fchip button{border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.fchip-main{flex:1;display:flex;align-items:center;gap:9px;padding:9px 12px;min-width:0;text-align:left}
+.fchip-main:hover,.fchip-x:hover{background:var(--hover)}
+.fchip-t{font:620 14px var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fchip-l{color:var(--ink-3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip-x{width:36px;display:grid;place-items:center;color:var(--ink-2);border-left:1px solid var(--hair)!important}
+.fchip .pulse{width:8px;height:8px;border-radius:50%;background:#e5533d;flex:none;animation:fpulse 1.6s ease-in-out infinite}
+@keyframes fpulse{50%{opacity:.35;transform:scale(.8)}}
+.fsum{width:min(460px,calc(100vw - 32px))}
+.fsum-top{display:flex;align-items:center;gap:14px;padding:18px 20px 14px;border-bottom:1px solid var(--hair)}
+.fsum-ok{width:32px;height:32px;border-radius:50%;background:var(--green-bg);color:var(--ok);display:grid;place-items:center}
+.fsum-d{font:640 26px/1.1 var(--ui);letter-spacing:-.03em}
+.fsum-r{margin-left:auto;font-size:12px}
+.fsum-f{display:grid;gap:6px}
+.fsum-in{width:100%;box-sizing:border-box;background:var(--raised);border:1px solid var(--hair-2);border-radius:8px;padding:8px 10px;color:var(--ink);font:450 13px var(--ui);outline:none;resize:none}
+.fsum-in:focus{border-color:var(--ink-3)}
+.toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:min(560px,90vw);border-radius:10px;border:1px solid var(--hair-2)}
+.pill{position:fixed}

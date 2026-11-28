@@ -35,7 +35,7 @@ export function useCycleDriver() {
     const t = setInterval(async () => {
       const s = useCycle.getState(); if (s.phase === 'idle' || Date.now() < s.phaseEnd) return
       const p = PRESETS.find(x => x.id === s.preset)!
-      if (s.phase === 'focus') { chime(false); useCycle.setState({ phase: 'break', phaseEnd: Date.now() + (s.round % 4 === 0 ? p.long : p.brk) * 60000 }); await useTimer.getState().stop() }
+      if (s.phase === 'focus') { chime(false); useCycle.setState({ phase: 'break', phaseEnd: Date.now() + (s.round % 4 === 0 ? p.long : p.brk) * 60000 }); await useTimer.getState().stop({ quiet: true }) }
       else await resume()
     }, 500)
     return () => clearInterval(t)
