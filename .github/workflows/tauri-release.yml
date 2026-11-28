@@ -5,6 +5,10 @@ on:
       tag:
         description: Release tag (for example v0.2.0)
         required: true
+      prerelease:
+        description: Mark as prerelease
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -30,5 +34,33 @@ jobs:
           tagName: ${{ inputs.tag }}
           releaseName: ${{ inputs.tag }}
           releaseDraft: false
-          prerelease: true
+          prerelease: ${{ inputs.prerelease }}
           uploadUpdaterJson: true
+  mac:
+    needs: win
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ inputs.tag }}
+          releaseName: ${{ inputs.tag }}
+          releaseDraft: false
+          prerelease: ${{ inputs.prerelease }}
+          uploadUpdaterJson: true
+          args: --target universal-apple-darwin --bundles dmg,app
