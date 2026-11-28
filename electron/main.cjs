@@ -3,8 +3,8 @@ const fs = require('fs'), path = require('path')
 if (!app.requestSingleInstanceLock()) app.quit()
 let win
 function create() {
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 980, minHeight: 640, backgroundColor: '#191919', icon: path.join(__dirname, '..', 'dist', 'icon.ico'), title: require('../brand.json').name, show: false,
-    autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#191919', symbolColor: '#b4b4b4', height: 36 }, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.cjs') } })
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 980, minHeight: 640, backgroundColor: '#0D0E10', icon: path.join(__dirname, '..', 'dist', 'icon.ico'), title: require('../brand.json').name, show: false,
+    autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#0D0E10', symbolColor: '#b4b4b4', height: 36 }, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.cjs') } })
   Menu.setApplicationMenu(null)
   win.once('ready-to-show', () => win.show())
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' } })
@@ -36,7 +36,7 @@ function create() {
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
       await js(`localStorage.setItem('voxel.welcome','1');localStorage.setItem('voxel.tour','1');${process.env.VOXEL_VARIANT ? `localStorage.setItem('voxel-variant','${process.env.VOXEL_VARIANT}');localStorage.setItem('slate-theme','dark');` : ''}location.reload()`); await w(7000); win.focus(); await shot('1_home')
       if (process.env.VOXEL_THEMES) {
-        for (const t of ['affine', 'affinemono']) { await js(`document.documentElement.dataset.theme='dark';document.documentElement.dataset.variant='${t}'`); await w(900); await shot('theme_' + t) }
+        for (const t of ['notion', 'oled', 'light']) { await js(`(${t==='light'}?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme='dark');${t==='oled'?`document.documentElement.dataset.variant='oled'`:`delete document.documentElement.dataset.variant`}`); await w(900); await shot('theme_' + t) }
         app.quit(); return
       }
       for (const [v, n] of [['Calendar', '2_calendar'], ['Focus', '3_focus'], ['Tasks', '4_tasks'], ['Notes', '5_notes'], ['Syllabus', '7_syllabus'], ['Tests', '8_tests']]) {

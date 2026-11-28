@@ -8,7 +8,7 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Focus timer chip, stop summary, palette start toast
 - Solid surfaces, roomier calendar, custom title bar, sidebar toggle
 - Interactive Home cards
-- Theme switch: Midnight, OLED Black, Light
+- Theme switch: Dark (Cobalt brand), Black, Light
 - Three-year demo dataset
 
 ## Next (study planning and tracking come first)

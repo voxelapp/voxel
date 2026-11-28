@@ -4,7 +4,7 @@ All tokens live at the top of `src/style.css`. Components use tokens, not raw co
 
 ## Themes
 Three themes, switchable from the About dialog and the command palette (`src/data/theme.ts`):
-- Midnight (default dark): `--bg #0c1019`, side `#10141f`, surface `#131827`, raised `#1a2030`, float `#212839`. Blue-black base, off-white accent, sparing muted colour.
+- Dark (default): canvas `#0D0E10`, sidebar and panels `#141518`, raised `#1E2024`, floating `#25282D`, brand Cobalt `#4F6BFF`. See `docs/BRAND.md`.
 - OLED Black: `data-variant=oled` on top of the dark theme; same palette on near-black surfaces.
 - Light: neutral white surfaces.
 
