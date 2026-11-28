@@ -13,7 +13,7 @@ Order is priority. Update this file in every push that ships or reorders work.
 
 ## Next
 1. Dedicated Settings screen (theme switch currently lives in About and the palette)
-2. Natural-language task quick-add (dates, priority, inline chips, date popovers)
+2. Natural-language quick-add: parsing and preview chips shipped on Home and Tasks; remaining: animated date popovers and inline editing of chips
 3. Site redesign pass: animated sections, interactive product shots
 4. Polish pass: shared button, input and menu styles, empty states, first-run onboarding
 5. Study features: reminders, multi-exam countdowns, syllabus tracker, test mode, note templates, PDF export, planner daily-note link

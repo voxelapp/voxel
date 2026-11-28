@@ -4,6 +4,7 @@ import { useData, ago, excerpt, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
 import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
+import { parseTaskInput } from '../data/events'
 import { Empty } from '../ui/Empty'
 import { CheckSquare, FileText } from 'lucide-react'
 
@@ -16,7 +17,8 @@ export function Home() {
   const overdue = open.filter(t => t.dueAt && isOverdue(t.dueAt, false)).length, today = open.filter(t => t.dueAt && dueLabel(t.dueAt) === 'Today').length
   const pinned = notes.filter(n => n.pinned)
   const sample = items.some(i => !i.deletedAt && i.data?.sample)
-  const quick = async () => { const t = q.trim(); if (!t) return; await repos.items.create({ type: 'task', title: t, wingId: wing.id }); setQ('') }
+  const pv = q.trim() ? parseTaskInput(q) : null
+  const quick = async () => { const t = q.trim(); if (!t) return; const p = parseTaskInput(t); await repos.items.create({ type: 'task', title: p.title || t, wingId: wing.id, dueAt: p.dueAt, tags: p.tags, data: p.pri < 4 ? { pri: p.pri } : undefined } as any); setQ('') }
   const maxd = Math.max(1, ...w.days.map(d => d.v))
   const spaceName = (id: string | null) => wings.find(x => x.id === id)?.name
   return (
@@ -25,7 +27,8 @@ export function Home() {
         <div className="act"><button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
       <div className="scroll"><div className="home">
         <div>
-          <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" /></div>
+          <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" />
+            {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
           <section className="sec"><header><span className="eyebrow">Up next</span><a onClick={() => go('tasks')}>All tasks</a></header>
             {upnext.map(t => <div className="row" key={t.id} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
               <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={() => repos.items.update(t.id, { status: 'done' })} />
