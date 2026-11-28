@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Plus, GripVertical, Wand2 } from 'lucide-react'
-import { useData, dueLabel } from '../ctx'
+import { useData, dueLabel, inScope } from '../ctx'
 import { useUI } from '../store'
 import { useEntries, dayStart, fmtH } from '../data/time'
 import { Item } from '../shared/types'
@@ -39,7 +39,7 @@ export function CalendarView() {
   const openTask = (i: Item) => useUI.setState({ sel: i.id, view: 'tasks' })
   const openDaily = async (t: number) => {
     const k = key(t); const ex = idx.daily.get(k)
-    const it = ex ?? await repos.items.create({ type: 'note', title: new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: '## Plan\n\n## Notes\n\n', tags: ['daily'], data: { daily: k }, wingId: wing.id })
+    const it = ex ?? await repos.items.create({ type: 'note', title: new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: '## Plan\n\n## Notes\n\n', tags: ['daily'], data: { daily: k }, wingId: wing.id || null })
     useUI.setState({ sel: it.id, view: 'notes' })
   }
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'c') { e.preventDefault(); if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) } else if (e.key === 't') setCur(today); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'd') setMode('day'); else if (e.key === 'w') setMode('week'); else if (e.key === 'm') setMode('month') }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) })
@@ -47,7 +47,7 @@ export function CalendarView() {
   const toggleTask = (i: Item) => repos.items.update(i.id, { status: i.status === 'done' ? 'todo' : 'done' } as any)
   const startFocus = (e: { title: string; itemId?: string | null; wingId?: string | null }) => { const t = taskOf(e.itemId); useUI.getState().setFocusPre({ wingId: t?.wingId ?? e.wingId ?? wing.id, intent: t?.title ?? e.title }); useUI.getState().go('focus') }
   const scheduled = new Set(events.filter(e => e.itemId).map(e => e.itemId))
-  const backlog = items.filter(i => !i.deletedAt && i.type === 'task' && i.status !== 'done' && !scheduled.has(i.id) && (allBl || i.wingId === wing.id)).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15))
+  const backlog = items.filter(i => !i.deletedAt && i.type === 'task' && i.status !== 'done' && !scheduled.has(i.id) && (allBl || inScope(i.wingId, wing.id))).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15))
   const estOf = (i: Item) => Math.max(15, +(i.data?.est ?? 45))
   const place = async (i: Item, start: number) => { await addEvent({ title: i.title, start, end: start + estOf(i) * 60000, calId: cals[0]?.id ?? '', itemId: i.id, wingId: i.wingId }) }
   const dropTask = (id: string, start: number) => { const i = taskOf(id); if (i) place(i, start) }

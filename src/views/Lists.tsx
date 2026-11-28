@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FileText, CheckSquare, Plus, Search } from 'lucide-react'
-import { useData, ago, excerpt, dueLabel, isOverdue } from '../ctx'
+import { useData, ago, excerpt, dueLabel, isOverdue, inScope } from '../ctx'
 import { useUI } from '../store'
 import { Item } from '../shared/types'
 import { Editor } from './Editor'
@@ -10,16 +10,14 @@ import { parseTaskInput } from '../data/events'
 export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const { repos, items, wing, wings } = useData(); const { sel } = useUI()
   const [q, setQ] = useState(''); const [text, setText] = useState(''); const [flt, setFlt] = useState<'all' | 'today' | 'overdue' | 'p1'>(() => { const f = useUI.getState().taskFlt; if (f) useUI.setState({ taskFlt: null }); return f ?? 'all' })
-  const [allSp, setAllSp] = useState(() => localStorage.getItem('slate-allspaces') === '1')
-  const toggleSp = () => setAllSp(v => { localStorage.setItem('slate-allspaces', v ? '0' : '1'); return !v })
   const isTask = kind === 'task'
-  const all = useMemo(() => items.filter(i => i.type === kind && !i.deletedAt && (allSp || i.wingId === wing.id)), [items, kind, wing.id, allSp])
+  const all = useMemo(() => items.filter(i => i.type === kind && !i.deletedAt && inScope(i.wingId, wing.id)), [items, kind, wing.id])
   const fl = (i: Item) => flt === 'all' || (flt === 'p1' ? i.data?.pri === 1 && i.status !== 'done' : flt === 'today' ? !!i.dueAt && dueLabel(i.dueAt) === 'Today' : !!i.dueAt && isOverdue(i.dueAt, i.status === 'done'))
   const list = all.filter(i => (!isTask || fl(i)) && (!q || (i.title + ' ' + i.body + ' ' + i.tags.join(' ')).toLowerCase().includes(q.toLowerCase())))
   const cur = all.find(i => i.id === sel) ?? null
   useEffect(() => { if (!cur && list[0] && !q) useUI.setState({ sel: list[0].id }) }, [cur, all.length, wing.id])
   const pv = isTask && text.trim() ? parseTaskInput(text) : null
-  const add = async () => { const t = text.trim(); if (!t) return; const it = pv ? await repos.items.create({ type: 'task', title: pv.title, wingId: wing.id, dueAt: pv.dueAt, tags: pv.tags, data: pv.pri < 4 ? { pri: pv.pri } : {} }) : await repos.items.create({ type: kind, title: t, wingId: wing.id }); setText(''); useUI.setState({ sel: it.id }) }
+  const add = async () => { const t = text.trim(); if (!t) return; const it = pv ? await repos.items.create({ type: 'task', title: pv.title, wingId: wing.id || null, dueAt: pv.dueAt, tags: pv.tags, data: pv.pri < 4 ? { pri: pv.pri } : {} }) : await repos.items.create({ type: kind, title: t, wingId: wing.id || null }); setText(''); useUI.setState({ sel: it.id }) }
   const done = list.filter(i => i.status === 'done')
   const live = list.filter(i => i.status !== 'done')
   const bucket = (i: Item) => !i.dueAt ? 'No date' : isOverdue(i.dueAt, false) ? 'Overdue' : dueLabel(i.dueAt) === 'Today' ? 'Today' : 'Upcoming'
@@ -28,14 +26,14 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const Row = ({ i }: { i: Item }) => (
     <div className={'row' + (cur?.id === i.id ? ' on' : '')} onClick={() => useUI.setState({ sel: i.id })} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
       {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => repos.items.update(i.id, { status: e.target.checked ? 'done' : 'open' })} />}
-      <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{allSp && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
+      <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}
         {(i.tags.length > 0 || (isTask && i.dueAt)) && <div className="meta">{isTask && i.dueAt && <span className={'chip ' + (isOverdue(i.dueAt, i.status === 'done') ? 'red' : dueLabel(i.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(i.dueAt)}</span>}{i.tags.slice(0, 3).map(t => <span className="chip" key={t}>{t}</span>)}</div>}</div>
       {!isTask && <span className="when">{ago(i.updatedAt)}</span>}
     </div>)
   return (
     <div className="view">
-      <header className="head"><div><h1>{isTask ? 'Tasks' : 'Notes'}</h1><div className="sub">{allSp ? 'All spaces' : wing.name} · {isTask ? `${open.length} open` : `${all.length} notes`}</div></div><div className="act"><div className="seg"><button className={allSp ? '' : 'on'} onClick={() => allSp && toggleSp()}>{wing.name}</button><button className={allSp ? 'on' : ''} onClick={() => !allSp && toggleSp()}>All spaces</button></div></div></header>
+      <header className="head"><div><h1>{isTask ? 'Tasks' : 'Notes'}</h1><div className="sub">{wing.name} · {isTask ? `${open.length} open` : `${all.length} notes`}</div></div></header>
       <div className="split">
         <section className="pane glass" aria-label={isTask ? 'Task list' : 'Note list'}>
           <div className="pane-h">

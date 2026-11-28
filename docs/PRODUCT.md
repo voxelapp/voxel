@@ -13,12 +13,12 @@ Voxel is a study planner and tracker first, and a notes app second. Study planni
 | --- | --- |
 | Home | Planner first: quick task add with natural language, today's schedule, up next tasks with checkboxes, then recently edited notes; week focus card, task counts, pinned notes. Cards navigate. |
 | Notes | Markdown editor, tags, pinning, attachments, templates, canvas view, split view. |
-| Tasks | Due dates, priority, filters (all, today, overdue, priority 1), per-space lists. |
+| Tasks | Due dates, priority, filters (all, today, overdue, priority 1), filtered by subject. |
 | Calendar | Week, month and day views, drag and resize events, task scheduling, backlog panel, daily notes. |
 | Files | Local file library with PDF viewer and attachments. Ships empty. |
 | Cards | Spaced-repetition flashcards. |
 | Focus | Timer with cycles (free, 25/5, 50/10), sounds, daily goal, streaks, history. A timer chip is shown on every page. Stopping a session opens a summary card (subject, topic, notes). |
-| Spaces | Subject containers (wings in the data model). |
+| Subjects | One flat workspace. Every note, task, test and syllabus carries an optional subject; a filter bar and the sidebar narrow any view to one subject (wings in the data model). |
 | Sync | Optional server sync and Google Drive backup. |
 
 ## Platforms

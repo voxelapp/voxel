@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Plus, Trash2, Pencil, Paperclip, TrendingUp, TrendingDown, Minus, CalendarClock, ClipboardCheck, X } from 'lucide-react'
-import { useData } from '../ctx'
+import { inScope, useData } from '../ctx'
 import { askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
 import { Attachments } from './Attachments'
@@ -24,8 +24,8 @@ export function Papers() {
   const [open, setOpen] = useState<string | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const now = Date.now()
-  const papers = useMemo(() => items.filter(isPaper), [items])
-  const timed = useMemo(() => items.filter(isTest), [items])
+  const papers = useMemo(() => items.filter(i => isPaper(i) && inScope(i.wingId, wing.id)), [items, wing.id])
+  const timed = useMemo(() => items.filter(i => isTest(i) && inScope(i.wingId, wing.id)), [items, wing.id])
   const up = papers.filter(i => phase(dataOf(i), now) !== 'done').sort((a, b) => dataOf(a).date - dataOf(b).date)
   const upcoming = up.filter(i => phase(dataOf(i), now) === 'upcoming'), awaiting = up.filter(i => phase(dataOf(i), now) === 'awaiting')
   const past = papers.filter(i => phase(dataOf(i), now) === 'done').sort((a, b) => dataOf(b).date - dataOf(a).date)
@@ -33,7 +33,7 @@ export function Papers() {
   const known = useMemo(() => [...new Set([...QUICK, ...papers.flatMap(i => dataOf(i).subjects.map(s => s.name))])].filter(Boolean), [papers])
   const lastMax = (name: string) => { const p = [...papers].filter(i => hasMarks(dataOf(i))).sort((a, b) => dataOf(b).date - dataOf(a).date).flatMap(i => dataOf(i).subjects).find(s => s.name === name); return p ? String(p.max) : '100' }
 
-  const blank = (): Draft => ({ id: null, title: '', wingId: wing.id, date: iso(Date.now() + 86400000), type: PAPER_TYPES[0], subjects: [], durationMin: '', rank: '', notes: '', mistakes: '' })
+  const blank = (): Draft => ({ id: null, title: '', wingId: wing.id || null, date: iso(Date.now() + 86400000), type: PAPER_TYPES[0], subjects: [], durationMin: '', rank: '', notes: '', mistakes: '' })
   const edit = (i: Item, marks = false) => { const p = dataOf(i); setFiles([]); setDraft({ id: i.id, title: i.title, wingId: i.wingId ?? null, date: iso(p.date), type: p.type, subjects: p.subjects.map(s => ({ name: s.name, score: s.score === null ? '' : String(s.score), max: String(s.max) })), durationMin: p.durationMin ? String(p.durationMin) : '', rank: p.rank ?? '', notes: p.notes ?? '', mistakes: p.mistakes ?? '' }); if (marks) window.scrollTo?.(0, 0) }
   const save = async () => {
     if (!draft) return
@@ -64,7 +64,7 @@ export function Papers() {
         <div className="tgrid">
           <label>Date<input type="date" value={draft.date} onChange={e => set({ date: e.target.value })} /></label>
           <label>Type<select value={draft.type} onChange={e => set({ type: e.target.value })}>{PAPER_TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
-          <label>Space<select value={draft.wingId ?? ''} onChange={e => set({ wingId: e.target.value || null })}>{wings.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Subject<select value={draft.wingId ?? ''} onChange={e => set({ wingId: e.target.value || null })}>{wings.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label>Minutes (optional)<input type="number" min={0} value={draft.durationMin} onChange={e => set({ durationMin: e.target.value })} /></label>
         </div>
         <div className="pp-sub-h"><b>Subjects</b><span className="muted small">Leave marks empty for a test that has not happened yet</span></div>

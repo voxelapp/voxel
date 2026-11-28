@@ -34,7 +34,7 @@ const ASK = 'Ask ' + BRAND.name
 const KIND: Record<string, string> = { Actions: 'Command', Notes: 'Note', Tasks: 'Task', Files: 'File', [ASK]: 'Ask' }
 const GROUPS = ['Actions', 'Notes', 'Tasks', 'Cards', 'Files', ASK]
 
-export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[]; repos: Repos; wingId: string; onClose: () => void }) {
+export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[]; repos: Repos; wingId: string | null; onClose: () => void }) {
   const [q, setQ] = useState(''); const [sel, setSel] = useState(0)
   const ref = useRef<HTMLInputElement>(null); const listRef = useRef<HTMLUListElement>(null)
   const decks = useDecks(); const fcards = useCards(); const files = useFiles(); const pl = usePlayer(); const timer = useTimer()
@@ -54,7 +54,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     ...TEMPLATES.map(t => ({ id: 'tpl-' + t.id, group: 'Actions', label: 'New from template: ' + t.label, icon: FileText, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t.title, body: t.body, tags: t.tags, wingId }))) })),
     { id: 'a-tour', group: 'Actions', label: 'Take the guided tour', icon: ArrowRight, run: done(() => { window.dispatchEvent(new Event('vx-tour')) }) },
     { id: 'a-daily', group: 'Actions', label: "Open today's note", icon: ArrowRight, run: done(() => openDailyNote(repos, items, wingId)) },
-    { id: 'a-pdf', group: 'Actions', label: 'Export this space as PDF', icon: ArrowRight, run: done(async () => { const ns = items.filter(i => i.type === 'note' && !i.deletedAt && i.wingId === wingId).sort((a, b) => a.title.localeCompare(b.title)); if (!ns.length) return; const r = await exportPdf(notesHtml(ns, items, 'Notes'), 'Notes'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }) },
+    { id: 'a-pdf', group: 'Actions', label: 'Export notes as PDF', icon: ArrowRight, run: done(async () => { const ns = items.filter(i => i.type === 'note' && !i.deletedAt && i.wingId === wingId).sort((a, b) => a.title.localeCompare(b.title)); if (!ns.length) return; const r = await exportPdf(notesHtml(ns, items, 'Notes'), 'Notes'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }) },
     { id: 'a-canvas', group: 'Actions', label: 'Open note as canvas', icon: LayoutDashboard, run: done(async () => { const id = useUI.getState().sel; const it = items.find(i => i.id === id && i.type === 'note'); if (!it) return openItem(await repos.items.create({ type: 'note', title: 'Untitled canvas', wingId, data: { canvasOn: true, canvas: { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } })); useUI.getState().go('notes'); await repos.items.update(it.id, { data: { ...it.data, canvasOn: true, canvas: it.data?.canvas ?? { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } }) }) },
     { id: 'a-clear', group: 'Actions', label: 'Clear sample content', icon: Eraser, run: done(() => clearSample(repos)) },
   ]
@@ -109,7 +109,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
   )
 }
 
-export function QuickCapture({ repos, wingId, onClose }: { repos: Repos; wingId: string; onClose: () => void }) {
+export function QuickCapture({ repos, wingId, onClose }: { repos: Repos; wingId: string | null; onClose: () => void }) {
   const [text, setText] = useState(''); const [type, setType] = useState<'note' | 'task'>('task'); const [saved, setSaved] = useState(0)
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => { ref.current?.focus() }, [])

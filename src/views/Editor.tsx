@@ -48,7 +48,7 @@ export function Editor({ item }: { item: Item }) {
   const wl = async (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest('a[data-wl]') as HTMLElement | null; if (!a) return; e.preventDefault()
     const t = a.dataset.wl!; const hit = findByTitle(items, t)
-    if (hit) useUI.getState().open(hit.id); else { const n = await repos.items.create({ type: 'note', title: t, wingId: wing.id }); useUI.getState().open(n.id) }
+    if (hit) useUI.getState().open(hit.id); else { const n = await repos.items.create({ type: 'note', title: t, wingId: wing.id || null }); useUI.getState().open(n.id) }
   }
   const created = new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   const wname = useData().wings.find(w => w.id === item.wingId)?.name

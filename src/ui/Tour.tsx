@@ -15,7 +15,7 @@ const STEPS: Step[] = [
   { view: 'syllabus', find: q('.syc'), title: 'Track every topic', body: 'Start from an official syllabus or paste your own. Tap the dot beside a topic to move it from not started to learning to confident.', side: 'bottom' },
   { view: 'tests', find: q('.pp-top'), title: 'Log tests, see the trend', body: 'Add upcoming tests, enter marks per subject, attach the question paper and watch your weakest subject in Insights. Timed practice lives in the other tab.', side: 'bottom' },
   { view: 'focus', find: q('.view'), title: 'Focus timer', body: 'Pick a task or subject and start a session. Your hours show up here and on Home.', side: 'bottom' },
-  { view: 'home', find: q('.spaces'), title: 'Spaces keep subjects apart', body: 'Each subject gets its own space for notes, tasks and syllabi. Press the plus beside Spaces to add one.', side: 'right' },
+  { view: 'home', find: q('.spaces'), title: 'One workspace, filter by subject', body: 'Everything lives together and carries a subject. Pick a subject here or in the bar on top to see just that one, and All subjects to see it all.', side: 'right' },
 ]
 export function Tour({ repos, hasSample, onClose }: { repos: Repos; hasSample: boolean; onClose: () => void }) {
   const [i, setI] = useState(0), [rect, setRect] = useState<DOMRect | null>(null), [vw, setVw] = useState({ w: window.innerWidth, h: window.innerHeight })

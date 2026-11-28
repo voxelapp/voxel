@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus, ListChecks, Trash2, ChevronDown, ChevronRight, X } from 'lucide-react'
-import { useData } from '../ctx'
+import { useData, inScope } from '../ctx'
 import { askText, askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
 import { isSyllabus, sectionsOf, counts, nextLevel, parseOutline, newId, newSyllabusData, LEVELS, Section, SyllabusData } from '../data/syllabus'
@@ -9,7 +9,7 @@ import PRESETS from '../data/presets.json'
 
 export function SyllabusView() {
   const { items, wing, repos } = useData()
-  const list = useMemo(() => items.filter(i => isSyllabus(i) && i.wingId === wing.id).sort((a, b) => a.createdAt - b.createdAt), [items, wing.id])
+  const list = useMemo(() => items.filter(i => isSyllabus(i) && inScope(i.wingId, wing.id)).sort((a, b) => a.createdAt - b.createdAt), [items, wing.id])
   const [adding, setAdding] = useState(false)
   return (
     <div className="view">
@@ -17,8 +17,8 @@ export function SyllabusView() {
         <div className="act"><button className="btn primary" onClick={() => setAdding(true)}><Plus size={14} />Add syllabus</button></div></header>
       <div className="scroll"><div className="syl">
         {list.map(s => <SyllabusCard key={s.id} item={s} />)}
-        {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus in this space yet" hint="Paste your course outline and track every topic through to exam day." />}
-        {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}
+        {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus yet" hint="Paste your course outline and track every topic through to exam day." />}
+        {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id || null, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}
       </div></div>
     </div>
   )

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Pin } from 'lucide-react'
-import { useData, ago, excerpt, dueLabel, isOverdue } from '../ctx'
+import { useData, ago, excerpt, dueLabel, isOverdue, inScope } from '../ctx'
 import { useUI } from '../store'
 import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
@@ -17,13 +17,13 @@ import { CheckSquare, FileText } from 'lucide-react'
 export function Home() {
   const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const w = useWeek(); const [q, setQ] = useState('')
   const { events, cals } = useEvents(); const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime()
-  const syls = items.filter(i => isSyllabus(i) && i.wingId === wing.id).map(i => ({ i, c: counts(sectionsOf(i)) }))
+  const syls = items.filter(i => isSyllabus(i) && inScope(i.wingId, wing.id)).map(i => ({ i, c: counts(sectionsOf(i)) }))
   const nowT = Date.now()
   const paperEx = items.filter(i => isPaper(i) && phase(dataOf(i), nowT) === 'upcoming').map(i => ({ id: i.id, title: i.title, start: dataOf(i).date, days: daysUntil(dataOf(i), nowT), allDay: true, to: 'tests' as const }))
   const exams = [...upcomingExams(events, nowT, 6).map(e => ({ ...e, to: 'calendar' as const })), ...paperEx].filter((e, k, a) => a.findIndex(o => o.title.toLowerCase() === e.title.toLowerCase() && o.days === e.days) === k).sort((a, b) => a.start - b.start).slice(0, 4)
   const todayEv = events.filter(e => !e.allDay && e.start >= t0 && e.start < t0 + 86400000).sort((a, b) => a.start - b.start)
   const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-  const mine = items.filter(i => !i.deletedAt && i.wingId === wing.id)
+  const mine = items.filter(i => !i.deletedAt && inScope(i.wingId, wing.id))
   const notes = mine.filter(i => i.type === 'note'), open = mine.filter(i => i.type === 'task' && i.status !== 'done')
   const h = new Date().getHours(); const nm = userName(), greet = (h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm : '')
   const upnext = [...open].sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15)).slice(0, 6)
@@ -31,16 +31,16 @@ export function Home() {
   const pinned = notes.filter(n => n.pinned)
   const sample = items.some(i => !i.deletedAt && i.data?.sample)
   const pv = q.trim() ? parseTaskInput(q) : null
-  const quick = async () => { const t = q.trim(); if (!t) return; const p = parseTaskInput(t); await repos.items.create({ type: 'task', title: p.title || t, wingId: wing.id, dueAt: p.dueAt, tags: p.tags, data: p.pri < 4 ? { pri: p.pri } : undefined } as any); setQ('') }
+  const quick = async () => { const t = q.trim(); if (!t) return; const p = parseTaskInput(t); await repos.items.create({ type: 'task', title: p.title || t, wingId: wing.id || null, dueAt: p.dueAt, tags: p.tags, data: p.pri < 4 ? { pri: p.pri } : undefined } as any); setQ('') }
   const maxd = Math.max(1, ...w.days.map(d => d.v))
   const spaceName = (id: string | null) => wings.find(x => x.id === id)?.name
   return (
     <div className="view">
       <header className="head"><div><h1>{greet}</h1><div className="sub">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · {wing.name}</div></div>
-        <div className="act"><button className="btn" onClick={() => openDailyNote(repos, items, wing.id)}>{findDaily(items, wing.id, Date.now()) ? "Today's note" : "Start today's note"}</button> <button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
+        <div className="act"><button className="btn" onClick={() => openDailyNote(repos, items, wing.id || null)}>{findDaily(items, wing.id || null, Date.now()) ? "Today's note" : "Start today's note"}</button> <button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
       <div className="scroll"><div className="home">
         <div>
-          <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" />
+          <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
           <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
             {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
@@ -50,7 +50,7 @@ export function Home() {
               <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={() => repos.items.update(t.id, { status: 'done' })} />
               <div className="tx"><div className="tt">{t.title}</div>{t.tags.length > 0 && <div className="meta">{t.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
               {t.dueAt && <span className={'chip ' + (isOverdue(t.dueAt, false) ? 'red' : dueLabel(t.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(t.dueAt)}</span>}</div>)}
-            {!upnext.length && <Empty icon={<CheckSquare size={18} />} title="All clear" hint="No open tasks in this space." />}</section>
+            {!upnext.length && <Empty icon={<CheckSquare size={18} />} title="All clear" hint="No open tasks here." />}</section>
           <section className="sec"><header><span className="eyebrow">Recently edited</span><a onClick={() => go('notes')}>All notes</a></header>
             {notes.slice(0, 5).map(n => <div className="row" key={n.id} onClick={() => useUI.getState().open(n.id)}>
               <div className="tx"><div className="tt">{n.title || 'Untitled'}</div><div className="ex">{excerpt(n.body) || 'Empty note'}</div>{n.tags.length > 0 && <div className="meta">{n.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
@@ -68,7 +68,7 @@ export function Home() {
           <section className="side-card"><span className="eyebrow">Tasks</span><a className="cardgo" onClick={() => useUI.getState().goTasks('all')}>All tasks</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => useUI.getState().goTasks('all')}><b>{open.length}</b><span>Open</span></button><button className="fact" onClick={() => useUI.getState().goTasks('today')}><b>{today}</b><span>Due today</span></button><button className="fact" onClick={() => useUI.getState().goTasks('overdue')}><b style={overdue ? { color: 'var(--danger)' } : undefined}>{overdue}</b><span>Overdue</span></button></div></section>
           {pinned.length > 0 && <section className="side-card"><span className="eyebrow">Pinned</span>{pinned.map(n => <div key={n.id} className="row" style={{ padding: '10px 0', borderBottom: 0 }} onClick={() => useUI.getState().open(n.id)}><Pin size={14} color="var(--ink-3)" /><div className="tx"><div className="tt">{n.title}</div></div></div>)}</section>}
-          {sample && <div className="tipline">Showing sample content in {spaceName(wing.id)} and other spaces. <button className="btn sm" style={{ marginLeft: 8 }} onClick={async () => { if (await askConfirm('Delete all sample notes, tasks, exams and focus history? Your own content is kept.', 'Clear sample content')) clearSample(repos) }}>Clear sample content</button></div>}
+          {sample && <div className="tipline">Showing sample content. <button className="btn sm" style={{ marginLeft: 8 }} onClick={async () => { if (await askConfirm('Delete all sample notes, tasks, exams and focus history? Your own content is kept.', 'Clear sample content')) clearSample(repos) }}>Clear sample content</button></div>}
         </aside>
       </div></div>
     </div>

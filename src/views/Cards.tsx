@@ -5,7 +5,7 @@ import { Plus, Layers, Play, Settings2, Trash2, Pencil, X, ArrowLeft, Undo2 } fr
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { useUI } from '../store'
-import { useData } from '../ctx'
+import { useData, inScope } from '../ctx'
 import { Card, CardKind, Deck, addNote, buildQueue, createDeck, deleteDeck, deleteNote, editNote, gradeCard, stats, undoGrade, updateDeck, useCards, useDecks, useReviews } from '../data/cards'
 import { DEFAULT_CONF, Grade, clozeNums, preview, renderCloze, fmtIn, DAY } from '../data/srs'
 
@@ -26,7 +26,7 @@ export function CardsView() {
 }
 
 function DeckList() {
-  const { wing } = useData(); const decks = useDecks().filter(d => d.wingId === wing.id || d.wingId == null); const cards = useCards(); const reviews = useReviews()
+  const { wing } = useData(); const decks = useDecks().filter(d => inScope(d.wingId, wing.id) || d.wingId == null); const cards = useCards(); const reviews = useReviews()
   const st = useMemo(() => stats(cards, reviews), [cards, reviews]); const [name, setName] = useState<string | null>(null)
   const max = Math.max(1, ...st.forecast); const open = useUI.getState().openDeck
   const rows = decks.map(d => { const cs = cards.filter(c => c.deckId === d.id); const rv = reviews.filter(r => r.deckId === d.id); return { d, n: cs.length, q: buildQueue(cs, rv, d.conf) } })

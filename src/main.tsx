@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { createRepos, seedIfEmpty } from './data/repo'
 import { Item, Wing } from './shared/types'
 import { useUI } from './store'
-import { DataCtx } from './ctx'
+import { ALL_WING, DataCtx } from './ctx'
 import { Sidebar } from './ui/Sidebar'
 import { Home } from './views/Home'
 import { Lists } from './views/Lists'
@@ -29,6 +29,7 @@ import { About } from './ui/About'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
 import { addFiles } from './data/files'
+import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
 import './style.css'
 
@@ -39,9 +40,9 @@ function App() {
   usePlayerInit(); useFocusSound(); useCycleDriver()
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
   const reloadWings = () => repos.wings.list().then(setWings)
-  useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w); setWing(w[0].id) })) }, [repos])
+  useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w) })) }, [repos])
   useEffect(() => repos.items.subscribe({}, setItems), [repos])
-  useEffect(() => { if (wings.length && (!wingId || !wings.some(w => w.id === wingId))) setWing(wings[0].id) }, [wings, wingId])
+  useEffect(() => { if (wingId && wings.length && !wings.some(w => w.id === wingId)) setWing(null as any) }, [wings, wingId])
   useEffect(() => { const f = () => { repos.notify(); reloadWings() }; window.addEventListener('palace-synced', f); return () => window.removeEventListener('palace-synced', f) }, [repos])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -83,8 +84,8 @@ function App() {
   useEffect(() => { document.documentElement.classList.toggle('has-tb', frameless) }, [frameless])
   const { events: remEvents } = useEvents()
   useReminders(items, remEvents)
-  const wing = wings.find(w => w.id === wingId)
-  if (!wing) return <div className="boot"><i className="logo" /></div>
+  const wing = wings.find(w => w.id === wingId) ?? ALL_WING
+  if (!wings.length) return <div className="boot"><i className="logo" /></div>
   const data = { repos, items, wings, wing, reloadWings, capture: () => setOv('cap'), search: () => setOv('cmd') }
   return (
     <DataCtx.Provider value={data}>
@@ -93,6 +94,7 @@ function App() {
       <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">
+          {['home', 'notes', 'tasks', 'calendar', 'cards', 'syllabus', 'tests'].includes(view) && <SubjectBar />}
           <div className="panes"><div className={"pane-a" + (split ? " has-split" : "")} style={split ? { flex: `0 0 ${splitW * 100}%` } : undefined}>
           {view === 'home' && <Home key="h" />}
           {view === 'notes' && <Lists key="n" kind="note" />}
@@ -111,10 +113,10 @@ function App() {
       <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
-      {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); if (w) setWing(w); setWelcome(false); useUI.getState().go('home') }} />}
+      {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}
       {tour && !welcome && <Tour repos={repos} hasSample={items.some(i => !i.deletedAt && i.data?.sample)} onClose={() => setTour(false)} />}
-      {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
-      {ov === 'cap' && <QuickCapture repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
+      {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id || null} onClose={() => setOv(null)} />}
+      {ov === 'cap' && <QuickCapture repos={repos} wingId={wing.id || null} onClose={() => setOv(null)} />}
     </DataCtx.Provider>
   )
 }

@@ -1020,3 +1020,45 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;b
 :root:not([data-theme=dark]) .btn.primary kbd{background:rgba(0,0,0,.14);color:#e6eaff}
 :root:not([data-theme=dark]) .pv.primary{background:var(--accent);color:#fff}
 .tsw.notion i{box-shadow:inset 0 0 0 1px var(--hair-2),inset -34px 0 0 -26px #4F6BFF}.tsw.light i{box-shadow:inset 0 0 0 1px var(--hair-2),inset -34px 0 0 -26px #4F6BFF}
+/* onboarding art: cobalt marks, left-aligned checklist */
+.ob-chk+span{flex:1;text-align:left}
+.ob-chk.on{background:var(--accent);border-color:var(--accent)}
+.ob-bar.on{background:var(--accent)}
+.ob-dot.s1{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}.ob-dot.s2{background:var(--accent);border-color:var(--accent)}
+.ob-spark circle{fill:var(--accent)}
+
+.subbar{display:flex;gap:6px;padding:8px 16px 0;flex-wrap:wrap;flex:none}
+.sf{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--hair-2);background:none;color:var(--ink-2);font:480 12px var(--ui);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.sf:hover{background:var(--raised);color:var(--ink)}
+.sf.on{background:var(--raised);color:var(--ink);border-color:var(--ink-3)}
+.sf .sdot{width:7px;height:7px;border-radius:50%;background:var(--c,var(--ink-3))}
+
+.secs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.secrow{display:grid;grid-template-columns:minmax(120px,1.6fr) repeat(4,minmax(60px,1fr)) 32px;gap:8px;align-items:center}
+.secrow.head{font:500 11px var(--ui);color:var(--ink-3)}
+.secrow input[type=number]{width:100%}
+.secres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.secres>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--r-m);background:var(--raised)}
+.secres b{font-size:12px;color:var(--ink-2)}.secres span:nth-of-type(1){font:600 18px var(--ui);color:var(--ink)}
+.secrow input[type=number]{height:36px;padding:0 10px;border-radius:var(--r-m);border:1px solid var(--hair-2);background:var(--bg);color:var(--ink);font:480 13px var(--ui);transition:border-color .15s}
+.secrow input[type=number]:focus{outline:none;border-color:var(--accent,#4F6BFF)}
+.secrow .sy-in{margin:0;height:36px}
+.subbar{padding-top:12px}
+
+/* Motion layer: one easing, 150-250ms, nothing flashy */
+:root{--mo:cubic-bezier(.2,.7,.2,1)}
+button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,input,select,textarea,.card,.bl-card,.ev,.ad,.td{transition-property:background-color,color,border-color,box-shadow,transform,opacity;transition-duration:.15s;transition-timing-function:var(--mo)}
+.btn:active,.iconbtn:active,.sf:active,.seg button:active{transform:scale(.97)}
+.btn:hover,.iconbtn:hover{transform:translateY(-.5px)}
+.card:hover{box-shadow:var(--e2,var(--shadow-pop))}
+.list .row,.th,.pp-row,.bl-card,.ob-row{animation:itemin .2s var(--mo) both}
+@keyframes itemin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.goal i,.ob-bar,.prog i,.bar i,[class*=pbar] i,.pp-bar i,.syb i,.bars i{transition:width .45s var(--mo),height .45s var(--mo),background-color .2s}
+.dlg-bg,.scrim{animation:fadein .18s var(--mo) both}
+.dlg,.cmd,.pm,.ev-pop,.cv-pick{animation:popin .2s var(--mo) both}
+.toast{animation:toastin .22s var(--mo) both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.subbar{animation:fadein .2s var(--mo) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

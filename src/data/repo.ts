@@ -39,7 +39,7 @@ export function createRepos(db: AppDB = sharedDb) {
     async get(id) { return (await db.items.get(id)) ?? null },
     async create(input: NewItem) {
       const now = Date.now()
-      const item: Item = { id: uid(), wingId: null, body: '', data: {}, tags: [], status: 'open', pinned: false, dueAt: null, parentId: null, ...input, createdAt: now, updatedAt: now, deletedAt: null }
+      const item: Item = { id: uid(), body: '', data: {}, tags: [], status: 'open', pinned: false, dueAt: null, parentId: null, ...input, wingId: input.wingId || null, createdAt: now, updatedAt: now, deletedAt: null }
       await db.transaction('rw', db.items, db.outbox, async () => { await db.items.add(item); await db.outbox.add({ table: 'items', rowId: item.id, op: 'upsert', at: now }) })
       notify(); return item
     },
