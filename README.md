@@ -109,7 +109,7 @@ A short illustrated welcome, a preferences step (name, theme, subjects, optional
 
 ## Themes
 
-Dark, black and light themes, switched live from About. Solid surfaces, no glass, one accent.
+Dark, Black and Light, switched live from About. Solid surfaces, no glass, one signature colour: Cobalt (`#4F6BFF`). See [docs/BRAND.md](docs/BRAND.md).
 
 ## Install
 
