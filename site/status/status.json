@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T06:24:15Z",
+ "updated": "2026-11-28T06:29:23Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -63,8 +63,8 @@
   "Site refresh"
  ],
  "now": {
-  "t": "Daily-note link in the planner",
-  "since": "2026-11-28T06:29:00Z"
+  "t": "Note templates and PDF export",
+  "since": "2026-11-28T06:29:23Z"
  },
  "history": [
   {
@@ -122,6 +122,10 @@
   {
    "at": "2026-11-28T06:29:00Z",
    "t": "Added timed test mode with scoring and history"
+  },
+  {
+   "at": "2026-11-28T06:29:23Z",
+   "t": "Added the daily note: one per space per day, from Home or the palette"
   }
  ]
 }
