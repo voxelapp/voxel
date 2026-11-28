@@ -24,3 +24,6 @@ Dated engineering decisions. Newest last. Add an entry for every product or desi
 | 2026-11 | Public repo contains no personal data; neutral commit identity | Privacy |
 | 2026-11 | Product identity: study planner and tracker first, notes second; Home leads with schedule and tasks | Planning and tracking are the core use |
 | 2026-11 | Seed completion notifies data subscribers | First launch showed an empty Home until restart |
+
+## Reminders
+Reminders run in the renderer on a 20 s timer, so they work without a background service. Tasks fire at their due time (date-only tasks at a configurable hour, default 9 AM); events fire a configurable number of minutes before the start (default 10). Anything more than 6 hours stale is skipped, and each reminder fires once (seen keys kept in local storage). Sample data never notifies. Delivery uses the system notification, with an in-app toast as the fallback. Limitation: reminders only fire while the app is open or in the tray; a background service is a later item.

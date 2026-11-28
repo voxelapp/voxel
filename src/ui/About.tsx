@@ -4,14 +4,17 @@ import { X } from 'lucide-react'
 import { BRAND } from '../brand'
 import { useUI } from '../store'
 import { Mark } from './Mark'
+import { getRem, setRem, notify } from '../data/reminders'
 
-const VERSION = '0.1.0'
+const VERSION = '0.1.3'
 const SHORT = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1-7', 'Switch section']]
 
 export function About() {
   const { aboutOpen, setAboutOpen } = useUI()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && aboutOpen) setAboutOpen(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [aboutOpen])
   const [th, setTh] = useState(getTheme())
+  const [rem, setR] = useState(getRem())
+  const upd = (p: Partial<typeof rem>) => { setRem(p); setR(getRem()) }
   if (!aboutOpen) return null
   return <div className="dlg-bg" onMouseDown={e => e.target === e.currentTarget && setAboutOpen(false)}>
     <div className="dlg about" role="dialog" aria-label={`About ${BRAND.name}`}>
@@ -21,6 +24,11 @@ export function About() {
       <p className="muted">One quiet place for everything you study.</p>
       <div className="about-v">Version {VERSION}</div>
       <div className="themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={th === t.id} className={'tsw ' + t.id + (th === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setTh(t.id) }}><i />{t.label}</button>)}</div>
+      <div className="remset"><label className="rs-row"><span>Reminders</span><input type="checkbox" className="sw" role="switch" checked={rem.on} onChange={e => upd({ on: e.target.checked })} /></label>
+        {rem.on && <><label className="rs-row"><span>Events, minutes before</span><select value={rem.eventLead} onChange={e => upd({ eventLead: +e.target.value })}>{[0, 5, 10, 15, 30, 60].map(n => <option key={n} value={n}>{n || 'At start'}</option>)}</select></label>
+        <label className="rs-row"><span>Tasks, minutes before</span><select value={rem.taskLead} onChange={e => upd({ taskLead: +e.target.value })}>{[0, 5, 15, 30, 60].map(n => <option key={n} value={n}>{n || 'When due'}</option>)}</select></label>
+        <label className="rs-row"><span>Date-only tasks at</span><select value={rem.allDayHour} onChange={e => upd({ allDayHour: +e.target.value })}>{[7, 8, 9, 10, 12, 18].map(h => <option key={h} value={h}>{h > 12 ? h - 12 + ' PM' : h === 12 ? '12 PM' : h + ' AM'}</option>)}</select></label>
+        <button className="btn sm" onClick={() => notify('Voxel reminders', 'This is how a reminder looks')}>Send a test reminder</button></>}</div>
       <div className="about-k">{SHORT.map(([k, t]) => <div key={k}><kbd>{k}</kbd><span>{t}</span></div>)}</div>
       <p className="muted small">Your data stays on this device unless you turn on sync. Free software under the GNU AGPLv3. &copy; {BRAND.name} contributors.</p>
       <a className="lnk small" href={`https://github.com/${BRAND.repo}`} target="_blank" rel="noreferrer">Source code</a>

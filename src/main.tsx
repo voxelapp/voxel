@@ -17,6 +17,8 @@ import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
 import { Wordmark } from './ui/Mark'
+import { useReminders } from './data/reminders'
+import { useEvents } from './data/events'
 import { TimerChip, StopSummary } from './ui/FocusBits'
 import { About } from './ui/About'
 import { SplitPane } from './ui/SplitPane'
@@ -70,6 +72,8 @@ function App() {
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   const frameless = !!(window as any).slate?.frameless
   useEffect(() => { document.documentElement.classList.toggle('has-tb', frameless) }, [frameless])
+  const { events: remEvents } = useEvents()
+  useReminders(items, remEvents)
   const wing = wings.find(w => w.id === wingId)
   if (!wing) return <div className="boot"><i className="logo" /></div>
   const data = { repos, items, wings, wing, reloadWings, capture: () => setOv('cap'), search: () => setOv('cmd') }

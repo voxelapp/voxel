@@ -27,3 +27,4 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Planner drag, Google sign-in and the sync server need live verification
 - Focus history does not display session notes yet
 - Home day bars open Focus, not a per-day view
+- Reminders and notifications: shipped in 0.1.3 (see DECISIONS.md).
