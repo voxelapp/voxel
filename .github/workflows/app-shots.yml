@@ -9,13 +9,14 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npx vite build
+      - run: node node_modules/electron/install.js
       - name: Launch the app and capture
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           New-Item -ItemType Directory shots | Out-Null
           $env:VOXEL_SHOTS = (Resolve-Path shots).Path + "\\app"
-          $p = Start-Process (Resolve-Path node_modules\electron\dist\electron.exe).Path -ArgumentList "." -PassThru
+          $p = Start-Process node -ArgumentList "node_modules/electron/cli.js ." -PassThru
           for ($i=0; $i -lt 14; $i++) {
             Start-Sleep -Seconds 2
             $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
