@@ -30,11 +30,11 @@
    },
    {
     "t": "Syllabus tracker",
-    "s": "now"
+    "s": "done"
    },
    {
     "t": "Test mode",
-    "s": "todo"
+    "s": "now"
    },
    {
     "t": "Daily-note link in the planner",
@@ -48,24 +48,19 @@
  },
  "inProgress": [
   {
-   "t": "Syllabus tracker",
-   "d": "Per-subject topic checklist with progress, presets from official sources"
-  },
-  {
-   "t": "Release v0.1.3",
-   "d": "Reminders, title bar and sidebar toggle refinements; Windows build running"
+   "t": "Timed test mode",
+   "d": "Countdown timer, question marking and score review for practice papers"
   }
  ],
  "next": [
-  "Timed test mode",
   "Daily-note link from the planner",
   "Templates and PDF export",
   "Android build",
   "macOS build"
  ],
  "now": {
-  "t": "Official-source syllabus presets",
-  "since": "2026-11-28T06:24:15Z"
+  "t": "Timed test mode",
+  "since": "2026-11-28T06:27:00Z"
  },
  "history": [
   {
@@ -115,6 +110,10 @@
   {
    "at": "2026-11-28T06:24:15Z",
    "t": "Added syllabus tracker with progress on Home"
+  },
+  {
+   "at": "2026-11-28T06:27:00Z",
+   "t": "Added official-source syllabus presets (CBSE Class XII sciences and maths, JEE Main)"
   }
  ]
 }
