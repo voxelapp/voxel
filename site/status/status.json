@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T06:39:37Z",
+ "updated": "2026-11-28T06:42:57Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -63,8 +63,8 @@
   "Quality pass on every screen"
  ],
  "now": {
-  "t": "Polish pass: native controls, spacing, empty states",
-  "since": "2026-11-28T06:39:37Z"
+  "t": "Verifying the test tracker on Windows, then polish pass",
+  "since": "2026-11-28T06:42:57Z"
  },
  "history": [
   {
@@ -130,6 +130,10 @@
   {
    "at": "2026-11-28T06:39:37Z",
    "t": "Updated JEE preset to the official 2026 syllabus (now includes Mathematics)"
+  },
+  {
+   "at": "2026-11-28T06:42:57Z",
+   "t": "Shipped the test tracker: upcoming and past tests, per-subject marks, question paper attachments, trends and weak-subject insights"
   }
  ]
 }
