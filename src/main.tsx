@@ -41,6 +41,7 @@ function App() {
   const reloadWings = () => repos.wings.list().then(setWings)
   useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w); setWing(w[0].id) })) }, [repos])
   useEffect(() => repos.items.subscribe({}, setItems), [repos])
+  useEffect(() => { if (wings.length && (!wingId || !wings.some(w => w.id === wingId))) setWing(wings[0].id) }, [wings, wingId])
   useEffect(() => { const f = () => { repos.notify(); reloadWings() }; window.addEventListener('palace-synced', f); return () => window.removeEventListener('palace-synced', f) }, [repos])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

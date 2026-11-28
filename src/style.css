@@ -816,8 +816,11 @@ mark.cz{background:none;color:var(--ink);font-weight:640;border-bottom:2px solid
 .has-tb .boot{height:calc(100% - 36px)}
 
 /* sidebar collapse */
-.app.nosb{grid-template-columns:1fr}
-.app.nosb>:first-child{display:none}
+.app{overflow:hidden;transition:grid-template-columns .22s cubic-bezier(.2,.7,.2,1)}
+.app>.side{width:244px;min-width:244px;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.app.nosb{grid-template-columns:0px 1fr}
+.app.nosb>.side{opacity:0;transform:translateX(-24px);visibility:hidden;pointer-events:none;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s .22s}
+@media (prefers-reduced-motion:reduce){.app,.app>.side{transition:none!important}}
 .sbtoggle{position:fixed;top:6px;left:8px;z-index:95;width:24px;height:24px;border-radius:6px;border:0;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer;-webkit-app-region:no-drag}
 .sbtoggle:hover{background:var(--hover);color:var(--ink)}
 html:not(.has-tb) .sbtoggle{top:14px;left:208px}

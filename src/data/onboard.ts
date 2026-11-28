@@ -1,4 +1,4 @@
-import { clearSample, type Repos } from './repo'
+import { clearSample, KEEP_SPACES_KEY, type Repos } from './repo'
 import PRESETS from './presets.json'
 import { newSyllabusData } from './syllabus'
 
@@ -15,6 +15,7 @@ const uid = () => Math.random().toString(36).slice(2, 10)
 export async function applyPrefs(r: Repos, p: Prefs): Promise<string | null> {
   const name = p.name.trim().slice(0, 40)
   if (name) localStorage.setItem(NAME_KEY, name); else localStorage.removeItem(NAME_KEY)
+  try { localStorage.setItem(KEEP_SPACES_KEY, JSON.stringify(p.spaces.map(x => x.trim()).filter(Boolean))) } catch { /* ignore */ }
   if (!p.sample) {
     await clearSample(r)
     const live = await r.db.items.toArray(), used = new Set(live.filter(i => !i.deletedAt).map(i => i.wingId))

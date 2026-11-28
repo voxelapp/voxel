@@ -74,13 +74,24 @@ export async function seedIfEmpty(r: Repos) {
   await buildDemo(r)
   r.notify(); window.dispatchEvent(new Event('palace-events')); window.dispatchEvent(new Event('palace-time'))
 }
+export const KEEP_SPACES_KEY = 'voxel.spaces'
+/** Removes sample items, events and focus history, and the sample-only spaces they lived in. Spaces picked in onboarding stay. */
 export async function clearSample(r: Repos) {
   const now = Date.now(), all = (await r.db.items.toArray()).filter(i => i.data?.sample && !i.deletedAt)
+  const sampleWings = new Set(all.map(i => i.wingId))
   await r.db.transaction('rw', r.db.items, r.db.outbox, async () => {
     await r.db.items.bulkPut(all.map(i => ({ ...i, deletedAt: now, updatedAt: now })))
     await r.db.outbox.bulkAdd(all.map(i => ({ table: 'items' as const, rowId: i.id, op: 'upsert' as const, at: now })))
   })
-  r.notify()
+  let keep: string[] = []
+  try { keep = JSON.parse(localStorage.getItem(KEEP_SPACES_KEY) || '[]').map((x: string) => String(x).toLowerCase()) } catch { /* none */ }
+  const live = new Set((await r.db.items.toArray()).filter(i => !i.deletedAt).map(i => i.wingId))
+  const gone = (await r.wings.list()).filter(w => sampleWings.has(w.id) && !live.has(w.id) && !keep.includes(w.name.toLowerCase()))
+  if (gone.length) await r.db.transaction('rw', r.db.wings, r.db.outbox, async () => {
+    for (const w of gone) { await r.db.wings.update(w.id, { deletedAt: now, updatedAt: now }); await r.db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now }) }
+  })
+  if (!(await r.wings.list()).length) await r.wings.create('General', '#5b5bd6')
+  r.notify(); window.dispatchEvent(new Event('palace-synced'))
   await r.db.events.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-events'))
   await r.db.time.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-time'))
 }
