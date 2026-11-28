@@ -43,6 +43,7 @@ def cbse_maths_xii():
     return out
 def jee():
     L = lines('jee.txt'); end = next(i for i, l in enumerate(L) if 'Paper 2A' in l); L = L[:end]
+    L = [x for l in L for x in ((['MATHEMATICS', l.strip()[len('MATHEMATICS'):].strip()]) if l.strip().startswith('MATHEMATICS ') else [l])]
     out = []; cur = None
     for l in L:
         if l.strip() in ('MATHEMATICS', 'PHYSICS', 'CHEMISTRY'): cur = {'name': l.strip().capitalize(), 'topics': []}; out.append(cur); continue
@@ -59,7 +60,7 @@ P = [
  {'id': 'cbse-12-physics', 'name': 'CBSE Class XII Physics (Code 042)', 'sections': cbse_physics_xii(), 'source': {'name': 'CBSE Academic Unit, curriculum 2025-26', 'url': 'https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Physics_SrSec_2025-26.pdf', 'date': '2026-11-28'}},
  {'id': 'cbse-12-chemistry', 'name': 'CBSE Class XII Chemistry (Code 043)', 'sections': cbse_chem_xii(), 'source': {'name': 'CBSE Academic Unit, curriculum 2025-26', 'url': 'https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Chemistry_SrSec_2025-26.pdf', 'date': '2026-11-28'}},
  {'id': 'cbse-12-maths', 'name': 'CBSE Class XII Mathematics (Code 041)', 'sections': cbse_maths_xii(), 'source': {'name': 'CBSE Academic Unit, curriculum 2025-26', 'url': 'https://cbseacademic.nic.in/web_material/CurriculumMain26/SrSec/Maths_SrSec_2025-26.pdf', 'date': '2026-11-28'}},
- {'id': 'jee-main', 'name': 'JEE Main Paper 1 (B.E./B.Tech.)', 'sections': jee(), 'source': {'name': 'NTA syllabus notice (JEE Main 2024 edition, latest PDF found)', 'url': 'https://www.nta.ac.in/Download/Notice/Notice_20231102100841.pdf', 'date': '2026-11-28'}},
+ {'id': 'jee-main', 'name': 'JEE Main Paper 1 (B.E./B.Tech.)', 'sections': jee(), 'source': {'name': 'NTA syllabus for JEE (Main) 2026, jeemain.nta.nic.in', 'url': 'https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311323551056.pdf', 'date': '2026-11-28'}},
 ]
 for p in P: print(p['id'], [(s['name'], len(s['topics'])) for s in p['sections']], file=sys.stderr)
 json.dump(P, open(sys.argv[1], 'w'), indent=1, ensure_ascii=False)

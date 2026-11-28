@@ -156,13 +156,13 @@
    {
     "name": "Mathematics",
     "topics": [
-     "Sets, Relations, and Functions",
+     "Sets, Relations and Functions",
      "Complex Numbers and Quadratic Equations",
      "Matrices and Determinants",
      "Permutations and Combinations",
      "Binomial Theorem and its Simple Applications",
      "Sequence and Series",
-     "Limit, Continuity, and Differentiability",
+     "Limit, Continuity and Differentiability",
      "Integral Calculus",
      "Differential Equations",
      "Co-ordinate Geometry",
@@ -175,10 +175,10 @@
    {
     "name": "Physics",
     "topics": [
-     "Physics and Measurement",
+     "Units and Measurements",
      "Kinematics",
      "Laws of Motion",
-     "Work, Energy, and Power",
+     "Work, Energy and Power",
      "Rotational Motion",
      "Gravitation",
      "Properties of Solids and Liquids",
@@ -186,6 +186,7 @@
      "Kinetic Theory of Gases",
      "Oscillations and Waves",
      "Electrostatics",
+     "Current Electricity",
      "Magnetic Effects of Current and Magnetism",
      "Electromagnetic Induction and Alternating Currents",
      "Electromagnetic Waves",
@@ -210,7 +211,7 @@
      "Classification of Elements and Periodicity in Properties",
      "P- Block Elements",
      "d - and f- Block Elements",
-     "Co-ordination Compounds",
+     "Coordination Compounds",
      "Purification and Characterisation of Organic Compounds",
      "Some Basic Principles of Organic Chemistry",
      "Hydrocarbons",
@@ -223,8 +224,8 @@
    }
   ],
   "source": {
-   "name": "NTA syllabus notice (JEE Main 2024 edition, latest PDF found)",
-   "url": "https://www.nta.ac.in/Download/Notice/Notice_20231102100841.pdf",
+   "name": "NTA syllabus for JEE (Main) 2026, jeemain.nta.nic.in",
+   "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311323551056.pdf",
    "date": "2026-11-28"
   }
  }
