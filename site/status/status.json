@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T06:42:57Z",
+ "updated": "2026-11-28T06:56:12Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -63,8 +63,8 @@
   "Quality pass on every screen"
  ],
  "now": {
-  "t": "Verifying the test tracker on Windows, then polish pass",
-  "since": "2026-11-28T06:42:57Z"
+  "t": "Building first-run onboarding and guided tour",
+  "since": "2026-11-28T06:56:12Z"
  },
  "history": [
   {
@@ -134,6 +134,10 @@
   {
    "at": "2026-11-28T06:42:57Z",
    "t": "Shipped the test tracker: upcoming and past tests, per-subject marks, question paper attachments, trends and weak-subject insights"
+  },
+  {
+   "at": "2026-11-28T06:56:12Z",
+   "t": "Fixed collapsed sidebar toggle on Windows, stamped the Voxel icon on the app and installers"
   }
  ]
 }
