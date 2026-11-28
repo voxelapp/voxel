@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, Flag, FileDown } from 'lucide-react'
+import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown } from 'lucide-react'
 import { Item } from '../shared/types'
 import { useData, ago, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
@@ -27,7 +27,7 @@ export function Editor({ item }: { item: Item }) {
     const tr = c.parentElement as HTMLTableRowElement; const ri = c.tagName === 'TH' ? 0 : 1 + [...tb.querySelectorAll('tbody tr')].indexOf(tr)
     const ci = [...tr.children].indexOf(c); const next = setCell(body, ti, ri, ci, c.textContent ?? ''); if (next !== body) setBody(next)
   }
-  const dueRef = useRef<HTMLInputElement>(null); const [menu, setMenu] = useState(false)
+  const dueRef = useRef<HTMLInputElement>(null); const [menu, setMenu] = useState(false); const [more, setMore] = useState(false)
   const [saving, setSaving] = useState(false)
   const dirty = title !== item.title || body !== item.body || tags.join() !== item.tags.join()
   useEffect(() => {
@@ -55,12 +55,18 @@ export function Editor({ item }: { item: Item }) {
   return (
     <div className="ed">
       <div className="ed-bar"><span className="crumb"><b>{wname}</b> / {isTask ? 'Tasks' : 'Notes'} / {title || 'Untitled'}</span><span className="sp" />
-        <span className={'savestate' + (saving ? '' : ' ok')}>{saving ? 'Saving…' : <><Check size={12} />Saved</>}</span>
-        {!isTask && !canvasOn && <><button className="btn sm" title="Insert callout" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + CALLOUT_SNIPPET); setPreview(false) }}><Info size={13} />Callout</button><button className="btn sm" title="Insert table" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + TABLE_SNIPPET); setPreview(false) }}><Table2 size={13} />Table</button></>}
-        {!isTask && !canvasOn && <div className="seg"><button className={!preview ? 'on' : ''} onClick={() => setPreview(false)} title="Edit (Ctrl E)"><Pencil size={12} />Edit</button><button className={preview ? 'on' : ''} onClick={() => setPreview(true)} title="Preview (Ctrl E)"><Eye size={12} />Preview</button></div>}
-        {!isTask && !canvasOn && <button className="btn sm" title="Export this note as PDF" onClick={async () => { const r = await exportPdf(notesHtml([{ ...item, title, body }], items), title || 'Note'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }}><FileDown size={13} />PDF</button>}
-        {!isTask && <button className={'btn sm' + (canvasOn ? ' on' : '')} onClick={toggleCanvas} title="Toggle canvas"><LayoutDashboard size={13} />{canvasOn ? 'Back to page' : 'Canvas'}</button>}
-        <button className="iconbtn" title="Delete" aria-label="Delete" onClick={() => repos.items.remove(item.id)}><Trash2 size={15} /></button></div>
+        <span className={'savestate' + (saving ? '' : ' ok')} title={saving ? 'Saving' : 'Saved'}>{saving ? 'Saving…' : <Check size={13} />}</span>
+        {!isTask && !canvasOn && <button className="iconbtn" title={preview ? 'Edit (Ctrl E)' : 'Preview (Ctrl E)'} aria-label={preview ? 'Edit' : 'Preview'} onClick={() => setPreview(!preview)}>{preview ? <Pencil size={15} /> : <Eye size={15} />}</button>}
+        {!isTask && <button className={'iconbtn' + (canvasOn ? ' on' : '')} onClick={toggleCanvas} title={canvasOn ? 'Back to page' : 'Open as canvas'} aria-label="Toggle canvas"><LayoutDashboard size={15} /></button>}
+        <div className="more">
+          <button className="iconbtn" title="More" aria-label="More actions" aria-expanded={more} onClick={() => setMore(m => !m)}><MoreHorizontal size={16} /></button>
+          {more && <><div className="more-bg" onClick={() => setMore(false)} /><div className="more-menu" role="menu">
+            {!isTask && !canvasOn && <button role="menuitem" onClick={() => { setMore(false); setBody(b => b.replace(/\n*$/, '\n') + CALLOUT_SNIPPET); setPreview(false) }}><Info size={14} />Insert callout</button>}
+            {!isTask && !canvasOn && <button role="menuitem" onClick={() => { setMore(false); setBody(b => b.replace(/\n*$/, '\n') + TABLE_SNIPPET); setPreview(false) }}><Table2 size={14} />Insert table</button>}
+            {!isTask && !canvasOn && <button role="menuitem" onClick={async () => { setMore(false); const r = await exportPdf(notesHtml([{ ...item, title, body }], items), title || 'Note'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }}><FileDown size={14} />Export as PDF</button>}
+            <button role="menuitem" className="danger" onClick={() => repos.items.remove(item.id)}><Trash2 size={14} />Delete</button>
+          </div></>}
+        </div></div>
       {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>
       <div className="doc">
         <input className="ed-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />

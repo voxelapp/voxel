@@ -26,3 +26,20 @@ None created yet. Record only the site name and that an account exists. Credenti
 - Source: https://github.com/toeverything/design (packages/theme/src/v2/variables.ts), checked 2026-11-28. The repo is MPL-2.0. Only colour values are used as reference; no code is copied.
 - Dark: background #141414, panel #252525, border #414141, text #e6e6e6 / #929292 / #7a7a7a, hover #ffffff17, brand #1e96eb, link #7ac8ff.
 - Light (for a later pass): background #ffffff, secondary #f5f5f5, tertiary #f3f3f3, border #e6e6e6, text #141414 / #7a7a7a / #929292, brand #1e96eb, link #035f9f.
+
+## Free UI and template sweep (checked 2026-11-28)
+
+Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyled with Voxel tokens (Cobalt on graphite). Anything else is reference only. Credit goes here.
+
+| Source | Licence | Use | Notes |
+|---|---|---|---|
+| HyperUI, https://github.com/markmead/hyperui | MIT (LICENSE read) | Adapt: marketing sections (headers, feature grids, pricing, CTAs, testimonials, footers) for the landing page; application patterns (stats, tabs, toggles, empty states, progress bars, button groups, badges) for the app | Markup is Tailwind; rebuilt in plain CSS on our tokens. About 60 families, light and dark variants rendered and reviewed |
+| Uiverse Galaxy, https://github.com/uiverse-io/galaxy | MIT (LICENSE read) | Reference for toggles and checkboxes only | About 1,200 buttons and 1,200 checkboxes reviewed. Most are decorative (neon, glow, mascot faces) and clash with the brand, so only simple switch and checkbox mechanics are considered |
+| shadcn/ui, https://github.com/shadcn-ui/ui | MIT | Reference for primitives (select, popover, calendar, command menu) | Pattern source for the native control restyle |
+| Magic UI, https://github.com/magicuidesign/magicui | MIT | Reference for restrained landing motion | No glow or particle effects, per BRAND.md |
+| Flowbite, https://github.com/themesberg/flowbite | MIT | Reference for form controls | |
+| daisyUI, https://github.com/saadeghi/daisyui | MIT | Reference for control states | |
+| Figma Community free files | CC BY 4.0 per Figma's licence page, https://help.figma.com/hc/en-us/articles/360042296374-Figma-Community-copyright-and-licensing | Reference now, adapt only with credit and a per-file licence check (creators may add terms) | Candidates found: Modern Dark Landing Page Free UI Kit, palm ui's SaaS website kit (dark), Bento UI Kit 60+ Dark Components, Nova Metrics SaaS landing page kit. Figma returns 403 to automated fetches from the build machine, so files were not opened yet |
+| Cruip free templates | No licence file found in the repositories | Not used | Cannot adapt without a licence |
+| Preline | Custom licence (not an SPDX one), not reviewed in full | Not used | |
+| Dribbble freebies | Per-shot terms | Reference for mood only, nothing copied | |
