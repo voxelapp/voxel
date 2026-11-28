@@ -1,3 +1,4 @@
+import { winCtl } from './data/tauri'
 import { syncChrome } from './data/theme'
 import { useEffect, useMemo, useState } from 'react'
 import '@fontsource-variable/inter/index.css'
@@ -35,6 +36,13 @@ import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
 import './style.css'
 
+function WinButtons() {
+  const c = winCtl(); const [mx, setMx] = useState(false)
+  useEffect(() => { let off: (() => void) | undefined; const sync = () => { c.isMax()?.then(setMx) }; sync(); c.onResize(sync)?.then(f => { off = f }); return () => off?.() }, [])
+  return <div className="wc"><button aria-label="Minimize" onClick={c.min}><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
+    <button aria-label={mx ? 'Restore' : 'Maximize'} onClick={c.max}>{mx ? <svg viewBox="0 0 10 10"><path d="M2.5 3.5h4.5v4.5H2.5zM4 3.5V2h4v4H7" /></svg> : <svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" /></svg>}</button>
+    <button className="x" aria-label="Close" onClick={c.close}><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg></button></div>
+}
 function App() {
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
@@ -92,7 +100,7 @@ function App() {
   return (
     <DataCtx.Provider value={data}>
       <button className="sbtoggle" title="Toggle sidebar (Ctrl+B)" onClick={toggleSb}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg></button>
-      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}<div className="tbdrag" /></div>}
+      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}<div className="tbdrag" data-tauri-drag-region />{(window as any).slate?.tauri && <WinButtons />}</div>}
       <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">

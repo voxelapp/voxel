@@ -1178,3 +1178,8 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .pomo-r .fx-intent{width:100%;min-width:0;box-sizing:border-box}.pomo-r{width:100%}
 @media(max-width:760px){.seg .wkbtn{display:none}}
 @media(max-width:760px){.cal-plan .backlog{display:none}.cal-plan{min-height:60vh}}
+.titlebar .wc{position:absolute;top:0;right:0;height:36px;display:flex;z-index:2}
+.titlebar .wc button{width:46px;height:36px;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;cursor:default;border-radius:0}
+.titlebar .wc button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.titlebar .wc button.x:hover{background:#e5484d;color:#fff}
+.titlebar .wc svg{width:10px;height:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.1}
