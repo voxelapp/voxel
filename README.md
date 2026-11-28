@@ -142,5 +142,3 @@ Voxel learns from open-source apps and tools. Adopted patterns and asset sources
 ## License
 
 GNU AGPLv3. Copyright (C) 2026 Voxel contributors. See [LICENSE](LICENSE) and [NOTICE](NOTICE). If you run a modified version as a network service, the AGPL requires you to offer its source to your users.
-
-<a href="https://star-history.com/#voxelapp/voxel&Date"><img alt="Star history" src="https://api.star-history.com/svg?repos=voxelapp/voxel&type=Date" width="100%" /></a>
