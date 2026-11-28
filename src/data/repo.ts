@@ -72,6 +72,7 @@ export async function seedIfEmpty(r: Repos) {
   if ((await r.wings.list()).length) return
   const { buildDemo } = await import('./demo')
   await buildDemo(r)
+  r.notify(); window.dispatchEvent(new Event('palace-events')); window.dispatchEvent(new Event('palace-time'))
 }
 export async function clearSample(r: Repos) {
   const all = await r.db.items.toArray()

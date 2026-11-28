@@ -22,3 +22,5 @@ Dated engineering decisions. Newest last. Add an entry for every product or desi
 | 2026-11 | Home cards navigate to their module, tasks card pre-applies a filter | Cards should act like buttons |
 | 2026-11 | Syllabus presets must be fetched from official sources at build time, never typed from memory | Accuracy |
 | 2026-11 | Public repo contains no personal data; neutral commit identity | Privacy |
+| 2026-11 | Product identity: study planner and tracker first, notes second; Home leads with schedule and tasks | Planning and tracking are the core use |
+| 2026-11 | Seed completion notifies data subscribers | First launch showed an empty Home until restart |

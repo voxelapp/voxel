@@ -4,12 +4,15 @@ import { useData, ago, excerpt, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
 import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
-import { parseTaskInput } from '../data/events'
+import { parseTaskInput, useEvents } from '../data/events'
 import { Empty } from '../ui/Empty'
 import { CheckSquare, FileText } from 'lucide-react'
 
 export function Home() {
   const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const w = useWeek(); const [q, setQ] = useState('')
+  const { events, cals } = useEvents(); const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime()
+  const todayEv = events.filter(e => !e.allDay && e.start >= t0 && e.start < t0 + 86400000).sort((a, b) => a.start - b.start)
+  const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   const mine = items.filter(i => !i.deletedAt && i.wingId === wing.id)
   const notes = mine.filter(i => i.type === 'note'), open = mine.filter(i => i.type === 'task' && i.status !== 'done')
   const h = new Date().getHours(); const greet = h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
@@ -29,6 +32,9 @@ export function Home() {
         <div>
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
+          <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
+            {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
+            {!todayEv.length && <div className="muted small" style={{ padding: '10px 2px' }}>Nothing scheduled today.</div>}</section>
           <section className="sec"><header><span className="eyebrow">Up next</span><a onClick={() => go('tasks')}>All tasks</a></header>
             {upnext.map(t => <div className="row" key={t.id} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
               <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={() => repos.items.update(t.id, { status: 'done' })} />

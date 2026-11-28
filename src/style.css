@@ -869,3 +869,6 @@ button.wd.now{border-color:var(--ink)}
 .tsw i{width:56px;height:34px;border-radius:6px;box-shadow:0 0 0 1px var(--hair-2) inset}
 .tsw.notion i{background:#191919}.tsw.oled i{background:#000}.tsw.light i{background:#fff}
 .qa-prev{margin-top:10px;margin-bottom:4px}
+
+.evrow{width:100%;background:none;border:0;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer}
+.evdot{width:8px;height:8px;border-radius:3px;flex:none}

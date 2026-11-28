@@ -11,15 +11,16 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Theme switch: Notion Dark, OLED Black, Light
 - Three-year demo dataset
 
-## Next
-1. Dedicated Settings screen (theme switch currently lives in About and the palette)
-2. Natural-language quick-add: parsing and preview chips shipped on Home and Tasks; remaining: animated date popovers and inline editing of chips
-3. Site redesign pass: animated sections, interactive product shots
-4. Polish pass: shared button, input and menu styles, empty states, first-run onboarding
-5. Study features: reminders, multi-exam countdowns, syllabus tracker, test mode, note templates, PDF export, planner daily-note link
-6. Second brain: backlinks panel, graph view, Home resurfacing of old notes, local semantic search
-7. Code signing (SignPath Foundation)
-8. Android build (Capacitor), then macOS
+## Next (study planning and tracking come first)
+1. Study features: reminders and notifications, multi-exam countdowns, syllabus tracker (presets fetched from official sources), test mode, planner daily-note link, note templates, PDF export
+2. Natural-language quick-add: animated date popovers and click-to-edit chips (parsing and preview chips shipped)
+3. Windows-runner screenshot workflow for real-window verification
+4. Dedicated Settings screen (theme switch currently lives in About and the palette)
+5. Polish pass: shared button, input and menu styles, empty states, first-run onboarding
+6. Site redesign pass: animated sections, interactive product shots
+7. Second brain: backlinks panel, graph view, Home resurfacing of old notes, local semantic search
+8. Code signing (SignPath Foundation)
+9. Android build (Capacitor), then macOS
 
 ## Known gaps
 - Windows install flow verified on a CI runner only

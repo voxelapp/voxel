@@ -1,6 +1,6 @@
 # Product spec
 
-Voxel is a local-first study workspace: notes, tasks, calendar, files, flashcards and focus tracking in one desktop app. Target users are students who want one quiet place instead of five apps.
+Voxel is a study planner and tracker first, and a notes app second. Study planning and tracking (tasks, calendar, exams, focus, spaced repetition) drives every product decision; notes support it. It is a local-first study workspace: notes, tasks, calendar, files, flashcards and focus tracking in one desktop app. Target users are students who want one quiet place instead of five apps.
 
 ## Principles
 - Local-first. All data lives on the device (IndexedDB). Sync is optional and user-hosted.
@@ -11,7 +11,7 @@ Voxel is a local-first study workspace: notes, tasks, calendar, files, flashcard
 ## Modules
 | Module | Scope |
 | --- | --- |
-| Home | Greeting, quick task add, up next, recently edited, week focus card, task counts, pinned notes. Cards navigate. |
+| Home | Planner first: quick task add with natural language, today's schedule, up next tasks with checkboxes, then recently edited notes; week focus card, task counts, pinned notes. Cards navigate. |
 | Notes | Markdown editor, tags, pinning, attachments, templates, canvas view, split view. |
 | Tasks | Due dates, priority, filters (all, today, overdue, priority 1), per-space lists. |
 | Calendar | Week, month and day views, drag and resize events, task scheduling, backlog panel, daily notes. |
