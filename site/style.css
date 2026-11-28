@@ -416,3 +416,7 @@ body{font-size:16px}
 @media(max-width:700px){.hero-t h1{font-size:45px!important}}
 @media(min-width:961px){.pin>.scene{position:absolute;inset:0}.pin>.caps{position:absolute}.pin>.hero-t{position:absolute}}
 .chiprow{flex:none;padding-bottom:6px}.winwrap .win>div:last-child,.win .main{min-height:0}
+
+@media(min-width:961px){#keys{display:grid;grid-template-columns:minmax(0,560px) 1fr;column-gap:96px;align-items:start}#keys .sh{grid-column:1;grid-row:1}#keys .pal{grid-column:1;grid-row:2}#keys .kl{grid-column:2;grid-row:1/3;align-self:center}}
+.kl{border-top:1px solid var(--hair-2)}.kl>div{display:flex;align-items:center;gap:22px;padding:22px 0;border-bottom:1px solid var(--hair-2)}.kl kbd{flex:none;min-width:96px;font:500 13px 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink);background:var(--raised);border:1px solid var(--hair-2);border-radius:6px;padding:7px 10px;text-align:center}.kl span{color:var(--ink-2);font-size:16px}
+@media(max-width:960px){.kl{margin:0 0 28px}.kl>div{padding:16px 0}}
