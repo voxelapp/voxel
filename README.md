@@ -141,7 +141,7 @@ Dark, Black and Light, switched live. One signature colour, Cobalt `#4F6BFF`, on
 | --- | --- |
 | `Voxel-Installer.exe` | One-click installer |
 | `Voxel-Setup-<version>.exe` | Standard setup |
-| `Voxel-<version>-win.zip` | Portable build |
+| `Voxel-<version>-win-x64.zip` | Portable build |
 
 Builds are made and checked on a real Windows runner in CI. There is no code signing yet, so SmartScreen may warn on first run. Current version and progress live on the [status page](https://voxelapp.github.io/voxel/status/).
 
