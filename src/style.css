@@ -520,7 +520,7 @@ input[type=checkbox]:checked{animation:ckpop .28s cubic-bezier(.3,1.6,.5,1)}
 .pv.sel{background:var(--active);box-shadow:0 0 0 1.5px var(--ink-3) inset}
 .flt{display:flex;gap:6px;flex-wrap:wrap}.flt button{border:0;border-radius:999px;padding:4px 11px;background:transparent;color:var(--ink-3);font:500 12px var(--ui);cursor:pointer;box-shadow:0 0 0 1px var(--hair-2) inset}
 .flt button:hover{color:var(--ink);background:var(--hover)}.flt button.on{background:var(--ink);color:var(--bg);box-shadow:none}
-.qa-prev{display:flex;gap:6px;align-items:center;font-size:12px;padding:0 2px}
+.qa-prev{display:flex;gap:6px;align-items:center;font-size:12px;padding:0 2px;margin-top:10px}
 
 /* calendar: neutral cards, colour only in bar + dot + time */
 .ev-b{background:var(--raised);box-shadow:inset 3px 0 0 var(--c)}
@@ -868,3 +868,4 @@ button.wd.now{border-color:var(--ink)}
 .tsw:hover{background:var(--hover)}.tsw.on{border-color:var(--ink);color:var(--ink)}
 .tsw i{width:56px;height:34px;border-radius:6px;box-shadow:0 0 0 1px var(--hair-2) inset}
 .tsw.notion i{background:#191919}.tsw.oled i{background:#000}.tsw.light i{background:#fff}
+.qa-prev{margin-top:10px;margin-bottom:4px}
