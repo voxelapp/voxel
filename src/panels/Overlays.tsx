@@ -1,4 +1,5 @@
 import { openDailyNote } from '../data/daily'
+import { notesHtml, exportPdf } from '../data/pdf'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Item } from '../shared/types'
 import { Repos } from '../data/repo'
@@ -52,6 +53,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     ...THEMES.map(t => ({ id: 'theme-' + t.id, group: 'Actions', label: 'Theme: ' + t.label, icon: Moon, run: done(() => setTheme(t.id)) })),
     ...TEMPLATES.map(t => ({ id: 'tpl-' + t.id, group: 'Actions', label: 'New from template: ' + t.label, icon: FileText, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t.title, body: t.body, tags: t.tags, wingId }))) })),
     { id: 'a-daily', group: 'Actions', label: "Open today's note", icon: ArrowRight, run: done(() => openDailyNote(repos, items, wingId)) },
+    { id: 'a-pdf', group: 'Actions', label: 'Export this space as PDF', icon: ArrowRight, run: done(async () => { const ns = items.filter(i => i.type === 'note' && !i.deletedAt && i.wingId === wingId).sort((a, b) => a.title.localeCompare(b.title)); if (!ns.length) return; const r = await exportPdf(notesHtml(ns, items, 'Notes'), 'Notes'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }) },
     { id: 'a-canvas', group: 'Actions', label: 'Open note as canvas', icon: LayoutDashboard, run: done(async () => { const id = useUI.getState().sel; const it = items.find(i => i.id === id && i.type === 'note'); if (!it) return openItem(await repos.items.create({ type: 'note', title: 'Untitled canvas', wingId, data: { canvasOn: true, canvas: { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } })); useUI.getState().go('notes'); await repos.items.update(it.id, { data: { ...it.data, canvasOn: true, canvas: it.data?.canvas ?? { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } }) }) },
     { id: 'a-clear', group: 'Actions', label: 'Clear sample content', icon: Eraser, run: done(() => clearSample(repos)) },
   ]

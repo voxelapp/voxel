@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, Flag } from 'lucide-react'
+import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, Flag, FileDown } from 'lucide-react'
 import { Item } from '../shared/types'
 import { useData, ago, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
@@ -7,6 +7,7 @@ import { useTimer, useNow, useEntries, useWeek, fmt, fmtH } from '../data/time'
 import { renderMd, backlinks, findByTitle, setCell, TABLE_SNIPPET, CALLOUT_SNIPPET } from '../panels/md'
 import { Attachments } from './Attachments'
 import { Canvas, emptyCanvas } from './Canvas'
+import { notesHtml, exportPdf } from '../data/pdf'
 
 const STATUS: Record<string, string> = { open: 'Open', doing: 'In progress', done: 'Done' }
 export function Editor({ item }: { item: Item }) {
@@ -57,6 +58,7 @@ export function Editor({ item }: { item: Item }) {
         <span className={'savestate' + (saving ? '' : ' ok')}>{saving ? 'Saving…' : <><Check size={12} />Saved</>}</span>
         {!isTask && !canvasOn && <><button className="btn sm" title="Insert callout" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + CALLOUT_SNIPPET); setPreview(false) }}><Info size={13} />Callout</button><button className="btn sm" title="Insert table" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + TABLE_SNIPPET); setPreview(false) }}><Table2 size={13} />Table</button></>}
         {!isTask && !canvasOn && <div className="seg"><button className={!preview ? 'on' : ''} onClick={() => setPreview(false)} title="Edit (Ctrl E)"><Pencil size={12} />Edit</button><button className={preview ? 'on' : ''} onClick={() => setPreview(true)} title="Preview (Ctrl E)"><Eye size={12} />Preview</button></div>}
+        {!isTask && !canvasOn && <button className="btn sm" title="Export this note as PDF" onClick={async () => { const r = await exportPdf(notesHtml([{ ...item, title, body }], items), title || 'Note'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }}><FileDown size={13} />PDF</button>}
         {!isTask && <button className={'btn sm' + (canvasOn ? ' on' : '')} onClick={toggleCanvas} title="Toggle canvas"><LayoutDashboard size={13} />{canvasOn ? 'Back to page' : 'Canvas'}</button>}
         <button className="iconbtn" title="Delete" aria-label="Delete" onClick={() => repos.items.remove(item.id)}><Trash2 size={15} /></button></div>
       {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>

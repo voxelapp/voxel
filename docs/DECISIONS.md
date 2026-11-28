@@ -39,3 +39,6 @@ A test is a timed run with a question count, marks per correct and an optional d
 
 ## Daily notes
 Each space can have one note per day, titled "Daily YYYY-MM-DD" and tagged daily. Home has a button to start or open today's note, and the command palette has "Open today's note". A new note is pre-filled with the day's open tasks as a checklist plus Notes, What went well and Tomorrow sections. These are ordinary notes, so search, links and sync work unchanged.
+
+## Templates and PDF export
+Templates are plain note bodies (Cornell, weekly planner, exam revision, problem set review, past paper review, error log, weekly review). PDF export renders the note's markdown into a print stylesheet (light, serif body, A4, page break between notes). In the desktop app the HTML is printed by a hidden, script-disabled window with printToPDF and saved through a native save dialog; in a browser it falls back to the print dialog. The note toolbar has a PDF button and the palette has "Export this space as PDF" for a revision pack of every note in the space.
