@@ -96,7 +96,7 @@ export async function buildDemo(r: Repos) {
 
   // notes
   const items: Item[] = []
-  const put = (type: 'note' | 'task', title: string, w: string, o: Partial<Item>, made: number, edit: number) => {
+  const put = (type: 'note' | 'task' | 'goal', title: string, w: string, o: Partial<Item>, made: number, edit: number) => {
     const createdAt = now - made * DAY, updatedAt = now - edit * DAY
     items.push({ id: uid(), wingId: wings[w], type, title, body: '', data: { sample: true }, tags: [], status: 'open', pinned: false, dueAt: null, parentId: null, createdAt, updatedAt, deletedAt: null, ...o })
   }
@@ -133,6 +133,11 @@ export async function buildDemo(r: Repos) {
     ['Past paper: Genetics, timed', 'Biology', 4, ['exam']], ['Submit problem set 4', 'Mathematics', -1, ['homework']],
   ]
   for (const [t, w, d, tags] of open) put('task', t, w, { dueAt: at(d, d === 0 ? 20 : 17), tags }, 9, 2)
+  const SYL: [string, string, [string, string[]][]][] = [
+    ['Biology', 'Biology unit plan', [['Cell biology', ['Membranes and transport', 'Cell respiration', 'Photosynthesis', 'Enzymes']], ['Genetics', ['DNA replication', 'Protein synthesis', 'Inheritance patterns', 'Mutations']], ['Ecology', ['Energy flow', 'Population dynamics', 'Nutrient cycles']]]],
+    ['Physics', 'Physics course outline', [['Mechanics', ['Kinematics', 'Dynamics', 'Rotational motion', 'Gravitation']], ['Waves and optics', ['SHM', 'Wave properties', 'Optics']], ['Fields', ['Electrostatics', 'Magnetism']]]],
+  ]
+  SYL.forEach(([w, title, secs], si) => put('goal', title, w, { data: { sample: true, kind: 'syllabus', sections: secs.map(([name, ts], i) => ({ id: `s${si}${i}`, name, topics: ts.map((t, j) => ({ id: `t${si}${i}${j}`, t, s: ((i + j + si) % 3 === 0 ? 2 : (i + j) % 3 === 1 ? 1 : (i === 0 && j < 2 ? 2 : 0)) })) })) } }, 40, 3))
   await r.db.items.bulkAdd(items)
 
   // focus history: three years, long streaks, exam-season swells, a few breaks

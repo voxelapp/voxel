@@ -30,3 +30,6 @@ Reminders run in the renderer on a 20 s timer, so they work without a background
 
 ## Exam countdowns
 Exams are calendar events whose title names an exam (final, midterm, exam, mock, quiz, test, viva, practical), minus review or revision titles. Home shows the next four with days left; the count turns blue within 3 days. No separate exam model, so exams created in the calendar or synced from Google appear automatically.
+
+## Syllabus tracker
+A syllabus is an item of type goal with sections and topics in its data, one or more per space. Each topic cycles not started, learning, confident. Progress counts confident topics; learning counts half in the lighter bar segment. Outlines are pasted as text (# for sections, one topic per line) and parsed locally. Home shows per-syllabus progress for the current space. Demo syllabi are generic and removed with the other sample data. Official presets (with source link and date) are added separately and are always fetched from the issuing body, never typed from memory.

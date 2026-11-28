@@ -6,12 +6,14 @@ import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
 import { parseTaskInput, useEvents } from '../data/events'
 import { upcomingExams, daysText } from '../data/exams'
+import { isSyllabus, sectionsOf, counts } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
 import { CheckSquare, FileText } from 'lucide-react'
 
 export function Home() {
   const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const w = useWeek(); const [q, setQ] = useState('')
   const { events, cals } = useEvents(); const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime()
+  const syls = items.filter(i => isSyllabus(i) && i.wingId === wing.id).map(i => ({ i, c: counts(sectionsOf(i)) }))
   const exams = upcomingExams(events, Date.now(), 4)
   const todayEv = events.filter(e => !e.allDay && e.start >= t0 && e.start < t0 + 86400000).sort((a, b) => a.start - b.start)
   const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
@@ -52,6 +54,8 @@ export function Home() {
         <aside>
           {exams.length > 0 && <section className="side-card"><span className="eyebrow">Exams</span><a className="cardgo" onClick={() => go('calendar')}>Calendar</a>
             <div className="exams">{exams.map(x => <button key={x.id} className={'exam' + (x.days <= 3 ? ' soon' : '')} onClick={() => go('calendar')}><div className="et"><b>{x.title}</b><span>{new Date(x.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span></div><em>{daysText(x.days)}</em></button>)}</div></section>}
+          {syls.length > 0 && <section className="side-card"><span className="eyebrow">Syllabus</span><a className="cardgo" onClick={() => go('syllabus')}>Open</a>
+            <div className="exams">{syls.map(({ i, c }) => <button key={i.id} className="exam" onClick={() => go('syllabus')}><div className="et"><b>{i.title}</b><span>{c.done} of {c.n} topics confident</span></div><em>{c.pct}%</em></button>)}</div></section>}
           <section className="side-card"><span className="eyebrow">This week</span><a className="cardgo" onClick={() => go('focus')}>Focus</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.today)}</b><span>Today</span></button><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.week)}</b><span>7 days</span></button><button className="fact" onClick={() => go('focus')}><b>{w.streak}d</b><span>Streak</span></button></div>
             <div className="week">{w.days.map((d, i) => <button key={i} onClick={() => go('focus')} title={new Date(d.a).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + ' · ' + fmtH(d.v)} className={'wd' + (d.a === w.todayStart ? ' now' : '')}><span>{'SMTWTFS'[new Date(d.a).getDay()]}</span><div className="bar"><i style={{ height: Math.max(3, (d.v / maxd) * 36) }} /></div><b>{new Date(d.a).getDate()}</b></button>)}</div></section>

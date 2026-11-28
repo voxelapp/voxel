@@ -17,6 +17,7 @@ import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
 import { Wordmark } from './ui/Mark'
+import { SyllabusView } from './views/Syllabus'
 import { useReminders } from './data/reminders'
 import { useEvents } from './data/events'
 import { TimerChip, StopSummary } from './ui/FocusBits'
@@ -43,7 +44,7 @@ function App() {
       if (mod && key === 'k') { e.preventDefault(); setOv('cmd') }
       else if (mod && key === 'n') { e.preventDefault(); setOv('cap') }
       else if (mod && key === '\\') { e.preventDefault(); const u = useUI.getState(); u.setSplit(u.split ? null : { kind: 'note' }) }
-      else if (mod && /^[1-7]$/.test(key)) { e.preventDefault(); go((['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards'] as const)[+key - 1]) }
+      else if (mod && /^[1-8]$/.test(key)) { e.preventDefault(); go((['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards', 'syllabus'] as const)[+key - 1]) }
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
@@ -91,6 +92,7 @@ function App() {
           {view === 'calendar' && <CalendarView key="c" />}
           {view === 'files' && <Files key="f" />}
           {view === 'cards' && <CardsView key="k" />}
+          {view === 'syllabus' && <SyllabusView key="s" />}
           {view === 'focus' && <Focus key="o" />}
           </div>{split && <SplitPane />}</div>
           <PlayerBar />

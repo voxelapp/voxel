@@ -1,0 +1,63 @@
+import { useMemo, useState } from 'react'
+import { Plus, ListChecks, Trash2, ChevronDown, ChevronRight, X } from 'lucide-react'
+import { useData } from '../ctx'
+import { askText, askConfirm } from '../ui/Ask'
+import { Empty } from '../ui/Empty'
+import { isSyllabus, sectionsOf, counts, nextLevel, parseOutline, newId, newSyllabusData, LEVELS, Section, SyllabusData } from '../data/syllabus'
+import type { Item } from '../shared/types'
+
+export function SyllabusView() {
+  const { items, wing, repos } = useData()
+  const list = useMemo(() => items.filter(i => isSyllabus(i) && i.wingId === wing.id).sort((a, b) => a.createdAt - b.createdAt), [items, wing.id])
+  const [adding, setAdding] = useState(false)
+  return (
+    <div className="view">
+      <header className="head"><div><h1>Syllabus</h1><div className="sub">{wing.name} · tap a dot to move a topic from not started, to learning, to confident</div></div>
+        <div className="act"><button className="btn primary" onClick={() => setAdding(true)}><Plus size={14} />Add syllabus</button></div></header>
+      <div className="scroll"><div className="syl">
+        {list.map(s => <SyllabusCard key={s.id} item={s} />)}
+        {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus in this space yet" hint="Paste your course outline and track every topic through to exam day." />}
+        {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs) => { await repos.items.create({ type: 'goal', title, wingId: wing.id, data: newSyllabusData(secs) as any }); setAdding(false) }} />}
+      </div></div>
+    </div>
+  )
+}
+
+function SyllabusCard({ item }: { item: Item }) {
+  const { repos } = useData()
+  const secs = sectionsOf(item), c = counts(secs)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const save = (next: Section[]) => repos.items.update(item.id, { data: { ...(item.data as SyllabusData), sections: next } as any })
+  const setLevel = (sid: string, tid: string) => save(secs.map(s => s.id !== sid ? s : { ...s, topics: s.topics.map(t => t.id === tid ? { ...t, s: nextLevel(t.s) } : t) }))
+  const addTopic = async (sid: string) => { const t = await askText('Topic name', '', 'Add'); if (t?.trim()) save(secs.map(s => s.id === sid ? { ...s, topics: [...s.topics, { id: newId(), t: t.trim(), s: 0 }] } : s)) }
+  const delTopic = (sid: string, tid: string) => save(secs.map(s => s.id === sid ? { ...s, topics: s.topics.filter(t => t.id !== tid) } : s))
+  const rename = async (sid: string, tid: string, cur: string) => { const t = await askText('Rename topic', cur); if (t?.trim()) save(secs.map(s => s.id === sid ? { ...s, topics: s.topics.map(x => x.id === tid ? { ...x, t: t.trim() } : x) } : s)) }
+  const addSection = async () => { const n = await askText('Section name', '', 'Add'); if (n?.trim()) save([...secs, { id: newId(), name: n.trim(), topics: [] }]) }
+  const del = async () => { if (await askConfirm(`Delete "${item.title}"?`, 'Delete')) repos.items.update(item.id, { deletedAt: Date.now() }) }
+  const src = (item.data as SyllabusData).source
+  return <section className="card syc">
+    <div className="syh"><div><h2>{item.title}</h2><div className="muted small">{c.done} of {c.n} confident{c.learning ? ` · ${c.learning} in progress` : ''}{src ? <> · Source: <a className="lnk" href={src.url} target="_blank" rel="noreferrer">{src.name}</a>, checked {src.date}</> : null}</div></div>
+      <div className="syr"><b>{c.pct}%</b><button className="iconbtn" aria-label="Delete syllabus" onClick={del}><Trash2 size={15} /></button></div></div>
+    <div className="sybar"><i className="d" style={{ width: c.pct + '%' }} /><i className="l" style={{ width: Math.max(0, c.started - c.pct) + '%' }} /></div>
+    {secs.map(s => { const sc = counts([s]), shut = open[s.id] === false
+      return <div className="sys" key={s.id}>
+        <button className="sysh" onClick={() => setOpen(o => ({ ...o, [s.id]: shut }))}>{shut ? <ChevronRight size={14} /> : <ChevronDown size={14} />}<span>{s.name}</span><em>{sc.done}/{sc.n}</em></button>
+        {!shut && <div className="syt">{s.topics.map(t => <div className="sytr" key={t.id}>
+          <button className={'lv l' + t.s} title={LEVELS[t.s]} aria-label={`${t.t}: ${LEVELS[t.s]}`} onClick={() => setLevel(s.id, t.id)} />
+          <span className={t.s === 2 ? 'dn' : ''} onDoubleClick={() => rename(s.id, t.id, t.t)}>{t.t}</span>
+          <button className="iconbtn x" aria-label="Remove topic" onClick={() => delTopic(s.id, t.id)}><X size={13} /></button></div>)}
+          <button className="linkbtn" onClick={() => addTopic(s.id)}>+ Add topic</button></div>}
+      </div> })}
+    <button className="linkbtn" onClick={addSection}>+ Add section</button>
+  </section>
+}
+
+function AddSyllabus({ onClose, onCreate }: { onClose: () => void; onCreate: (title: string, s: Section[]) => void }) {
+  const [title, setTitle] = useState(''), [text, setText] = useState('')
+  const secs = parseOutline(text), n = counts(secs).n
+  return <section className="card syc"><h2>New syllabus</h2>
+    <input className="sy-in" placeholder="Name, for example Biology Unit Plan" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+    <textarea className="sy-ta" placeholder={'Paste your outline. Lines starting with # are sections, other lines are topics:\n\n# Cell biology\n- Membranes\n- Respiration\n# Genetics\n- Inheritance'} value={text} onChange={e => setText(e.target.value)} />
+    <div className="sy-foot"><span className="muted small">{n ? `${secs.length} sections, ${n} topics` : 'Nothing parsed yet'}</span>
+      <div><button className="btn" onClick={onClose}>Cancel</button> <button className="btn primary" disabled={!title.trim() || !n} onClick={() => onCreate(title.trim(), secs)}>Create</button></div></div></section>
+}
