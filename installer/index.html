@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voxel Installer</title>
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#191919;color:#ebebeb;font:450 14px Inter,'Segoe UI',sans-serif;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+body{border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column}
+.drag{position:absolute;inset:0 0 auto 0;height:44px;-webkit-app-region:drag}
+.x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:#6f6f6f;cursor:pointer;-webkit-app-region:no-drag;display:grid;place-items:center;transition:.15s}
+.x:hover{background:rgba(255,255,255,.08);color:#ebebeb}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 48px}
+.mark{width:72px;height:72px;border-radius:18px;animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+h1{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:22px;animation:in .6s .08s cubic-bezier(.2,.8,.2,1) both}
+p.sub{color:#9b9b9b;margin-top:6px;min-height:20px;animation:in .6s .14s cubic-bezier(.2,.8,.2,1) both}
+.zone{height:76px;margin-top:26px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:in .6s .2s cubic-bezier(.2,.8,.2,1) both}
+.btn{height:42px;padding:0 34px;border-radius:10px;border:0;background:#ebebeb;color:#191919;font:600 14px Inter,sans-serif;cursor:pointer;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:#9b9b9b;box-shadow:0 0 0 1px rgba(255,255,255,.14);margin-left:8px}
+.bar{width:100%;max-width:340px;height:4px;border-radius:4px;background:#2a2a2a;overflow:hidden;position:relative;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:#ebebeb;border-radius:4px;transition:width .25s ease}
+.bar.ind i{width:30%;position:absolute;animation:slide 1.2s ease-in-out infinite}
+.meta{margin-top:12px;font-size:12px;color:#6f6f6f;font-variant-numeric:tabular-nums}
+.check{flex:none;width:28px;height:28px;border-radius:50%;background:#4dab9a;display:grid;place-items:center;margin-bottom:12px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.err{color:#ff7369;font-size:12.5px;margin-bottom:12px;max-width:380px}
+footer{padding:0 20px 16px;text-align:center;font-size:11.5px;color:#4d4d4d}
+[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{0%{left:-30%}100%{left:100%}}
+</style></head><body>
+<div class="drag"></div>
+<button class="x" id="x" title="Close"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+<main>
+  <img class="mark" src="icon.png" alt="">
+  <h1 id="h">Voxel</h1>
+  <p class="sub" id="s">A calm place to study.</p>
+  <div class="zone" id="z"></div>
+</main>
+<footer id="f">Installs for your account only. No admin rights needed.</footer>
+<script>
+const $=id=>document.getElementById(id), z=$('z'), h=$('h'), s=$('s'), f=$('f')
+const vx=window.vx||{install:async()=>{},launch(){},close(){},open(){},onState(fn){window.__mock=fn}}
+$('x').onclick=()=>vx.close()
+function idle(){h.textContent='Voxel';s.textContent='A calm place to study.';f.textContent='Installs for your account only. No admin rights needed.';z.innerHTML='<div><button class="btn" id="go">Install</button></div>';$('go').onclick=go}
+function go(){vx.install()}
+vx.onState(st=>{
+  if(st.phase==='find'){h.textContent='Getting ready';s.textContent='Finding the latest version';z.innerHTML='<div class="bar ind"><i></i></div>'}
+  if(st.phase==='download'){h.textContent='Downloading Voxel';s.textContent=st.version?('Version '+st.version.replace(/^v/,'')):s.textContent
+    if(!$('b'))z.innerHTML='<div class="bar" id="b"><i></i></div><div class="meta" id="m"></div>'
+    $('b').firstChild.style.width=((st.pct||0)*100)+'%'
+    $('m').textContent=st.total?Math.round(st.pct*100)+'%   \u00b7   '+Math.round(st.mb)+' of '+Math.round(st.total)+' MB':''}
+  if(st.phase==='install'){h.textContent='Installing';s.textContent='Setting things up';z.innerHTML='<div class="bar ind"><i></i></div>';f.textContent='This takes a few seconds.'}
+  if(st.phase==='done'){h.textContent='Voxel is ready';s.textContent='Everything is installed.';f.textContent='Voxel updates itself in the background.';z.innerHTML='<div class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#191919" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg></div><div><button class="btn" id="o">Open Voxel</button></div>';$('o').onclick=()=>vx.launch()}
+  if(st.phase==='error'){h.textContent='That did not work';s.textContent='';z.innerHTML='<div class="err"></div><div><button class="btn" id="r">Try again</button><button class="btn ghost" id="d">Download manually</button></div>';z.firstChild.textContent=st.message;$('r').onclick=go;$('d').onclick=()=>vx.open('https://github.com/voxelapp/voxel/releases')}
+})
+idle()
+</script></body></html>

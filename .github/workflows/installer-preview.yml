@@ -1,29 +1,34 @@
-name: Installer preview
+name: Installer e2e
 on: workflow_dispatch
 jobs:
-  shots:
+  e2e:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - run: npx electron-builder --win nsis --x64 --publish never
-      - name: Install with screenshots
+        with: { node-version: 22 }
+      - name: Build installer app
+        working-directory: installer
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win portable --x64 --publish never
+      - name: Run it (auto-install) with screenshots
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           New-Item -ItemType Directory shots | Out-Null
-          $exe = (Get-ChildItem release/*.exe | Select-Object -First 1).FullName
-          $p = Start-Process $exe -PassThru
-          for ($i=0; $i -lt 40; $i++) {
+          $env:VOXEL_AUTOINSTALL = "1"
+          $p = Start-Process installer/out/Voxel-Installer.exe -PassThru
+          for ($i=0; $i -lt 70; $i++) {
             $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height
             $g=[System.Drawing.Graphics]::FromImage($bmp)
             $g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
             $bmp.Save("shots/s$i.png"); $g.Dispose(); $bmp.Dispose()
-            Start-Sleep -Milliseconds 700
+            Start-Sleep -Milliseconds 1500
           }
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Voxel\Voxel.exe"
+          "Installed exe exists: $(Test-Path $exe)" | Tee-Object shots/result.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: shots, path: shots }
