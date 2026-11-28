@@ -1193,3 +1193,4 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .sf{border-radius:7px;height:28px}
 .flt button,.flt .on{border-radius:7px}
 @media(max-width:980px){.home{grid-template-columns:minmax(0,1fr)!important;gap:24px}}
+.pp-chips .chip,.chip.ro,.pbtn,.ob-pill,.pp-days{border-radius:7px}
