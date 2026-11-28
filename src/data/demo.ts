@@ -138,6 +138,15 @@ export async function buildDemo(r: Repos) {
     ['Physics', 'Physics course outline', [['Mechanics', ['Kinematics', 'Dynamics', 'Rotational motion', 'Gravitation']], ['Waves and optics', ['SHM', 'Wave properties', 'Optics']], ['Fields', ['Electrostatics', 'Magnetism']]]],
   ]
   SYL.forEach(([w, title, secs], si) => put('goal', title, w, { data: { sample: true, kind: 'syllabus', sections: secs.map(([name, ts], i) => ({ id: `s${si}${i}`, name, topics: ts.map((t, j) => ({ id: `t${si}${i}${j}`, t, s: ((i + j + si) % 3 === 0 ? 2 : (i + j) % 3 === 1 ? 1 : (i === 0 && j < 2 ? 2 : 0)) })) })) } }, 40, 3))
+  const PAPERS: [string, string, number, string, [string, number, number][], string?][] = [
+    ['Mock test 1', 'Physics', -56, 'Mock test', [['Physics', 54, 100], ['Chemistry', 61, 100], ['Maths', 48, 100]]],
+    ['Mock test 2', 'Physics', -42, 'Mock test', [['Physics', 58, 100], ['Chemistry', 66, 100], ['Maths', 55, 100]]],
+    ['Unit test: Thermodynamics', 'Physics', -30, 'Unit test', [['Physics', 31, 40]]],
+    ['Mock test 3', 'Physics', -21, 'Mock test', [['Physics', 63, 100], ['Chemistry', 64, 100], ['Maths', 62, 100]], 'Lost marks on rotation questions.'],
+    ['Mock test 4', 'Physics', -9, 'Mock test', [['Physics', 71, 100], ['Chemistry', 69, 100], ['Maths', 66, 100]]],
+    ['Mock test 5', 'Physics', 6, 'Mock test', []], ['Chemistry unit test', 'Chemistry', 12, 'Unit test', [['Chemistry', null as any, 50]]],
+  ]
+  PAPERS.forEach(([title, w, d, type, subs, note]) => put('goal', title, w, { data: { sample: true, kind: 'paper', date: at(d, 9), type, subjects: subs.map(([name, score, max]) => ({ name, score, max })), notes: note } }, Math.max(1, -d), Math.max(0, -d - 1)))
   await r.db.items.bulkAdd(items)
 
   // focus history: three years, long streaks, exam-season swells, a few breaks

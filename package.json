@@ -1,6 +1,6 @@
 {
   "name": "voxel",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A calm second brain for studying",
   "author": "Voxel contributors",
   "main": "electron/main.cjs",

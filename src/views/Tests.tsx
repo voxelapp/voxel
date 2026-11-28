@@ -3,12 +3,19 @@ import { ClipboardCheck, Trash2 } from 'lucide-react'
 import { useData } from '../ctx'
 import { askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
+import { Papers } from './Papers'
 import { isTest, newRun, score, cycleMark, slowest, remaining, mmss, TestRun } from '../data/tests'
 
 const KEY = 'voxel.test.run'
 const load = (): { run: TestRun; q: number; qAt: number; wingId: string | null } | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch { return null } }
 
 export function TestsView() {
+  const [tab, setTab] = useState<'track' | 'practice'>('track')
+  if (tab === 'practice' || load()) return <Practice back={load() ? null : () => setTab('track')} />
+  return <div className="view"><header className="head"><div><h1>Tests</h1><div className="sub">Upcoming, past, marks by subject and trends</div></div><div className="act"><div className="seg"><button className="on">Tracker</button><button onClick={() => setTab('practice')}>Timed practice</button></div></div></header><Papers /></div>
+}
+
+function Practice({ back }: { back: (() => void) | null }) {
   const { items, wing, wings, repos } = useData()
   const [live, setLive] = useState(load)
   const [done, setDone] = useState<TestRun | null>(null)
@@ -21,7 +28,7 @@ export function TestsView() {
   if (live) return <Running l={live} save={save} finish={finish} />
   return (
     <div className="view">
-      <header className="head"><div><h1>Tests</h1><div className="sub">Timed practice with a score you can compare week to week</div></div></header>
+      <header className="head"><div><h1>Timed practice</h1><div className="sub">Run a paper against the clock. Results appear in your tracker.</div></div>{back && <div className="act"><div className="seg"><button onClick={back}>Tracker</button><button className="on">Timed practice</button></div></div>}</header>
       <div className="scroll"><div className="syl">
         {done && <Result run={done} onClose={() => setDone(null)} />}
         {!done && <Setup wing={wing.id} wings={wings} onStart={(t, d, n, p, m, w) => save({ run: newRun(t, d, n, p, m), q: 0, qAt: Date.now(), wingId: w })} />}

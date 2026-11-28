@@ -42,3 +42,6 @@ Each space can have one note per day, titled "Daily YYYY-MM-DD" and tagged daily
 
 ## Templates and PDF export
 Templates are plain note bodies (Cornell, weekly planner, exam revision, problem set review, past paper review, error log, weekly review). PDF export renders the note's markdown into a print stylesheet (light, serif body, A4, page break between notes). In the desktop app the HTML is printed by a hidden, script-disabled window with printToPDF and saved through a native save dialog; in a browser it falls back to the print dialog. The note toolbar has a PDF button and the palette has "Export this space as PDF" for a revision pack of every note in the space.
+
+## Test tracker
+Tests now has two tabs. Tracker holds every test as a goal item with data.kind 'paper': date, type, per-subject marks with their own maximum, optional rank, notes, mistakes to fix, and attached files (the question paper is a normal attachment on the item, so it opens in the built-in viewer). A test is Upcoming until its date passes, then Awaiting marks until every subject has a score, then Past. Insights are computed from scored tests only: overall average, best, latest, recent change (last three against the earlier ones), per-subject average with a trend, and the weakest subject. Timed practice results still appear in Past tests. Demo data is generic and clearable.

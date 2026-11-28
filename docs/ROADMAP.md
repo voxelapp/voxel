@@ -29,3 +29,4 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Home day bars open Focus, not a per-day view
 - Reminders and notifications: shipped in 0.1.3 (see DECISIONS.md).
 - Templates and PDF export: shipped in 0.1.5.
+- Test tracker: upcoming/past split, per-subject marks, question paper attachments, insights. Shipped in 0.1.6.

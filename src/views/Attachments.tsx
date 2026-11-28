@@ -5,7 +5,7 @@ import { useUI } from '../store'
 
 export const FileIcon = ({ mime, s = 16 }: { mime: string; s?: number }) => { const k = kind(mime); return k === 'pdf' ? <FileText size={s} /> : k === 'image' ? <Img size={s} /> : k === 'audio' ? <Music2 size={s} /> : <F size={s} /> }
 
-export function Attachments({ itemId }: { itemId: string }) {
+export function Attachments({ itemId, hint }: { itemId: string; hint?: string }) {
   const files = useFiles().filter(f => f.itemId === itemId); const input = useRef<HTMLInputElement>(null)
   return (
     <div className="attach">
@@ -16,7 +16,7 @@ export function Attachments({ itemId }: { itemId: string }) {
         <div className="afile" key={f.id} role="button" tabIndex={0} onClick={() => useUI.getState().openFile(f.id)} onKeyDown={e => e.key === 'Enter' && useUI.getState().openFile(f.id)}>
           <span className="ai"><FileIcon mime={f.mime} /></span><span className="an"><b>{f.name}</b><small>{size(f.size)}</small></span>
           <button className="iconbtn" style={{ width: 24, height: 24 }} aria-label={'Remove ' + f.name} onClick={e => { e.stopPropagation(); removeFile(f.id) }}><X size={13} /></button></div>))}</div>
-        : <div className="attach-e">Drop PDFs, images or files anywhere on this note to attach them.</div>}
+        : <div className="attach-e">{hint ?? 'Drop PDFs, images or files anywhere on this note to attach them.'}</div>}
     </div>
   )
 }
