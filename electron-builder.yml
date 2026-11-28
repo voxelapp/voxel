@@ -1,8 +1,9 @@
-appId: app.slate.desktop
+appId: app.voxel.desktop
 productName: Voxel
 files: [dist/**, electron/**, package.json]
 directories: { output: release }
 win:
-  target: [nsis, zip]
+  target: [nsis]
+  artifactName: Voxel-${version}-win-x64.${ext}
   signAndEditExecutable: false
-nsis: { oneClick: false, allowToChangeInstallationDirectory: true }
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "Voxel-Setup-${version}.exe" }
