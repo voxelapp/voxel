@@ -10,11 +10,11 @@ function create() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' } })
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url) } })
   if (process.env.VOXEL_SHOTS) {
-    const fs = require('fs'); const dir = process.env.VOXEL_SHOTS; fs.mkdirSync(dir, { recursive: true })
+    win.setAlwaysOnTop(true, 'screen-saver'); const fs = require('fs'); const dir = process.env.VOXEL_SHOTS; fs.mkdirSync(dir, { recursive: true })
     win.webContents.once('did-finish-load', async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)); const js = c => win.webContents.executeJavaScript(c)
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
-      await w(6000); await shot('1_home')
+      await w(6000); win.focus(); await shot('1_home')
       for (const [v, n] of [['Calendar', '2_calendar'], ['Focus', '3_focus'], ['Tasks', '4_tasks'], ['Notes', '5_notes']]) {
         await js(`[...document.querySelectorAll('.nav button')].find(e=>e.textContent.includes('${v}')).click()`); await w(1200); await shot(n)
       }
