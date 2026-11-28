@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T18:47:27Z",
+ "updated": "2026-11-28T19:42:20Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Desktop first: verify Tauri build, UI de-slop",
-  "since": "2026-11-28T18:47:27Z"
+  "t": "3D tower integration (local)",
+  "since": "2026-11-28T19:42:20Z"
  },
  "history": [
   {
@@ -307,6 +307,10 @@
   {
    "at": "2026-11-28T18:47:27Z",
    "t": "Reprioritized to desktop; Android and sync paused"
+  },
+  {
+   "at": "2026-11-28T19:42:20Z",
+   "t": "WebGL towers wired into Home and Syllabus with SVG fallback, not pushed yet"
   }
  ]
 }
