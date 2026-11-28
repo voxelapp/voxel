@@ -56,6 +56,13 @@ const DAYS=["MON","TUE","WED","THU","FRI","SAT","SUN"];
 const EV={0:[["Biology lecture","9:00",COL.bio],["Problem set 4 due","18:00",COL.phy]],1:[["Maths revision","16:00",COL.mat]],2:[["Lab session","10:00",COL.bio],["Flashcards","19:30",COL.che]],3:[["Mock test 5","9:00",COL.phy]],4:[["Chemistry unit test","11:00",COL.che]],5:[["Focus block","8:00",COL.mat],["Weekly review","17:00","#7a8296"]],6:[]};
 function wk(el,small){el.innerHTML=DAYS.map((d,i)=>`<div><h5 class="${i===5?"today":""}">${d}${small?"":" "+(23+i)}</h5>${(EV[i]||[]).map(e=>`<div class="ev" style="--c:${e[2]}">${e[0]}<small>${e[1]}</small></div>`).join("")}</div>`).join("")}
 wk($("#wk"),0);wk($("#wk2"),1);
+// fit each pane to the window so nothing scrolls inside it
+{const pn=$(".panes");let busy=0;
+function fit(){if(busy)return;busy=1;fit1();fit1();busy=0}
+function fit1(){const cur=$(".pane.on");if(!cur)return;cur.style.zoom="";if(innerWidth<=960)return;let z=1;for(let k=0;k<4;k++){const a=pn.clientHeight,n=pn.scrollHeight;if(n<=a)break;z=Math.max(.5,z*(a-2)/n);cur.style.zoom=z.toFixed(3)}}
+new MutationObserver(()=>requestAnimationFrame(fit)).observe(pn,{attributes:true,subtree:true,attributeFilter:["class"],childList:true});
+new ResizeObserver(()=>fit()).observe(pn);addEventListener("resize",fit);pn.addEventListener("wheel",e=>{pn.scrollTop=0},{passive:true});
+if(document.fonts)document.fonts.ready.then(fit);setTimeout(fit,300);window.__fit=fit}
 // pomodoro
 {const cfg={focus:25,short:5,long:15,rounds:4};let mode="focus",round=1,left=1500,run=false,tm=0,end=0,done=0,base=80;const R=327;
 const tot=()=>cfg[mode]*60,lab={focus:"Focusing",short:"Short break",long:"Long break"};

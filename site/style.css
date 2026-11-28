@@ -445,3 +445,10 @@ html{scrollbar-width:thin;scrollbar-color:#2a2f3d #07080b}
 @media(max-width:560px){.ring{width:200px;height:200px}.ft b{font-size:38px}}
 @media(max-width:560px){.pomo{gap:12px;padding:12px 0}.ring{width:176px;height:176px}.ft b{font-size:34px}.pm-log{display:none}.pm-set{display:grid;grid-template-columns:repeat(3,auto);gap:6px}.pm-set>div{flex-direction:column;align-items:stretch;gap:4px;padding:6px 8px;text-align:center}.pm-set>div span{grid-column:1/-1}.pm-set>div{display:grid;grid-template-columns:22px 1fr 22px;align-items:center}.pm-set>div span{grid-column:1/-1;margin-bottom:2px}}
 @media(max-width:560px){.pomo{gap:8px}.ring{width:146px;height:146px}.ft b{font-size:30px}.pomo-hd,.pane[data-pane=focus] .ph p{display:none}.pane[data-pane=focus] .ph{margin-bottom:0}.pm-dots span{display:none}.pm-set>div{padding:4px 6px}}
+/* mock window: no inner scrolling. Panes fit, wheel goes to the page */
+.panes{overflow:hidden;overflow:clip}
+@media(min-width:961px){
+.syl{grid-template-columns:1fr 1fr;max-width:none;gap:12px}
+.sc{padding:14px 18px 6px}.sc-h h4{font-size:15px}.sc-h .pct{font-size:24px}.sc-h small{font-size:11.5px}.prog{margin:10px 0 4px}
+.grp{border-top:0;padding:0;margin:0}.gh,.add{display:none}.tp{height:27px;font-size:13px}.dot{width:17px;height:17px}
+}
