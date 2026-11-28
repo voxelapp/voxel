@@ -3,26 +3,26 @@
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#191919;color:#ebebeb;font:450 14px Inter,'Segoe UI',sans-serif;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
-body{border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column}
+html,body{height:100%;background:#0a0a0a;color:#f2f2f2;font:450 14px Inter,'Segoe UI',sans-serif;overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+body{border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;background:radial-gradient(420px 260px at 50% 30%,rgba(255,255,255,.045),transparent 70%),#0a0a0a}
 .drag{position:absolute;inset:0 0 auto 0;height:44px;-webkit-app-region:drag}
 .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:#6f6f6f;cursor:pointer;-webkit-app-region:no-drag;display:grid;place-items:center;transition:.15s}
 .x:hover{background:rgba(255,255,255,.08);color:#ebebeb}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 48px}
-.mark{width:72px;height:72px;border-radius:18px;animation:in .6s cubic-bezier(.2,.8,.2,1) both}
-h1{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:22px;animation:in .6s .08s cubic-bezier(.2,.8,.2,1) both}
-p.sub{color:#9b9b9b;margin-top:6px;min-height:20px;animation:in .6s .14s cubic-bezier(.2,.8,.2,1) both}
+.mark{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.6);animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+h1{font-size:24px;font-weight:620;letter-spacing:-.025em;margin-top:24px;animation:in .6s .08s cubic-bezier(.2,.8,.2,1) both}
+p.sub{color:#8a8a8a;font-size:13.5px;margin-top:7px;min-height:20px;animation:in .6s .14s cubic-bezier(.2,.8,.2,1) both}
 .zone{height:76px;margin-top:26px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;animation:in .6s .2s cubic-bezier(.2,.8,.2,1) both}
-.btn{height:42px;padding:0 34px;border-radius:10px;border:0;background:#ebebeb;color:#191919;font:600 14px Inter,sans-serif;cursor:pointer;transition:transform .12s,opacity .15s}
-.btn:hover{opacity:.9}.btn:active{transform:scale(.97)}
+.btn{height:40px;padding:0 38px;border-radius:999px;border:0;background:#f2f2f2;color:#0a0a0a;font:600 13.5px Inter,sans-serif;letter-spacing:-.005em;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn:hover{box-shadow:0 0 0 4px rgba(255,255,255,.1)}.btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:#9b9b9b;box-shadow:0 0 0 1px rgba(255,255,255,.14);margin-left:8px}
-.bar{width:100%;max-width:340px;height:4px;border-radius:4px;background:#2a2a2a;overflow:hidden;position:relative;margin-top:14px}
-.bar i{display:block;height:100%;width:0;background:#ebebeb;border-radius:4px;transition:width .25s ease}
+.bar{width:100%;max-width:300px;height:3px;border-radius:3px;background:#222;overflow:hidden;position:relative;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:#f2f2f2;border-radius:4px;transition:width .25s ease}
 .bar.ind i{width:30%;position:absolute;animation:slide 1.2s ease-in-out infinite}
 .meta{margin-top:12px;font-size:12px;color:#6f6f6f;font-variant-numeric:tabular-nums}
-.check{flex:none;width:28px;height:28px;border-radius:50%;background:#4dab9a;display:grid;place-items:center;margin-bottom:12px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.check{flex:none;width:28px;height:28px;aspect-ratio:1;border-radius:50%;background:#4dab9a;display:grid;place-items:center;margin-bottom:12px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
 .err{color:#ff7369;font-size:12.5px;margin-bottom:12px;max-width:380px}
-footer{padding:0 20px 16px;text-align:center;font-size:11.5px;color:#4d4d4d}
+footer{padding:0 20px 16px;text-align:center;font-size:11.5px;color:#4a4a4a}
 [hidden]{display:none!important}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
@@ -50,7 +50,7 @@ vx.onState(st=>{
     $('b').firstChild.style.width=((st.pct||0)*100)+'%'
     $('m').textContent=st.total?Math.round(st.pct*100)+'%   \u00b7   '+Math.round(st.mb)+' of '+Math.round(st.total)+' MB':''}
   if(st.phase==='install'){h.textContent='Installing';s.textContent='Setting things up';z.innerHTML='<div class="bar ind"><i></i></div>';f.textContent='This takes a few seconds.'}
-  if(st.phase==='done'){h.textContent='Voxel is ready';s.textContent='Everything is installed.';f.textContent='Voxel updates itself in the background.';z.innerHTML='<div class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#191919" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg></div><div><button class="btn" id="o">Open Voxel</button></div>';$('o').onclick=()=>vx.launch()}
+  if(st.phase==='done'){h.textContent='Voxel is ready';s.textContent='Everything is installed.';f.textContent='Voxel updates itself in the background.';z.innerHTML='<div class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg></div><div><button class="btn" id="o">Open Voxel</button></div>';$('o').onclick=()=>vx.launch()}
   if(st.phase==='error'){h.textContent='That did not work';s.textContent='';z.innerHTML='<div class="err"></div><div><button class="btn" id="r">Try again</button><button class="btn ghost" id="d">Download manually</button></div>';z.firstChild.textContent=st.message;$('r').onclick=go;$('d').onclick=()=>vx.open('https://github.com/voxelapp/voxel/releases')}
 })
 idle()

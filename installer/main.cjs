@@ -10,14 +10,14 @@ const REPO = 'voxelapp/voxel'
 
 function create() {
   win = new BrowserWindow({
-    width: 560, height: 360, resizable: false, frame: false, backgroundColor: '#191919',
+    width: 560, height: 360, resizable: false, frame: false, backgroundColor: '#0a0a0a',
     show: false, title: 'Voxel Installer', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: false },
   })
   win.setMenuBarVisibility(false)
   win.loadFile(path.join(__dirname, 'index.html'))
   win.once('ready-to-show', () => win.show())
-  if (process.env.VOXEL_AUTOINSTALL) win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript("document.getElementById('go').click()"), 1500))
+  if (process.env.VOXEL_AUTOINSTALL) win.webContents.once('did-finish-load', () => setTimeout(() => { log('autoinstall click'); win.webContents.executeJavaScript("document.getElementById('go').click()").catch((e) => log('click err ' + e)) }, 1500))
 }
 
 function getJSON(url) {
@@ -48,7 +48,9 @@ function download(url, dest, onProgress) {
   })
 }
 
-const send = (ch, ...a) => win && !win.isDestroyed() && win.webContents.send(ch, ...a)
+const LOG = path.join(os.tmpdir(), 'voxel-installer.log')
+const log = (m) => { try { fs.appendFileSync(LOG, new Date().toISOString() + ' ' + m + '\n') } catch {} }
+const send = (ch, ...a) => (ch === 'state' && log(JSON.stringify(a[0])), null) ||  win && !win.isDestroyed() && win.webContents.send(ch, ...a)
 
 ipcMain.handle('install', async () => {
   try {
