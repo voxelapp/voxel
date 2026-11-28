@@ -34,8 +34,7 @@ export function Focus() {
   const setG = async () => { const v = await askText('Daily goal in minutes', String(goal)); const n = v ? parseInt(v, 10) : 0; if (n > 0) { localStorage.setItem(GOAL_KEY, String(n)); setGoal(n) } }
   return (
     <div className="view">
-      <header className="head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div>
-        <div className="act"><button className={'btn ' + (po.status === 'running' ? '' : 'primary')} onClick={go}>{po.status === 'running' ? <><Pause size={13} />Pause</> : <><Play size={13} />{po.status === 'paused' ? 'Resume' : 'Start'}</>}</button></div></header>
+      <header className="head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div></header>
       <div className="scroll"><div className="fx">
         <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
