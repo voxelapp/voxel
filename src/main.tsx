@@ -82,7 +82,7 @@ function App() {
   return (
     <DataCtx.Provider value={data}>
       <button className="sbtoggle" title="Toggle sidebar (Ctrl+B)" onClick={toggleSb}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg></button>
-      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}</div>}
+      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}<div className="tbdrag" /></div>}
       <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">

@@ -809,7 +809,8 @@ mark.cz{background:none;color:var(--ink);font-weight:640;border-bottom:2px solid
 .cw-hours span{font-size:11px}
 
 /* title bar */
-.titlebar{position:fixed;top:0;left:0;right:0;height:36px;z-index:90;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--bg);-webkit-app-region:drag;color:var(--ink-2);font:560 12px var(--ui);border-bottom:1px solid var(--hair)}
+.titlebar{position:fixed;top:0;left:0;right:0;height:36px;z-index:90;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--bg);color:var(--ink-2);font:560 12px var(--ui);border-bottom:1px solid var(--hair)}
+.titlebar .tbdrag{position:absolute;top:0;bottom:0;left:112px;right:0;-webkit-app-region:drag}
 .titlebar svg{height:14px;width:auto;color:var(--ink)}
 .has-tb .app{height:calc(100% - 36px);margin-top:36px}
 .has-tb .boot{height:calc(100% - 36px)}

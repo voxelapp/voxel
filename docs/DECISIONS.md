@@ -45,3 +45,6 @@ Templates are plain note bodies (Cornell, weekly planner, exam revision, problem
 
 ## Test tracker
 Tests now has two tabs. Tracker holds every test as a goal item with data.kind 'paper': date, type, per-subject marks with their own maximum, optional rank, notes, mistakes to fix, and attached files (the question paper is a normal attachment on the item, so it opens in the built-in viewer). A test is Upcoming until its date passes, then Awaiting marks until every subject has a score, then Past. Insights are computed from scored tests only: overall average, best, latest, recent change (last three against the earlier ones), per-subject average with a trend, and the weakest subject. Timed practice results still appear in Past tests. Demo data is generic and clearable.
+
+## App icon and title bar
+electron-builder skips icon stamping when signAndEditExecutable is false, so the exe kept the Electron icon. An afterPack step now stamps the Voxel icon and version info with rcedit, the window sets its own icon and an explicit app user model id (so the taskbar groups and labels it correctly), and icon.ico carries 16 to 256 px. On Windows a drag region swallows clicks on controls underneath, which made the collapsed-sidebar toggle unclickable. The drag area now starts to the right of the wordmark and toggle.

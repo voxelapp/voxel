@@ -1,6 +1,6 @@
 {
   "name": "voxel",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "A calm second brain for studying",
   "author": "Voxel contributors",
   "main": "electron/main.cjs",
@@ -36,6 +36,7 @@
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "fake-indexeddb": "^6.2.8",
+    "rcedit": "^5.0.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

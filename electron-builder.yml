@@ -1,5 +1,6 @@
 appId: app.voxel.desktop
 productName: Voxel
+afterPack: scripts/after-pack.cjs
 files: [dist/**, electron/**, brand.json, package.json]
 directories: { output: release }
 publish: { provider: github, owner: voxelapp, repo: voxel }
