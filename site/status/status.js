@@ -10,6 +10,8 @@ function loadStatus(){fetch('status.json?'+Date.now()).then(function(r){return r
  $('prog').innerHTML=s.inProgress.map(function(x){return'<li>'+esc(x.t)+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</li>'}).join('');
  $('next').innerHTML=s.next.map(function(x){return'<li>'+esc(x)+'</li>'}).join('');
  $('upd').textContent='Updated '+ago(s.updated);
+ var H=(s.history||[]).slice().sort(function(a,b){return new Date(b.at)-new Date(a.at)});
+ $('hist').innerHTML=H.map(function(x){var d=new Date(x.at);return'<li><time>'+d.toLocaleDateString([], {month:'short',day:'numeric'})+', '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</time><span>'+esc(x.t)+'</span></li>'}).join('');
  if(s.now){$('nowt').textContent=s.now.t;$('nows').textContent='since '+ago(s.now.since)}
 }).catch(function(){$('sum').textContent='Status data is unavailable right now.'});
 }
