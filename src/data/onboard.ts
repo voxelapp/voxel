@@ -23,6 +23,7 @@ export async function applyPrefs(r: Repos, p: Prefs): Promise<string | null> {
       await r.db.transaction('rw', r.db.wings, r.db.outbox, async () => { await r.db.wings.update(w.id, { deletedAt: now, updatedAt: now }); await r.db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now }) })
     }
   }
+  const landing = p.sample ? (await r.wings.list())[0]?.id ?? null : null
   const have = new Set((await r.wings.list()).map(w => w.name.toLowerCase()))
   let k = (await r.wings.list()).length
   const created: string[] = []
@@ -36,5 +37,5 @@ export async function applyPrefs(r: Repos, p: Prefs): Promise<string | null> {
     await r.items.create({ type: 'goal', title: pre.name, wingId: home, data: newSyllabusData(secs, pre.source) as any })
   }
   r.notify()
-  return home
+  return landing ?? home
 }
