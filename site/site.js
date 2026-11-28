@@ -115,7 +115,7 @@ const win=$("#win");win.addEventListener("pointermove",e=>{const r=win.getBoundi
 // tilt on cards
 if(!rm)$$(".card.f").forEach(c=>{c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateX(${-y*5}deg) rotateY(${x*6}deg) translateZ(0)`});c.addEventListener("pointerleave",()=>c.style.transform="")});
 // headline word reveal
-$$(".sh h2,.end h2").forEach(h=>{let i=0;const out=[];h.childNodes.forEach(n=>{const cls=n.nodeType===1?n.className:"";(n.textContent||"").split(" ").filter(Boolean).forEach(w=>{out.push(`<span class="wd" style="display:inline-block;overflow:hidden;vertical-align:top"><span class="${cls}" style="display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1) ${(i++)*.05}s">${w}&nbsp;</span></span>`)})});h.innerHTML=out.join("");
+$$(".sh h2,.end h2").forEach(h=>{let i=0;const out=[];h.childNodes.forEach(n=>{const cls=n.nodeType===1?n.className:"";(n.textContent||"").split(" ").filter(Boolean).forEach(w=>{out.push(`<span class="wd" style="display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.2em;margin-bottom:-.2em"><span class="${cls}" style="display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1) ${(i++)*.05}s">${w}&nbsp;</span></span>`)})});h.innerHTML=out.join("");
  new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){$$(".wd>span",h).forEach(x=>x.style.transform="none");o.disconnect()}}),{threshold:.3}).observe(h)});
 requestAnimationFrame(frame);
 })();
