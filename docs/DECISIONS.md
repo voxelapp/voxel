@@ -27,3 +27,6 @@ Dated engineering decisions. Newest last. Add an entry for every product or desi
 
 ## Reminders
 Reminders run in the renderer on a 20 s timer, so they work without a background service. Tasks fire at their due time (date-only tasks at a configurable hour, default 9 AM); events fire a configurable number of minutes before the start (default 10). Anything more than 6 hours stale is skipped, and each reminder fires once (seen keys kept in local storage). Sample data never notifies. Delivery uses the system notification, with an in-app toast as the fallback. Limitation: reminders only fire while the app is open or in the tray; a background service is a later item.
+
+## Exam countdowns
+Exams are calendar events whose title names an exam (final, midterm, exam, mock, quiz, test, viva, practical), minus review or revision titles. Home shows the next four with days left; the count turns blue within 3 days. No separate exam model, so exams created in the calendar or synced from Google appear automatically.

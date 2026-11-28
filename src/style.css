@@ -884,3 +884,9 @@ input[type=checkbox].sw{display:block;width:34px;height:20px;border-radius:10px;
 input[type=checkbox].sw::after,input[type=checkbox].sw:checked::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border:0;border-radius:50%;background:var(--ink-2);transform:none;transition:transform .15s,background .15s}
 input[type=checkbox].sw:checked{background:var(--blue);border-color:transparent}
 input[type=checkbox].sw:checked::after{transform:translateX(14px);background:#fff}
+
+.exams{display:grid;margin-top:8px}
+.exam{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--hair);padding:10px 0;color:var(--ink);cursor:pointer;font:inherit}
+.exam:first-child{border-top:0}.exam:hover .et b{text-decoration:underline;text-underline-offset:3px}
+.exam .et{min-width:0;display:grid;gap:2px}.exam b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exam .et span{font-size:12px;color:var(--ink-3)}
+.exam em{font-style:normal;font:600 13px var(--ui);color:var(--ink-2);flex:none;font-variant-numeric:tabular-nums}.exam.soon em{color:var(--blue)}
