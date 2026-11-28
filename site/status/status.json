@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T07:38:44Z",
+ "updated": "2026-11-28T07:51:10Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -63,8 +63,8 @@
   "Quality pass on every screen"
  ],
  "now": {
-  "t": "README refresh and cobalt release prep",
-  "since": "2026-11-28T07:38:44Z"
+  "t": "Polish pass: clear-sample fix, sidebar animation",
+  "since": "2026-11-28T07:51:10Z"
  },
  "history": [
   {
@@ -162,6 +162,10 @@
   {
    "at": "2026-11-28T07:38:44Z",
    "t": "README rewritten with Windows screenshots"
+  },
+  {
+   "at": "2026-11-28T07:51:10Z",
+   "t": "Clear sample removes demo spaces, sidebar animates"
   }
  ]
 }
