@@ -11,6 +11,7 @@ import { isPaper, dataOf, phase, daysUntil } from '../data/papers'
 import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
+import { Towers } from '../ui/Towers'
 import { askConfirm } from '../ui/Ask'
 import { CheckSquare, FileText } from 'lucide-react'
 
@@ -42,6 +43,8 @@ export function Home() {
         <div>
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
+          {syls.length > 0 && <section className="sec"><header><span className="eyebrow">Towers</span><a onClick={() => go('syllabus')}>Open syllabus</a></header>
+            <Towers subs={syls.map(({ i }) => ({ id: i.id, title: wings.find(w => w.id === i.wingId)?.name ?? i.title, sections: sectionsOf(i) }))} onPick={() => go('syllabus')} /></section>}
           <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
             {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
             {!todayEv.length && <div className="muted small" style={{ padding: '10px 2px' }}>Nothing scheduled today.</div>}</section>
