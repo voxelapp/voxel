@@ -1,0 +1,71 @@
+{
+ "updated": "2026-11-28T06:25:00Z",
+ "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
+ "milestone": {
+  "name": "Study planning and tracking",
+  "steps": [
+   {
+    "t": "Planner-first Home with quick add",
+    "s": "done"
+   },
+   {
+    "t": "Focus timer with session summary",
+    "s": "done"
+   },
+   {
+    "t": "Themes: Notion Dark, OLED Black, Light",
+    "s": "done"
+   },
+   {
+    "t": "Windows installer and auto-update",
+    "s": "done"
+   },
+   {
+    "t": "Reminders and notifications",
+    "s": "now"
+   },
+   {
+    "t": "Multi-exam countdowns",
+    "s": "todo"
+   },
+   {
+    "t": "Syllabus tracker",
+    "s": "todo"
+   },
+   {
+    "t": "Test mode",
+    "s": "todo"
+   },
+   {
+    "t": "Daily-note link in the planner",
+    "s": "todo"
+   },
+   {
+    "t": "Templates and PDF export",
+    "s": "todo"
+   }
+  ]
+ },
+ "inProgress": [
+  {
+   "t": "Reminders and notifications",
+   "d": "Due-time alerts for tasks and exams, delivered by the desktop app"
+  },
+  {
+   "t": "Release v0.1.3",
+   "d": "Title bar and sidebar toggle refinements"
+  }
+ ],
+ "next": [
+  "Exam countdowns across several subjects",
+  "Syllabus tracker with official-source presets",
+  "Timed test mode",
+  "Daily-note link from the planner",
+  "Android build",
+  "macOS build"
+ ],
+ "now": {
+  "t": "Building the status page",
+  "since": "2026-11-28T06:17:00Z"
+ }
+}

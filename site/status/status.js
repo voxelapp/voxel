@@ -1,0 +1,21 @@
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ago(d){var s=(Date.now()-new Date(d))/1000;if(s<90)return'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function loadStatus(){fetch('status.json?'+Date.now()).then(function(r){return r.json()}).then(function(s){
+ $('sum').textContent=s.summary;$('msn').textContent=s.milestone.name;
+ var st=s.milestone.steps,d=st.filter(function(x){return x.s==='done'}).length,p=Math.round(d/st.length*100);
+ $('pct').textContent=p+'%';$('fill').style.width=p+'%';
+ $('steps').innerHTML=st.map(function(x){return'<li class="'+x.s+'">'+esc(x.t)+'</li>'}).join('');
+ $('prog').innerHTML=s.inProgress.map(function(x){return'<li>'+esc(x.t)+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</li>'}).join('');
+ $('next').innerHTML=s.next.map(function(x){return'<li>'+esc(x)+'</li>'}).join('');
+ $('upd').textContent='Updated '+ago(s.updated);
+ if(s.now){$('nowt').textContent=s.now.t;$('nows').textContent='since '+ago(s.now.since)}
+}).catch(function(){$('sum').textContent='Status data is unavailable right now.'});
+}
+function loadFeed(){fetch('https://api.github.com/repos/voxelapp/voxel/commits?per_page=12').then(function(r){return r.json()}).then(function(c){
+ $('feed').innerHTML=c.map(function(x){return'<li><time>'+ago(x.commit.author.date)+'</time><a href="'+x.html_url+'">'+esc(x.commit.message.split('\n')[0])+'</a></li>'}).join('')}).catch(function(){$('feed').innerHTML='<li class="dim">Commit log unavailable right now.</li>'});
+fetch('https://api.github.com/repos/voxelapp/voxel/releases/latest').then(function(r){return r.json()}).then(function(r){if(r.tag_name)$('rel').innerHTML='Latest release <a href="'+r.html_url+'" style="text-decoration:underline">'+esc(r.tag_name)+'</a>'}).catch(function(){});
+}
+loadStatus();loadFeed();setInterval(loadStatus,30000);setInterval(loadFeed,180000);
+})();
