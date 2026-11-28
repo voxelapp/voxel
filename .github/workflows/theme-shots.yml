@@ -1,0 +1,31 @@
+name: Theme shots
+on: workflow_dispatch
+jobs:
+  shots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx vite build
+      - run: node node_modules/electron/install.js
+      - name: Launch the app and capture
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory shots | Out-Null
+          $env:VOXEL_THEMES = "1"; $env:VOXEL_SHOTS = (Resolve-Path shots).Path + "\\app"
+          $p = Start-Process node -ArgumentList "node_modules/electron/cli.js ." -PassThru
+          for ($i=0; $i -lt 14; $i++) {
+            Start-Sleep -Seconds 2
+            $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height
+            $g=[System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
+            $bmp.Save("shots/screen$i.png"); $g.Dispose(); $bmp.Dispose()
+          }
+          Get-ChildItem shots -Recurse | Select-Object FullName,Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: app-shots, path: shots }
