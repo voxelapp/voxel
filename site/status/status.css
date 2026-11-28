@@ -22,3 +22,4 @@
 .nav nav a[aria-current]{color:var(--ink)}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}.chk{columns:1}.st{padding-top:96px}}
 .nowc h2{margin:10px 0 0;font-size:26px}.nowrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}.nowrow .dim{font-size:13px}
+#hist time{width:138px;white-space:nowrap}
