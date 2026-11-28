@@ -33,3 +33,6 @@ Exams are calendar events whose title names an exam (final, midterm, exam, mock,
 
 ## Syllabus tracker
 A syllabus is an item of type goal with sections and topics in its data, one or more per space. Each topic cycles not started, learning, confident. Progress counts confident topics; learning counts half in the lighter bar segment. Outlines are pasted as text (# for sections, one topic per line) and parsed locally. Home shows per-syllabus progress for the current space. Demo syllabi are generic and removed with the other sample data. Official presets (with source link and date) are added separately and are always fetched from the issuing body, never typed from memory.
+
+## Test mode
+A test is a timed run with a question count, marks per correct and an optional deduction per wrong answer. While running, each question is marked correct, wrong or skipped (keys C, W, S, arrows to move) and time per question is tracked. The run survives a restart (kept in local storage) and ends at zero or on Finish. Results (score, accuracy, slowest questions) are saved as items of type goal with data kind test, so they sync like other items, and appear in the history list. Shortcut Ctrl 9.

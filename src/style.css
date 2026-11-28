@@ -910,3 +910,15 @@ input[type=checkbox].sw:checked::after{transform:translateX(14px);background:#ff
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pbtn{cursor:pointer;border:1px solid var(--hair);background:var(--raised);color:var(--ink);padding:6px 12px;border-radius:999px;font:500 13px var(--ui)}
 .pbtn:hover{border-color:var(--ink-3)}.pbtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .sy-ta:disabled{opacity:.4}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 4px}
+.tgrid label{display:grid;gap:6px;font-size:12px;color:var(--ink-3)}
+.tgrid input,.tgrid select{background:var(--raised);border:1px solid var(--hair);border-radius:8px;padding:8px 10px;color:var(--ink);font:14px var(--ui);appearance:none;-webkit-appearance:none;width:100%}
+.th{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}.th:first-of-type{border-top:0}
+.thr{display:flex;align-items:baseline;gap:6px}.thr b{font:650 20px var(--ui)}.thr .iconbtn{align-self:center;margin-left:6px}
+.trun{text-align:center;padding:36px 22px}.tclock{font:650 72px/1 var(--ui);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:10px}.tclock.low{color:var(--red,#e5533d)}
+.tq{font:600 22px var(--ui);margin:22px 0 14px}.tbtns{display:flex;gap:10px;justify-content:center}.tbtns .btn.on{background:var(--accent);color:var(--on-accent)}
+.tdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:26px}
+.td{width:30px;height:30px;border-radius:8px;border:1px solid var(--hair);background:var(--raised);color:var(--ink-2);font:500 12px var(--ui);cursor:pointer;padding:0}
+.td.c{background:var(--accent);color:var(--on-accent);border-color:transparent}.td.w{background:#c9695a;color:#fff;border-color:transparent}.td.s{background:var(--hover);color:var(--ink-3)}.td.cur{outline:2px solid var(--blue);outline-offset:1px}
+.tres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.tres div{background:var(--raised);border-radius:10px;padding:12px;display:grid;gap:2px;text-align:center}.tres b{font:650 22px var(--ui)}.tres span{font-size:12px;color:var(--ink-3)}

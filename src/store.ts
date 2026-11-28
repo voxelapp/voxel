@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-export type View = 'home' | 'notes' | 'tasks' | 'calendar' | 'files' | 'cards' | 'focus' | 'syllabus'
+export type View = 'home' | 'notes' | 'tasks' | 'calendar' | 'files' | 'cards' | 'focus' | 'syllabus' | 'tests'
 export type SplitSpec = { kind: 'note' | 'file' | 'tasks' | 'calendar' | 'focus'; id?: string | null }
 interface UI {
   focusPre: { wingId: string | null; intent: string } | null; setFocusPre(p: { wingId: string | null; intent: string } | null): void

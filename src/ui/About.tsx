@@ -6,8 +6,8 @@ import { useUI } from '../store'
 import { Mark } from './Mark'
 import { getRem, setRem, notify } from '../data/reminders'
 
-const VERSION = '0.1.3'
-const SHORT = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1-8', 'Switch section']]
+const VERSION = '0.1.4'
+const SHORT = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1-9', 'Switch section']]
 
 export function About() {
   const { aboutOpen, setAboutOpen } = useUI()
