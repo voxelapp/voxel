@@ -1,3 +1,4 @@
+import { openDailyNote } from '../data/daily'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Item } from '../shared/types'
 import { Repos } from '../data/repo'
@@ -50,6 +51,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     { id: 'a-sync', group: 'Actions', label: 'Sync settings', icon: ArrowRight, run: done(() => useUI.getState().setSyncOpen(true)) },
     ...THEMES.map(t => ({ id: 'theme-' + t.id, group: 'Actions', label: 'Theme: ' + t.label, icon: Moon, run: done(() => setTheme(t.id)) })),
     ...TEMPLATES.map(t => ({ id: 'tpl-' + t.id, group: 'Actions', label: 'New from template: ' + t.label, icon: FileText, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t.title, body: t.body, tags: t.tags, wingId }))) })),
+    { id: 'a-daily', group: 'Actions', label: "Open today's note", icon: ArrowRight, run: done(() => openDailyNote(repos, items, wingId)) },
     { id: 'a-canvas', group: 'Actions', label: 'Open note as canvas', icon: LayoutDashboard, run: done(async () => { const id = useUI.getState().sel; const it = items.find(i => i.id === id && i.type === 'note'); if (!it) return openItem(await repos.items.create({ type: 'note', title: 'Untitled canvas', wingId, data: { canvasOn: true, canvas: { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } })); useUI.getState().go('notes'); await repos.items.update(it.id, { data: { ...it.data, canvasOn: true, canvas: it.data?.canvas ?? { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } }) }) },
     { id: 'a-clear', group: 'Actions', label: 'Clear sample content', icon: Eraser, run: done(() => clearSample(repos)) },
   ]

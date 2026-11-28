@@ -36,3 +36,6 @@ A syllabus is an item of type goal with sections and topics in its data, one or 
 
 ## Test mode
 A test is a timed run with a question count, marks per correct and an optional deduction per wrong answer. While running, each question is marked correct, wrong or skipped (keys C, W, S, arrows to move) and time per question is tracked. The run survives a restart (kept in local storage) and ends at zero or on Finish. Results (score, accuracy, slowest questions) are saved as items of type goal with data kind test, so they sync like other items, and appear in the history list. Shortcut Ctrl 9.
+
+## Daily notes
+Each space can have one note per day, titled "Daily YYYY-MM-DD" and tagged daily. Home has a button to start or open today's note, and the command palette has "Open today's note". A new note is pre-filled with the day's open tasks as a checklist plus Notes, What went well and Tomorrow sections. These are ordinary notes, so search, links and sync work unchanged.

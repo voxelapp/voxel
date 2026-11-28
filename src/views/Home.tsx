@@ -6,6 +6,7 @@ import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
 import { parseTaskInput, useEvents } from '../data/events'
 import { upcomingExams, daysText } from '../data/exams'
+import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
 import { CheckSquare, FileText } from 'lucide-react'
@@ -31,7 +32,7 @@ export function Home() {
   return (
     <div className="view">
       <header className="head"><div><h1>{greet}</h1><div className="sub">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · {wing.name}</div></div>
-        <div className="act"><button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
+        <div className="act"><button className="btn" onClick={() => openDailyNote(repos, items, wing.id)}>{findDaily(items, wing.id, Date.now()) ? "Today's note" : "Start today's note"}</button> <button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
       <div className="scroll"><div className="home">
         <div>
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" />
