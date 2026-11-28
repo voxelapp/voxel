@@ -39,19 +39,19 @@ footer{padding:0 20px 16px;text-align:center;font-size:11.5px;color:#4a4a4a}
 <footer id="f">Installs for your account only. No admin rights needed.</footer>
 <script>
 const $=id=>document.getElementById(id), z=$('z'), h=$('h'), s=$('s'), f=$('f')
-const vx=window.vx||{install:async()=>{},launch(){},close(){},open(){},onState(fn){window.__mock=fn}}
-$('x').onclick=()=>vx.close()
+const api=window.vx||{install:async()=>{},launch(){},close(){},open(){},onState(fn){window.__mock=fn}}
+$('x').onclick=()=>api.close()
 function idle(){h.textContent='Voxel';s.textContent='A calm place to study.';f.textContent='Installs for your account only. No admin rights needed.';z.innerHTML='<div><button class="btn" id="go">Install</button></div>';$('go').onclick=go}
-function go(){vx.install()}
-vx.onState(st=>{
+function go(){api.install()}
+api.onState(st=>{
   if(st.phase==='find'){h.textContent='Getting ready';s.textContent='Finding the latest version';z.innerHTML='<div class="bar ind"><i></i></div>'}
   if(st.phase==='download'){h.textContent='Downloading Voxel';s.textContent=st.version?('Version '+st.version.replace(/^v/,'')):s.textContent
     if(!$('b'))z.innerHTML='<div class="bar" id="b"><i></i></div><div class="meta" id="m"></div>'
     $('b').firstChild.style.width=((st.pct||0)*100)+'%'
     $('m').textContent=st.total?Math.round(st.pct*100)+'%   \u00b7   '+Math.round(st.mb)+' of '+Math.round(st.total)+' MB':''}
   if(st.phase==='install'){h.textContent='Installing';s.textContent='Setting things up';z.innerHTML='<div class="bar ind"><i></i></div>';f.textContent='This takes a few seconds.'}
-  if(st.phase==='done'){h.textContent='Voxel is ready';s.textContent='Everything is installed.';f.textContent='Voxel updates itself in the background.';z.innerHTML='<div class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg></div><div><button class="btn" id="o">Open Voxel</button></div>';$('o').onclick=()=>vx.launch()}
-  if(st.phase==='error'){h.textContent='That did not work';s.textContent='';z.innerHTML='<div class="err"></div><div><button class="btn" id="r">Try again</button><button class="btn ghost" id="d">Download manually</button></div>';z.firstChild.textContent=st.message;$('r').onclick=go;$('d').onclick=()=>vx.open('https://github.com/voxelapp/voxel/releases')}
+  if(st.phase==='done'){h.textContent='Voxel is ready';s.textContent='Everything is installed.';f.textContent='Voxel updates itself in the background.';z.innerHTML='<div class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg></div><div><button class="btn" id="o">Open Voxel</button></div>';$('o').onclick=()=>api.launch()}
+  if(st.phase==='error'){h.textContent='That did not work';s.textContent='';z.innerHTML='<div class="err"></div><div><button class="btn" id="r">Try again</button><button class="btn ghost" id="d">Download manually</button></div>';z.firstChild.textContent=st.message;$('r').onclick=go;$('d').onclick=()=>api.open('https://github.com/voxelapp/voxel/releases')}
 })
 idle()
 </script></body></html>
