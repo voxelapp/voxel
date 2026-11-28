@@ -7,6 +7,7 @@ import { useFiles, size } from '../data/files'
 import { useDecks, useCards } from '../data/cards'
 import { usePlayer } from '../data/player'
 import { useTimer } from '../data/time'
+import { THEMES, setTheme } from '../data/theme'
 import { toast } from '../ui/FocusBits'
 import { clearSample } from '../data/repo'
 import { TEMPLATES } from '../data/templates'
@@ -47,7 +48,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     ...(useUI.getState().split ? [{ id: 'sp-x', group: 'Actions', label: 'Close split view', icon: ArrowRight, run: done(() => useUI.getState().setSplit(null)) }] : []),
     { id: 'a-about', group: 'Actions', label: `About ${BRAND.name}`, icon: ArrowRight, run: done(() => useUI.getState().setAboutOpen(true)) },
     { id: 'a-sync', group: 'Actions', label: 'Sync settings', icon: ArrowRight, run: done(() => useUI.getState().setSyncOpen(true)) },
-    { id: 'a-theme', group: 'Actions', label: 'Toggle dark theme', icon: Moon, run: done(() => { const d = document.documentElement; const dark = d.dataset.theme !== 'dark'; if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme; localStorage.setItem('slate-theme', dark ? 'dark' : 'light') }) },
+    ...THEMES.map(t => ({ id: 'theme-' + t.id, group: 'Actions', label: 'Theme: ' + t.label, icon: Moon, run: done(() => setTheme(t.id)) })),
     ...TEMPLATES.map(t => ({ id: 'tpl-' + t.id, group: 'Actions', label: 'New from template: ' + t.label, icon: FileText, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t.title, body: t.body, tags: t.tags, wingId }))) })),
     { id: 'a-canvas', group: 'Actions', label: 'Open note as canvas', icon: LayoutDashboard, run: done(async () => { const id = useUI.getState().sel; const it = items.find(i => i.id === id && i.type === 'note'); if (!it) return openItem(await repos.items.create({ type: 'note', title: 'Untitled canvas', wingId, data: { canvasOn: true, canvas: { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } })); useUI.getState().go('notes'); await repos.items.update(it.id, { data: { ...it.data, canvasOn: true, canvas: it.data?.canvas ?? { nodes: [], edges: [], view: { x: 0, y: 0, z: 1 } } } }) }) },
     { id: 'a-clear', group: 'Actions', label: 'Clear sample content', icon: Eraser, run: done(() => clearSample(repos)) },

@@ -3,9 +3,9 @@
 All tokens live at the top of `src/style.css`. Components use tokens, not raw colours.
 
 ## Themes
-Three themes, user-switchable in Settings (switch not built yet):
+Three themes, switchable from the About dialog and the command palette (`src/data/theme.ts`):
 - Notion Dark: `--bg #191919`, side and surface `#202020`, raised `#2a2a2a`, float `#2f2f2f`. Muted pastel accents (red, blue, green, yellow, purple).
-- OLED Black: same palette on `#0a0a0a`. Planned.
+- OLED Black: `data-variant=oled` on top of the dark theme; same palette on near-black surfaces.
 - Light: neutral white surfaces.
 
 Theme is stored under the `slate-theme` localStorage key and applied as `data-theme` on `<html>`.

@@ -859,3 +859,12 @@ button.wd:hover{background:var(--hover);border-color:var(--ink-3)}
 button.wd.now{border-color:var(--ink)}
 .side-card .row{cursor:pointer;border-radius:10px;transition:background .12s}
 .side-card .row:hover{background:var(--hover)}
+
+/* OLED Black variant of the dark theme */
+:root[data-theme=dark][data-variant=oled]{--side:#0a0a0a;--bg:#000;--surface:#0f0f0f;--surface-a:rgba(0,0,0,.92);--raised:#171717;--float:#1c1c1c;--tint:#171717;--tint-2:#0f0f0f}
+
+.themes{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.tsw{display:grid;gap:6px;justify-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--hair-2);background:none;color:var(--ink-2);font:500 12px var(--ui);cursor:pointer}
+.tsw:hover{background:var(--hover)}.tsw.on{border-color:var(--ink);color:var(--ink)}
+.tsw i{width:56px;height:34px;border-radius:6px;box-shadow:0 0 0 1px var(--hair-2) inset}
+.tsw.notion i{background:#191919}.tsw.oled i{background:#000}.tsw.light i{background:#fff}

@@ -8,10 +8,11 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Focus timer chip, stop summary, palette start toast
 - Solid surfaces, roomier calendar, custom title bar, sidebar toggle
 - Interactive Home cards
+- Theme switch: Notion Dark, OLED Black, Light
 - Three-year demo dataset
 
 ## Next
-1. Theme switch in Settings: Notion Dark, OLED Black, Light
+1. Dedicated Settings screen (theme switch currently lives in About and the palette)
 2. Natural-language task quick-add (dates, priority, inline chips, date popovers)
 3. Site redesign pass: animated sections, interactive product shots
 4. Polish pass: shared button, input and menu styles, empty states, first-run onboarding
