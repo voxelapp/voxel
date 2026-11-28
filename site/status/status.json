@@ -34,11 +34,11 @@
    },
    {
     "t": "Test mode",
-    "s": "now"
+    "s": "done"
    },
    {
     "t": "Daily-note link in the planner",
-    "s": "todo"
+    "s": "now"
    },
    {
     "t": "Templates and PDF export",
@@ -48,19 +48,23 @@
  },
  "inProgress": [
   {
-   "t": "Timed test mode",
-   "d": "Countdown timer, question marking and score review for practice papers"
+   "t": "Daily-note link in the planner",
+   "d": "Open or create the day's note from Home and the calendar"
+  },
+  {
+   "t": "Release v0.1.4",
+   "d": "Exam countdowns, syllabus tracker with presets, test mode"
   }
  ],
  "next": [
-  "Daily-note link from the planner",
   "Templates and PDF export",
   "Android build",
-  "macOS build"
+  "macOS build",
+  "Site refresh"
  ],
  "now": {
-  "t": "Timed test mode",
-  "since": "2026-11-28T06:27:00Z"
+  "t": "Daily-note link in the planner",
+  "since": "2026-11-28T06:29:00Z"
  },
  "history": [
   {
@@ -114,6 +118,10 @@
   {
    "at": "2026-11-28T06:27:00Z",
    "t": "Added official-source syllabus presets (CBSE Class XII sciences and maths, JEE Main)"
+  },
+  {
+   "at": "2026-11-28T06:29:00Z",
+   "t": "Added timed test mode with scoring and history"
   }
  ]
 }
