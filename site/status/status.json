@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T06:22:31Z",
+ "updated": "2026-11-28T06:24:15Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -64,8 +64,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Syllabus tracker with official-source presets",
-  "since": "2026-11-28T06:22:31Z"
+  "t": "Official-source syllabus presets",
+  "since": "2026-11-28T06:24:15Z"
  },
  "history": [
   {
@@ -111,6 +111,10 @@
   {
    "at": "2026-11-28T06:22:31Z",
    "t": "Added exam countdowns to Home"
+  },
+  {
+   "at": "2026-11-28T06:24:15Z",
+   "t": "Added syllabus tracker with progress on Home"
   }
  ]
 }
