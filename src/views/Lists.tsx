@@ -9,7 +9,7 @@ import { parseTaskInput } from '../data/events'
 
 export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const { repos, items, wing, wings } = useData(); const { sel } = useUI()
-  const [q, setQ] = useState(''); const [text, setText] = useState(''); const [flt, setFlt] = useState<'all' | 'today' | 'overdue' | 'p1'>('all')
+  const [q, setQ] = useState(''); const [text, setText] = useState(''); const [flt, setFlt] = useState<'all' | 'today' | 'overdue' | 'p1'>(() => { const f = useUI.getState().taskFlt; if (f) useUI.setState({ taskFlt: null }); return f ?? 'all' })
   const [allSp, setAllSp] = useState(() => localStorage.getItem('slate-allspaces') === '1')
   const toggleSp = () => setAllSp(v => { localStorage.setItem('slate-allspaces', v ? '0' : '1'); return !v })
   const isTask = kind === 'task'

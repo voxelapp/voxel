@@ -1,0 +1,30 @@
+# Product spec
+
+Voxel is a local-first study workspace: notes, tasks, calendar, files, flashcards and focus tracking in one desktop app. Target users are students who want one quiet place instead of five apps.
+
+## Principles
+- Local-first. All data lives on the device (IndexedDB). Sync is optional and user-hosted.
+- Quiet by default. Few controls on screen, teaching empty states, no clutter.
+- Production quality. Every screen must hold up when zoomed in.
+- Free and open source assets only (see ASSET_SOURCES.md). License: AGPL-3.0.
+
+## Modules
+| Module | Scope |
+| --- | --- |
+| Home | Greeting, quick task add, up next, recently edited, week focus card, task counts, pinned notes. Cards navigate. |
+| Notes | Markdown editor, tags, pinning, attachments, templates, canvas view, split view. |
+| Tasks | Due dates, priority, filters (all, today, overdue, priority 1), per-space lists. |
+| Calendar | Week, month and day views, drag and resize events, task scheduling, backlog panel, daily notes. |
+| Files | Local file library with PDF viewer and attachments. Ships empty. |
+| Cards | Spaced-repetition flashcards. |
+| Focus | Timer with cycles (free, 25/5, 50/10), sounds, daily goal, streaks, history. A timer chip is shown on every page. Stopping a session opens a summary card (subject, topic, notes). |
+| Spaces | Subject containers (wings in the data model). |
+| Sync | Optional server sync and Google Drive backup. |
+
+## Platforms
+1. Windows (Electron). Ships as a one-click installer plus a portable zip. Auto-updates from GitHub releases.
+2. Android via Capacitor.
+3. macOS.
+
+## Not in scope
+AI assistant features are not planned.

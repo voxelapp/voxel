@@ -6,6 +6,7 @@ interface UI {
   deckSel: string | null; studying: boolean; openDeck(id: string | null, study?: boolean): void
   aboutOpen: boolean; setAboutOpen(b: boolean): void; syncOpen: boolean; setSyncOpen(b: boolean): void
   split: SplitSpec | null; splitW: number; setSplit(s: SplitSpec | null): void; setSplitW(w: number): void
+  taskFlt: 'all' | 'today' | 'overdue' | null; goTasks(f: 'all' | 'today' | 'overdue'): void
   view: View
   sel: string | null          // selected item id in notes/tasks
   fileSel: string | null      // selected file id in files view
@@ -22,6 +23,7 @@ export const useUI = create<UI>(set => ({
   syncOpen: false, setSyncOpen: syncOpen => set({ syncOpen }),
   split: null, splitW: +((typeof localStorage !== 'undefined' && localStorage.getItem('slate.splitw')) || 0.5), setSplit: split => set({ split }), setSplitW: w => { localStorage.setItem('slate.splitw', String(w)); set({ splitW: w }) },
   view: 'home', sel: null, fileSel: null, wingId: null,
+  taskFlt: null, goTasks: f => set({ view: 'tasks', taskFlt: f, sel: null }),
   go: view => set({ view }),
   open: id => set(s => ({ sel: id, view: s.view === 'tasks' ? 'tasks' : 'notes' })),
   openFile: id => set({ fileSel: id, view: 'files' }),

@@ -1,0 +1,24 @@
+# Decisions log
+
+Dated engineering decisions. Newest last. Add an entry for every product or design decision that changes behavior.
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-11 | Name and brand: Voxel, stepped V mark | Distinct, works at small sizes |
+| 2026-11 | License AGPL-3.0 | Keeps hosted forks open |
+| 2026-11 | Electron + React + Vite, zustand, Dexie, zod | Fast iteration, offline data |
+| 2026-11 | Platform order: Windows, Android (Capacitor), macOS | Primary users are on Windows |
+| 2026-11 | Wordmark is a single outlined vector | Spacing no longer varies by browser |
+| 2026-11 | Dark theme follows a soft-grey palette (#191919) with pastel accents | Lower contrast, easier long sessions |
+| 2026-11 | Keep two dark variants (soft grey and OLED black) plus light | Different preferences and displays |
+| 2026-11 | Custom Electron installer instead of stock NSIS UI | NSIS cannot be themed dark |
+| 2026-11 | Installed app auto-updates from GitHub releases | No update server to run |
+| 2026-11 | Files module ships empty; demo content is generated and removable in one click | Demos must not look like user data |
+| 2026-11 | Demo data simulates three years of use with generic names and dates | Screenshots show real depth |
+| 2026-11 | AI assistant features removed from scope | Focus on core study workflow |
+| 2026-11 | Solid surfaces, no blur, except the command palette | Readability; glass looked noisy over dense grids |
+| 2026-11 | Frameless window with in-app title bar and native caption overlay | Matches theme, keeps snap layouts |
+| 2026-11 | Focus stop opens a summary card; auto-stops save quietly | Capture subject/topic without blocking |
+| 2026-11 | Home cards navigate to their module, tasks card pre-applies a filter | Cards should act like buttons |
+| 2026-11 | Syllabus presets must be fetched from official sources at build time, never typed from memory | Accuracy |
+| 2026-11 | Public repo contains no personal data; neutral commit identity | Privacy |

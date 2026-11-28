@@ -846,3 +846,16 @@ html:not(.has-tb):has(.app.nosb) .sbtoggle{left:12px;background:var(--raised)}
 .fsum-in:focus{border-color:var(--ink-3)}
 .toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:min(560px,90vw);border-radius:10px;border:1px solid var(--hair-2)}
 .pill{position:fixed}
+
+/* interactive home cards */
+.side-card{position:relative}
+.cardgo{position:absolute;top:14px;right:16px;font:540 12px var(--ui);color:var(--ink-3);cursor:pointer}
+.cardgo:hover{color:var(--ink)}
+button.fact,button.wd{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;border-radius:10px;padding:6px 8px;margin:-6px -8px;transition:background .12s}
+button.fact:hover{background:var(--hover)}
+button.fact:active{background:var(--raised)}
+button.wd{border:1px solid var(--hair);margin:0;padding:8px 0;text-align:center;transition:background .12s,border-color .12s}
+button.wd:hover{background:var(--hover);border-color:var(--ink-3)}
+button.wd.now{border-color:var(--ink)}
+.side-card .row{cursor:pointer;border-radius:10px;transition:background .12s}
+.side-card .row:hover{background:var(--hover)}
