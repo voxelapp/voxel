@@ -10,6 +10,9 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Interactive Home cards
 - Theme switch: Dark (Cobalt brand), Black, Light
 - Three-year demo dataset
+- Subject towers on Home and Syllabus: one block per topic, solid for confident, hatched for learning, dashed for not started
+- Subjects as tags with a filter, multi-subject timed practice (0.1.11)
+- Full pomodoro in Focus (rounds, breaks, live ring), phone layout with bottom tabs, tower labels by syllabus name, titlebar buttons follow theme (0.1.12)
 
 ## Next (study planning and tracking come first)
 1. Study features: reminders and notifications, multi-exam countdowns, syllabus tracker (presets fetched from official sources), test mode, planner daily-note link, note templates, PDF export
@@ -20,7 +23,8 @@ Order is priority. Update this file in every push that ships or reorders work.
 6. Site redesign pass: animated sections, interactive product shots
 7. Second brain: backlinks panel, graph view, Home resurfacing of old notes, local semantic search
 8. Code signing (SignPath Foundation)
-9. Android build (Capacitor), then macOS
+9. Android build (Capacitor, needs an Android SDK runner), then macOS
+10. Tower mechanic in more places: weekly block goal, per-test towers, block-placed feedback
 
 ## Known gaps
 - Windows install flow verified on a CI runner only

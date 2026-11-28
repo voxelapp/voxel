@@ -11,8 +11,8 @@ const KEY = 'voxel.test.run'
 const load = (): { run: TestRun; q: number; qAt: number; wingId: string | null } | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch { return null } }
 
 export function TestsView() {
-  const [tab, setTab] = useState<'track' | 'practice'>('track')
-  if (tab === 'practice' || load()) return <Practice back={load() ? null : () => setTab('track')} />
+  const [tab, setTab] = useState<'track' | 'practice'>(() => load() ? 'practice' : 'track')
+  if (tab === 'practice') return <Practice back={() => setTab('track')} />
   return <div className="view"><header className="head"><div><h1>Tests</h1><div className="sub">Upcoming, past, marks by subject and trends</div></div><div className="act"><div className="seg"><button className="on">Tracker</button><button onClick={() => setTab('practice')}>Timed practice</button></div></div></header><Papers /></div>
 }
 
@@ -109,7 +109,7 @@ function Result({ run, onClose }: { run: TestRun; onClose: () => void }) {
   const s = score(run), spent = run.secs.reduce((a, b) => a + b, 0)
   return <section className="card syc"><div className="syh"><div><h2>{run.title}: result</h2><div className="muted small">{s.attempted} of {run.total} attempted · {s.accuracy}% accuracy on attempted · {mmss(spent)} used of {run.durationMin}:00</div></div><div className="syr"><b>{s.marks}</b><span className="muted">/ {s.max}</span></div></div>
     <div className="tres"><div><b>{s.c}</b><span>Correct</span></div><div><b>{s.w}</b><span>Wrong</span></div><div><b>{s.s}</b><span>Skipped</span></div><div><b>{s.left}</b><span>Not reached</span></div></div>
-    {run.sections?.length ? <div className="secres">{sectionScores(run).map(x => <div key={x.name}><b>{x.name}</b><span>{x.marks} / {x.max}</span><span className="muted small">{x.c} right, {x.w} wrong, {x.s} skipped</span></div>)}</div> : null}
+    {run.sections?.length ? <div className="secres">{sectionScores(run).map(x => <div key={x.name}><div className="stw" aria-hidden="true">{Array.from({ length: 10 }, (_, k) => <i key={k} style={{ animationDelay: k * 50 + 'ms' }} className={k < Math.round(Math.max(0, x.marks) / Math.max(1, x.max) * 10) ? 'f' : ''} />)}</div><b>{x.name}</b><span>{x.marks} / {x.max}</span><span className="muted small">{x.c} right, {x.w} wrong, {x.s} skipped</span></div>)}</div> : null}
     {slowest(run).length > 0 && <div className="muted small" style={{ marginTop: 12 }}>Slowest: {slowest(run).map(x => `Q${x.q} (${mmss(x.t)})`).join(', ')}. Review these first.</div>}
     <div className="sy-foot"><span /><button className="btn primary" onClick={onClose}>Done</button></div></section>
 }

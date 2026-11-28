@@ -4,7 +4,7 @@ import { useData, inScope } from '../ctx'
 import { askText, askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
 import { Towers } from '../ui/Towers'
-import { isSyllabus, sectionsOf, counts, nextLevel, parseOutline, newId, newSyllabusData, LEVELS, Section, SyllabusData } from '../data/syllabus'
+import { isSyllabus, sectionsOf, counts, withLevel, parseOutline, newId, newSyllabusData, LEVELS, Section, SyllabusData } from '../data/syllabus'
 import type { Item } from '../shared/types'
 import PRESETS from '../data/presets.json'
 
@@ -17,7 +17,7 @@ export function SyllabusView() {
       <header className="head"><div><h1>Syllabus</h1><div className="sub">{wing.name} · tap a dot to move a topic from not started, to learning, to confident</div></div>
         <div className="act"><button className="btn primary" onClick={() => setAdding(true)}><Plus size={14} />Add syllabus</button></div></header>
       <div className="scroll"><div className="syl">
-        {list.length > 0 && <Towers subs={list.map(i => ({ id: i.id, title: wings.find(w => w.id === i.wingId)?.name ?? i.title, sections: sectionsOf(i) }))} />}
+        {list.length > 0 && <Towers subs={list.map(i => ({ id: i.id, title: i.title, sections: sectionsOf(i) }))} />}
         {list.map(s => <SyllabusCard key={s.id} item={s} />)}
         {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus yet" hint="Paste your course outline and track every topic through to exam day." />}
         {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id || null, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}
@@ -31,7 +31,7 @@ function SyllabusCard({ item }: { item: Item }) {
   const secs = sectionsOf(item), c = counts(secs)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const save = (next: Section[]) => repos.items.update(item.id, { data: { ...(item.data as SyllabusData), sections: next } as any })
-  const setLevel = (sid: string, tid: string) => save(secs.map(s => s.id !== sid ? s : { ...s, topics: s.topics.map(t => t.id === tid ? { ...t, s: nextLevel(t.s) } : t) }))
+  const setLevel = (sid: string, tid: string) => save(secs.map(s => s.id !== sid ? s : { ...s, topics: s.topics.map(t => t.id === tid ? withLevel(t) : t) }))
   const addTopic = async (sid: string) => { const t = await askText('Topic name', '', 'Add'); if (t?.trim()) save(secs.map(s => s.id === sid ? { ...s, topics: [...s.topics, { id: newId(), t: t.trim(), s: 0 }] } : s)) }
   const delTopic = (sid: string, tid: string) => save(secs.map(s => s.id === sid ? { ...s, topics: s.topics.filter(t => t.id !== tid) } : s))
   const rename = async (sid: string, tid: string, cur: string) => { const t = await askText('Rename topic', cur); if (t?.trim()) save(secs.map(s => s.id === sid ? { ...s, topics: s.topics.map(x => x.id === tid ? { ...x, t: t.trim() } : x) } : s)) }

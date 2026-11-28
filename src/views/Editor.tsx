@@ -69,7 +69,7 @@ export function Editor({ item }: { item: Item }) {
         </div></div>
       {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>
       <div className="doc">
-        <input className="ed-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />
+        <textarea className="ed-title" rows={1} value={title} onChange={e => setTitle(e.target.value.replace(/\n/g, ' '))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur() } }} ref={el => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />
         <div className="props">
           {daily && <div className="prop"><span><Calendar size={14} />Today</span><div className="chips">{dueToday.map(t => <span key={t.id} className="chip" style={{ cursor: 'pointer', textDecoration: t.status === 'done' ? 'line-through' : 'none' }} onClick={() => { useUI.setState({ sel: t.id, view: 'tasks' }) }}>{t.title}</span>)}{!dueToday.length && <span style={{ color: 'var(--ink-3)' }}>No tasks due</span>}<span style={{ color: 'var(--ink-2)' }}>{wk.today ? fmtH(wk.today) + ' focused' : 'No focus yet'}</span></div></div>}
           <div className="prop"><span><Tag size={14} />Tags</span><div className="chips">{tags.map(t => <span className="chip tok" key={t}>{t}<button aria-label={'Remove ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><X size={10} /></button></span>)}

@@ -8,7 +8,7 @@ import { Empty } from '../ui/Empty'
 import { parseTaskInput } from '../data/events'
 
 export function Lists({ kind }: { kind: 'note' | 'task' }) {
-  const { repos, items, wing, wings } = useData(); const { sel } = useUI()
+  const { repos, items, wing, wings } = useData(); const { sel } = useUI(); const [det, setDet] = useState(false)
   const [q, setQ] = useState(''); const [text, setText] = useState(''); const [flt, setFlt] = useState<'all' | 'today' | 'overdue' | 'p1'>(() => { const f = useUI.getState().taskFlt; if (f) useUI.setState({ taskFlt: null }); return f ?? 'all' })
   const isTask = kind === 'task'
   const all = useMemo(() => items.filter(i => i.type === kind && !i.deletedAt && inScope(i.wingId, wing.id)), [items, kind, wing.id])
@@ -24,7 +24,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const groups = ['Overdue', 'Today', 'Upcoming', 'No date'].map(g => [g, live.filter(i => bucket(i) === g).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15) || (a.data?.pri ?? 4) - (b.data?.pri ?? 4))] as const).filter(([, l]) => l.length)
   const open = live
   const Row = ({ i }: { i: Item }) => (
-    <div className={'row' + (cur?.id === i.id ? ' on' : '')} onClick={() => useUI.setState({ sel: i.id })} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
+    <div className={'row' + (cur?.id === i.id ? ' on' : '')} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
       {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => repos.items.update(i.id, { status: e.target.checked ? 'done' : 'open' })} />}
       <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}
@@ -34,7 +34,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   return (
     <div className="view">
       <header className="head"><div><h1>{isTask ? 'Tasks' : 'Notes'}</h1><div className="sub">{wing.name} · {isTask ? `${open.length} open` : `${all.length} notes`}</div></div></header>
-      <div className="split">
+      <div className={'split' + (det ? ' det' : '')}>
         <section className="pane glass" aria-label={isTask ? 'Task list' : 'Note list'}>
           <div className="pane-h">
             <div style={{ display: 'flex', gap: 8 }}><input className="field" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} placeholder={isTask ? 'Add a task and press Enter' : 'New note title'} aria-label="New" />
@@ -48,7 +48,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
             {!list.length && <Empty icon={isTask ? <CheckSquare size={24} /> : <FileText size={24} />} title={q ? 'No matches' : isTask ? 'Nothing to do' : 'No notes yet'} hint={q ? 'Try a different word.' : isTask ? 'Add your first task above.' : 'Type a title above to start your first note.'} />}
           </div>
         </section>
-        <section className="pane glass" aria-label="Editor">
+        <section className="pane glass" aria-label="Editor"><button className="btn sm mback" onClick={() => setDet(false)}>&larr; {isTask ? 'Tasks' : 'Notes'}</button>
           {cur ? <Editor key={cur.id} item={cur} /> : <Empty icon={isTask ? <CheckSquare size={24} /> : <FileText size={24} />} title={isTask ? 'Select a task' : 'Select a note'} hint="Pick one on the left, or press Ctrl N to capture something new." />}
         </section>
       </div>

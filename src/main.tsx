@@ -1,3 +1,4 @@
+import { syncChrome } from './data/theme'
 import { useEffect, useMemo, useState } from 'react'
 import '@fontsource-variable/inter/index.css'
 import { createRoot } from 'react-dom/client'
@@ -6,13 +7,14 @@ import { Item, Wing } from './shared/types'
 import { useUI } from './store'
 import { ALL_WING, DataCtx } from './ctx'
 import { Sidebar } from './ui/Sidebar'
+import { MobileNav } from './ui/MobileNav'
 import { Home } from './views/Home'
 import { Lists } from './views/Lists'
 import { Files } from './views/Files'
 import { CalendarView } from './views/Calendar'
 import { Focus } from './views/Focus'
 import { usePlayerInit, useFocusSound } from './data/player'
-import { useCycleDriver } from './data/cycle'
+import { usePomoDriver } from './data/pomo'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
@@ -37,7 +39,7 @@ function App() {
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
   const { view, wingId, setWing, go, split, splitW } = useUI()
-  usePlayerInit(); useFocusSound(); useCycleDriver()
+  usePlayerInit(); useFocusSound(); usePomoDriver()
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
   const reloadWings = () => repos.wings.list().then(setWings)
   useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w) })) }, [repos])
@@ -109,6 +111,7 @@ function App() {
           <PlayerBar />
         </main>
       </div>
+      <MobileNav />
       <TimerChip /><StopSummary />
       <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
@@ -121,3 +124,5 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
+
+syncChrome()

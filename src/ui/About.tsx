@@ -7,7 +7,8 @@ import { useUI } from '../store'
 import { Mark } from './Mark'
 import { getRem, setRem, notify } from '../data/reminders'
 
-const VERSION = '0.1.8'
+declare const __APP_VERSION__: string
+const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
 const SHORT = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1-9', 'Switch section']]
 
 export function About() {
@@ -27,9 +28,9 @@ export function About() {
       <div className="about-links"><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-welcome')) }}>Welcome screens</button></div>
       <div className="themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={th === t.id} className={'tsw ' + t.id + (th === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setTh(t.id) }}><i />{t.label}</button>)}</div>
       <div className="remset"><label className="rs-row"><span>Reminders</span><input type="checkbox" className="sw" role="switch" checked={rem.on} onChange={e => upd({ on: e.target.checked })} /></label>
-        {rem.on && <><label className="rs-row"><span>Events, minutes before</span><Select value={String(rem.eventLead)} onChange={v => upd({ eventLead: +v })} options={[0, 5, 10, 15, 30, 60].map(n => ({ value: String(n), label: n || 'At start' }))} label="Events, minutes before" /></label>
-        <label className="rs-row"><span>Tasks, minutes before</span><Select value={String(rem.taskLead)} onChange={v => upd({ taskLead: +v })} options={[0, 5, 15, 30, 60].map(n => ({ value: String(n), label: n || 'When due' }))} label="Tasks, minutes before" /></label>
-        <label className="rs-row"><span>Date-only tasks at</span><Select value={String(rem.allDayHour)} onChange={v => upd({ allDayHour: +v })} options={[7, 8, 9, 10, 12, 18].map(h => ({ value: String(h), label: h > 12 ? h - 12 + ' PM' : h === 12 ? '12 PM' : h + ' AM' }))} label="Date-only tasks at" /></label>
+        {rem.on && <><label className="rs-row"><span>Events</span><Select value={String(rem.eventLead)} onChange={v => upd({ eventLead: +v })} options={[0, 5, 10, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'At start' }))} label="Events, minutes before" /></label>
+        <label className="rs-row"><span>Tasks</span><Select value={String(rem.taskLead)} onChange={v => upd({ taskLead: +v })} options={[0, 5, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'When due' }))} label="Tasks, minutes before" /></label>
+        <label className="rs-row"><span>Date-only tasks</span><Select value={String(rem.allDayHour)} onChange={v => upd({ allDayHour: +v })} options={[7, 8, 9, 10, 12, 18].map(h => ({ value: String(h), label: 'At ' + (h > 12 ? h - 12 + ' PM' : h === 12 ? '12 PM' : h + ' AM') }))} label="Date-only tasks at" /></label>
         <button className="btn sm" onClick={() => notify('Voxel reminders', 'This is how a reminder looks')}>Send a test reminder</button></>}</div>
       <div className="about-k">{SHORT.map(([k, t]) => <div key={k}><kbd>{k}</kbd><span>{t}</span></div>)}</div>
       <p className="muted small">Your data stays on this device unless you turn on sync. Free software under the GNU AGPLv3. &copy; {BRAND.name} contributors.</p>

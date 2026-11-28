@@ -9,10 +9,10 @@ import { userName } from '../data/onboard'
 import { upcomingExams, daysText } from '../data/exams'
 import { isPaper, dataOf, phase, daysUntil } from '../data/papers'
 import { openDailyNote, findDaily } from '../data/daily'
-import { isSyllabus, sectionsOf, counts } from '../data/syllabus'
+import { isSyllabus, sectionsOf, counts, blocksThisWeek, weekGoal, setWeekGoal } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
 import { Towers } from '../ui/Towers'
-import { askConfirm } from '../ui/Ask'
+import { askConfirm, askText } from '../ui/Ask'
 import { CheckSquare, FileText } from 'lucide-react'
 
 export function Home() {
@@ -20,6 +20,7 @@ export function Home() {
   const { events, cals } = useEvents(); const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime()
   const syls = items.filter(i => isSyllabus(i) && inScope(i.wingId, wing.id)).map(i => ({ i, c: counts(sectionsOf(i)) }))
   const nowT = Date.now()
+  const [goal, setGoal] = useState(weekGoal()); const placed = syls.reduce((a, x) => a + blocksThisWeek(sectionsOf(x.i), nowT), 0)
   const paperEx = items.filter(i => isPaper(i) && phase(dataOf(i), nowT) === 'upcoming').map(i => ({ id: i.id, title: i.title, start: dataOf(i).date, days: daysUntil(dataOf(i), nowT), allDay: true, to: 'tests' as const }))
   const exams = [...upcomingExams(events, nowT, 6).map(e => ({ ...e, to: 'calendar' as const })), ...paperEx].filter((e, k, a) => a.findIndex(o => o.title.toLowerCase() === e.title.toLowerCase() && o.days === e.days) === k).sort((a, b) => a.start - b.start).slice(0, 4)
   const todayEv = events.filter(e => !e.allDay && e.start >= t0 && e.start < t0 + 86400000).sort((a, b) => a.start - b.start)
@@ -44,7 +45,7 @@ export function Home() {
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
           {syls.length > 0 && <section className="sec"><header><span className="eyebrow">Towers</span><a onClick={() => go('syllabus')}>Open syllabus</a></header>
-            <Towers subs={syls.map(({ i }) => ({ id: i.id, title: wings.find(w => w.id === i.wingId)?.name ?? i.title, sections: sectionsOf(i) }))} onPick={() => go('syllabus')} /></section>}
+            <Towers subs={syls.map(({ i }) => ({ id: i.id, title: i.title, sections: sectionsOf(i) }))} onPick={() => go('syllabus')} /></section>}
           <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
             {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
             {!todayEv.length && <div className="muted small" style={{ padding: '10px 2px' }}>Nothing scheduled today.</div>}</section>
@@ -65,6 +66,8 @@ export function Home() {
             <div className="exams">{exams.map(x => <button key={x.id} className={'exam' + (x.days <= 3 ? ' soon' : '')} onClick={() => go(x.to)}><div className="et"><b>{x.title}</b><span>{new Date(x.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span></div><em>{daysText(x.days)}</em></button>)}</div></section>}
           {syls.length > 0 && <section className="side-card"><span className="eyebrow">Syllabus</span><a className="cardgo" onClick={() => go('syllabus')}>Open</a>
             <div className="exams">{syls.map(({ i, c }) => <button key={i.id} className="exam" onClick={() => go('syllabus')}><div className="et"><b>{i.title}</b><span>{c.done} of {c.n} topics confident</span></div><em>{c.pct}%</em></button>)}</div></section>}
+          {syls.length > 0 && <section className="side-card"><span className="eyebrow">Weekly goal</span><a className="cardgo" onClick={async () => { const v = await askText('Blocks to place this week', String(goal)); const n = parseInt(v || '', 10); if (n > 0) { setWeekGoal(n); setGoal(weekGoal()) } }}>Edit</a>
+            <div className="wgoal"><b>{placed}</b><span> of {goal} blocks placed</span></div><div className="wgbar"><i style={{ width: Math.min(100, Math.round(placed / goal * 100)) + '%' }} /></div></section>}
           <section className="side-card"><span className="eyebrow">This week</span><a className="cardgo" onClick={() => go('focus')}>Focus</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.today)}</b><span>Today</span></button><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.week)}</b><span>7 days</span></button><button className="fact" onClick={() => go('focus')}><b>{w.streak}d</b><span>Streak</span></button></div>
             <div className="week">{w.days.map((d, i) => <button key={i} onClick={() => go('focus')} title={new Date(d.a).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + ' · ' + fmtH(d.v)} className={'wd' + (d.a === w.todayStart ? ' now' : '')}><span>{'SMTWTFS'[new Date(d.a).getDay()]}</span><div className="bar"><i style={{ height: Math.max(3, (d.v / maxd) * 36) }} /></div><b>{new Date(d.a).getDate()}</b></button>)}</div></section>

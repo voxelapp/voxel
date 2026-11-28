@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Square, Check } from 'lucide-react'
+import { Square, Check, Pause, Play } from 'lucide-react'
 import { useTimer, useNow, fmt, fmtH } from '../data/time'
 import { useData } from '../ctx'
 import { useUI } from '../store'
+import { usePomo } from '../data/pomo'
 
 export const toast = (t: string) => window.dispatchEvent(new CustomEvent('vx-toast', { detail: t }))
 
@@ -14,6 +15,15 @@ export function TimerChip() {
     else document.title = base
     return () => { document.title = base }
   }, [active, active ? Math.floor(now / 1000) : 0])
+  const po = usePomo(); const pn = Math.max(now, Date.now(), useNow(po.status === 'running'))
+  if (po.status !== 'idle') {
+    const left = po.status === 'running' ? Math.max(0, po.endAt - pn) : po.left, sec = Math.ceil(left / 1000), t = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
+    return (
+      <div className="fchip" role="status" aria-live="off">
+        <button className="fchip-main" onClick={() => go('focus')} title="Open Focus"><i className={po.status === 'running' ? 'pulse' : ''} /><span className="fchip-t">{t}</span><span className="fchip-l">{po.mode === 'focus' ? (po.label || 'Focus') + ' · ' + po.round + '/' + po.cfg.rounds : po.mode === 'short' ? 'Short break' : 'Long break'}</span></button>
+        <button className="fchip-x" onClick={() => void (po.status === 'running' ? po.pause() : po.start())} aria-label={po.status === 'running' ? 'Pause' : 'Resume'} title={po.status === 'running' ? 'Pause' : 'Resume'}>{po.status === 'running' ? <Pause size={11} /> : <Play size={11} />}</button>
+      </div>)
+  }
   if (!active) return null
   return (
     <div className="fchip" role="status" aria-live="off">

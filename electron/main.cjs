@@ -72,6 +72,7 @@ async function htmlToPdf(html) {
   try { await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(String(html))); return await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true }) } finally { w.destroy() }
 }
 // Export notes to PDF: render the supplied HTML in a hidden window, print it, ask where to save.
+ipcMain.on('theme:chrome', (e, color, symbol) => { try { if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color) || typeof symbol !== 'string' || !/^#[0-9a-f]{6}$/i.test(symbol)) return; if (win && !win.isDestroyed()) { win.setTitleBarOverlay({ color, symbolColor: symbol, height: 36 }); win.setBackgroundColor(color) } } catch {} })
 ipcMain.handle('pdf:save', async (e, html, name) => {
   const parent = BrowserWindow.fromWebContents(e.sender)
   const out = await dialog.showSaveDialog(parent, { defaultPath: path.join(app.getPath('documents'), String(name || 'Notes.pdf')), filters: [{ name: 'PDF', extensions: ['pdf'] }] })

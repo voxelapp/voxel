@@ -18,7 +18,7 @@ export function CalendarView() {
   const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false)
   const { events, cals } = useEvents(); const [focusNew, setFocusNew] = useState(0)
   const [mode, setMode] = useState<'month' | 'week' | 'day'>(() => (localStorage.getItem('slate-calmode') as any) || 'week')
-  useEffect(() => { localStorage.setItem('slate-calmode', mode) }, [mode]); const [cur, setCur] = useState(() => dayStart(Date.now()))
+  useEffect(() => { localStorage.setItem('slate-calmode', mode) }, [mode]); useEffect(() => { const q = window.matchMedia('(max-width:760px)'); const f = () => { if (q.matches) setMode(m => m === 'week' ? 'day' : m) }; f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, []); const [cur, setCur] = useState(() => dayStart(Date.now()))
   const today = dayStart(Date.now())
   const color = (wid: string | null | undefined) => wings.find(w => w.id === wid)?.color ?? 'var(--ink-3)'
   const idx = useMemo(() => {
@@ -60,7 +60,7 @@ export function CalendarView() {
       <header className="head"><div><h1>Calendar</h1><div className="sub">{title}</div></div>
         <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>
           <button className="iconbtn" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft size={16} /></button><button className="iconbtn" aria-label="Next" onClick={() => step(1)}><ChevronRight size={16} /></button>
-          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={mode === 'week' ? 'on' : ''} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button></div></div></header>
+          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button></div></div></header>
       {mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
         <div className="cal-dow">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}</div>
         <div className="cal-grid">{days.map(t => { const k = key(t), ts = idx.tasks.get(k) ?? [], f = sum(k), dn = idx.daily.get(k), out = new Date(t).getMonth() !== new Date(cur).getMonth()

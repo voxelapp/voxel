@@ -1,7 +1,7 @@
 import { askText } from '../ui/Ask'
 import { useState, useRef, useEffect } from 'react'
-import { Play, Square, Waves, Music2, VolumeX, Plus, X } from 'lucide-react'
-import { useCycle, PRESETS } from '../data/cycle'
+import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff } from 'lucide-react'
+import { usePomo, PRESETS, minutesOf, type Mode } from '../data/pomo'
 import { usePlayer, AMBIENT, SOUND_KEY } from '../data/player'
 import { useTimer, useNow, useWeek, fmt, fmtH, dayStart } from '../data/time'
 import { useData } from '../ctx'
@@ -15,10 +15,9 @@ export function Focus() {
   const [intent, setIntent] = useState(''); const [subj, setSubj] = useState<string | null>(wingId)
   const [sound, setSoundS] = useState(() => localStorage.getItem(SOUND_KEY) || 'none')
   const setSound = (v: string) => { localStorage.setItem(SOUND_KEY, v); setSoundS(v); if (active) { if (v === 'none') pl.stop(); else if (v.startsWith('amb-')) pl.playAmbient(v as any); else void pl.playTrack(v) } }
-  const cy = useCycle(); const [range, setRange] = useState<'week' | 'month'>('week'); const inBreak = cy.phase === 'break'
+  const po = usePomo(); const [range, setRange] = useState<'week' | 'month'>('week')
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
-  const go = () => { if (active || inBreak) { void cy.end(); return } void cy.begin(intent.trim() || 'Study session', subj) }
-  const left = Math.max(0, cy.phaseEnd - now); const nowT = useNow(cy.phase !== 'idle')
+  const go = () => { if (po.status === 'running') void po.pause(); else { po.setSubject(intent.trim() || 'Study session', subj); void po.start() } }
   const [goal, setGoal] = useState(() => +(localStorage.getItem(GOAL_KEY) || 180))
   const max = Math.max(1, ...w.days.map(d => d.v))
   const wingOf = (e: { wingId?: string | null; itemId: string | null }) => e.wingId ?? items.find(i => i.id === e.itemId)?.wingId ?? null
@@ -36,23 +35,40 @@ export function Focus() {
   return (
     <div className="view">
       <header className="head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div>
-        <div className="act"><button className={'btn ' + (active ? '' : 'primary')} onClick={go}>{active || inBreak ? <><Square size={13} />{inBreak ? 'End session' : 'Stop ' + fmt(now - active!.start)}</> : <><Play size={13} />Start session</>}</button></div></header>
+        <div className="act"><button className={'btn ' + (po.status === 'running' ? '' : 'primary')} onClick={go}>{po.status === 'running' ? <><Pause size={13} />Pause</> : <><Play size={13} />{po.status === 'paused' ? 'Resume' : 'Start'}</>}</button></div></header>
       <div className="scroll"><div className="fx">
-        {(active || inBreak) && cy.phase !== 'idle' && <section className={'fx-cycle' + (inBreak ? ' brk' : '')}>
-          <span className="eyebrow">{inBreak ? 'Break' : 'Focus'} · round {cy.round}</span><b>{fmt(Math.max(0, cy.phaseEnd - nowT))}</b>
-          <div className="dots">{[1, 2, 3, 4].map(i => <i key={i} className={i < ((cy.round - 1) % 4) + 1 || (i === ((cy.round - 1) % 4) + 1 && !inBreak && false) ? 'on' : i === ((cy.round - 1) % 4) + 1 ? 'cur' : ''} />)}</div>
-          {inBreak && <button className="btn sm" onClick={cy.skipBreak}>Skip break</button>}</section>}
-        {!active && !inBreak && <section className="fx-launch">
-          <input className="fx-intent" value={intent} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
-          <div className="fx-row"><span className="eyebrow">Subject</span><div className="chips">{wings.map(w => <button key={w.id} className={'chip' + (subj === w.id ? ' on' : '')} onClick={() => setSubj(w.id)}><i style={{ background: w.color }} />{w.name}</button>)}</div></div>
-          <div className="fx-row"><span className="eyebrow">Cycle</span><div className="chips">{PRESETS.map(x => <button key={x.id} className={'chip' + (cy.preset === x.id ? ' on' : '')} onClick={() => cy.setPreset(x.id)}>{x.label}</button>)}<span className="muted" style={{ alignSelf: 'center', fontSize: 12 }}>{cy.preset === 'free' ? 'No breaks' : 'Focus / break minutes, long break every 4th'}</span></div></div>
-          <div className="fx-row"><span className="eyebrow">Sound</span><div className="chips">
-            <button className={'chip' + (sound === 'none' ? ' on' : '')} onClick={() => setSound('none')}><VolumeX size={13} />Silence</button>
-            {AMBIENT.map(a => <button key={a.id} className={'chip' + (sound === a.id ? ' on' : '')} onClick={() => setSound(a.id)}><Waves size={13} />{a.name}</button>)}
-            {pl.tracks.map(t => <span key={t.id} className={'chip' + (sound === t.id ? ' on' : '')} onClick={() => setSound(t.id)}><Music2 size={13} />{t.name}<button className="x" aria-label="Remove" onClick={e => { e.stopPropagation(); if (sound === t.id) setSound('none'); void pl.removeTrack(t.id) }}><X size={11} /></button></span>)}
-            <button className="chip add" onClick={() => fileRef.current?.click()}><Plus size={13} />Audio file</button>
-            <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={async e => { await pl.addTracks([...(e.target.files ?? [])]); e.target.value = '' }} /></div></div>
-        </section>}
+        <section className={'pomo ' + po.mode}>
+          <div className="pomo-l">
+            <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
+            <Ring />
+            <div className="pomo-dots" aria-label={'Round ' + po.round + ' of ' + po.cfg.rounds}>{Array.from({ length: po.cfg.rounds }, (_, i) => <i key={i} className={i + 1 < po.round || (po.mode === 'long' && i + 1 === po.round) ? 'on' : i + 1 === po.round && po.mode === 'focus' ? 'cur' : ''} />)}<span>Round {po.round} of {po.cfg.rounds}</span></div>
+            <div className="pomo-ctl">
+              <button className="iconbtn" aria-label="Reset" title="Reset" onClick={() => void po.reset()}><RotateCcw size={16} /></button>
+              <button className="pomo-go" onClick={go}>{po.status === 'running' ? <><Pause size={16} />Pause</> : <><Play size={16} />{po.status === 'paused' ? 'Resume' : 'Start'}</>}</button>
+              <button className="iconbtn" aria-label="Skip" title="Skip to next" onClick={() => void po.skip()}><SkipForward size={16} /></button>
+            </div>
+          </div>
+          <div className="pomo-r">
+            <input className="fx-intent" value={po.status === 'idle' ? intent : po.label} disabled={po.status !== 'idle'} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
+            <div className="fx-row"><span className="eyebrow">Subject</span><div className="chips">{wings.map(w => <button key={w.id} className={'chip' + ((po.status === 'idle' ? subj : po.wingId) === w.id ? ' on' : '')} disabled={po.status !== 'idle'} onClick={() => setSubj(w.id)}><i style={{ background: w.color }} />{w.name}</button>)}</div></div>
+            <div className="fx-row"><span className="eyebrow">Cycle</span><div className="chips">{PRESETS.map(x => <button key={x.id} className={'chip' + (po.cfg.focus === x.cfg.focus && po.cfg.short === x.cfg.short ? ' on' : '')} onClick={() => po.setCfg(x.cfg)}>{x.label}</button>)}</div></div>
+            <div className="pomo-steps">
+              <Step label="Focus" unit="min" v={po.cfg.focus} on={v => po.setCfg({ focus: v })} />
+              <Step label="Short" unit="min" v={po.cfg.short} on={v => po.setCfg({ short: v })} />
+              <Step label="Long" unit="min" v={po.cfg.long} on={v => po.setCfg({ long: v })} />
+              <Step label="Rounds" unit="" v={po.cfg.rounds} on={v => po.setCfg({ rounds: v })} />
+            </div>
+            <div className="fx-row"><span className="eyebrow">Options</span><div className="chips">
+              <button className={'chip' + (po.cfg.auto ? ' on' : '')} onClick={() => po.setCfg({ auto: !po.cfg.auto })}>Auto-start next</button>
+              <button className={'chip' + (po.cfg.sound ? ' on' : '')} onClick={() => po.setCfg({ sound: !po.cfg.sound })}>{po.cfg.sound ? <Bell size={13} /> : <BellOff size={13} />}Chime</button></div></div>
+            <div className="fx-row"><span className="eyebrow">Sound</span><div className="chips">
+              <button className={'chip' + (sound === 'none' ? ' on' : '')} onClick={() => setSound('none')}><VolumeX size={13} />Silence</button>
+              {AMBIENT.map(a => <button key={a.id} className={'chip' + (sound === a.id ? ' on' : '')} onClick={() => setSound(a.id)}><Waves size={13} />{a.name}</button>)}
+              {pl.tracks.map(t => <span key={t.id} className={'chip' + (sound === t.id ? ' on' : '')} onClick={() => setSound(t.id)}><Music2 size={13} />{t.name}<button className="x" aria-label="Remove" onClick={e => { e.stopPropagation(); if (sound === t.id) setSound('none'); void pl.removeTrack(t.id) }}><X size={11} /></button></span>)}
+              <button className="chip add" onClick={() => fileRef.current?.click()}><Plus size={13} />Audio file</button>
+              <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={async e => { await pl.addTracks([...(e.target.files ?? [])]); e.target.value = '' }} /></div></div>
+          </div>
+        </section>
         <section className="fx-top">
           <div className="fx-stat"><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b>
             <div className="goal"><i style={{ width: pct + '%' }} /></div><button className="linkbtn" onClick={setG}>{Math.round(pct)}% of {fmtH(goal * 60000)} goal</button></div>
@@ -74,6 +90,21 @@ export function Focus() {
       </div></div>
     </div>
   )
+}
+
+function Step({ label, unit, v, on }: { label: string; unit: string; v: number; on: (n: number) => void }) {
+  return <div className="step"><span>{label}</span><div><button aria-label={'Less ' + label} onClick={() => on(v - (v > 30 && unit ? 5 : 1))}><Minus size={12} /></button><b>{v}{unit && <small>{unit}</small>}</b><button aria-label={'More ' + label} onClick={() => on(v + (v >= 30 && unit ? 5 : 1))}><Plus size={12} /></button></div></div>
+}
+
+function Ring() {
+  const po = usePomo(); const now = useNow(po.status === 'running'); const total = minutesOf(po.cfg, po.mode) * 60000
+  const left = po.status === 'running' ? Math.max(0, po.endAt - Math.max(now, Date.now())) : po.left
+  const f = total ? Math.min(1, Math.max(0, left / total)) : 0, R = 104, C = 2 * Math.PI * R
+  const sec = Math.ceil(left / 1000), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0')
+  useEffect(() => { const b = document.title.replace(/^[\d:]+ · /, ''); document.title = po.status === 'running' ? `${mm}:${ss} · ${b}` : b; return () => { document.title = b } }, [mm, ss, po.status])
+  return <div className="ring" role="timer" aria-label={`${mm}:${ss} left`}>
+    <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r={R} className="rt" /><circle cx="120" cy="120" r={R} className="rf" strokeDasharray={C} strokeDashoffset={C * (1 - f)} transform="rotate(-90 120 120)" /></svg>
+    <div className="rc"><b>{mm}:{ss}</b><span>{po.mode === 'focus' ? (po.status === 'running' ? 'Focusing' : po.status === 'paused' ? 'Paused' : 'Ready') : po.mode === 'short' ? 'Short break' : 'Long break'}</span></div></div>
 }
 
 function MonthHeat({ entries, today }: { entries: { start: number; end: number }[]; today: number }) {
