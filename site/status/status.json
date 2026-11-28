@@ -38,29 +38,29 @@
    },
    {
     "t": "Daily-note link in the planner",
-    "s": "now"
+    "s": "done"
    },
    {
     "t": "Templates and PDF export",
-    "s": "todo"
+    "s": "now"
    }
   ]
  },
  "inProgress": [
   {
-   "t": "Daily-note link in the planner",
-   "d": "Open or create the day's note from Home and the calendar"
+   "t": "Note templates and PDF export",
+   "d": "Start notes from a template; export a note or a revision pack as PDF"
   },
   {
    "t": "Release v0.1.4",
-   "d": "Exam countdowns, syllabus tracker with presets, test mode"
+   "d": "Windows build running"
   }
  ],
  "next": [
-  "Templates and PDF export",
   "Android build",
   "macOS build",
-  "Site refresh"
+  "Site refresh",
+  "Quality pass on every screen"
  ],
  "now": {
   "t": "Note templates and PDF export",
