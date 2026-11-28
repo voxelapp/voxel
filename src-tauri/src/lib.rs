@@ -46,6 +46,10 @@ pub fn run() {
                 Ok(())
             });
     }
+    #[cfg(target_os = "android")]
+    {
+        b = b.plugin(tauri_plugin_blocker::init());
+    }
     let app = b
         .invoke_handler(tauri::generate_handler![drive::drive_status, drive::drive_connect, drive::drive_token, drive::drive_disconnect])
         .plugin(tauri_plugin_notification::init())
