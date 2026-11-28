@@ -1,5 +1,5 @@
 export type ThemeId = 'notion' | 'oled' | 'light'
-export const THEMES: { id: ThemeId; label: string }[] = [{ id: 'notion', label: 'Notion Dark' }, { id: 'oled', label: 'OLED Black' }, { id: 'light', label: 'Light' }]
+export const THEMES: { id: ThemeId; label: string }[] = [{ id: 'notion', label: 'Midnight' }, { id: 'oled', label: 'OLED Black' }, { id: 'light', label: 'Light' }]
 export function getTheme(): ThemeId {
   const d = document.documentElement
   return d.dataset.theme !== 'dark' ? 'light' : d.dataset.variant === 'oled' ? 'oled' : 'notion'

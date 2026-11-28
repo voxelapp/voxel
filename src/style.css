@@ -267,17 +267,17 @@ kbd{font:500 10.5px var(--ui);background:var(--raised);border-radius:4px;padding
 
 /* dark theme */
 :root[data-theme=dark]{
-  --bg:#191919; --side:#202020; --surface:#202020; --surface-a:rgba(25,25,25,.92); --raised:#2a2a2a; --hover:rgba(255,255,255,.055); --active:rgba(255,255,255,.095);
-  --ink:#ebebeb; --ink-2:#9b9b9b; --ink-3:#6f6f6f; --hair:rgba(255,255,255,.09); --hair-2:rgba(255,255,255,.14);
-  --accent-rgb:224,160,84; --accent:#e0a054; --accent-2:#eab067; --accent-ink:#f0bd7c; --on-accent:#1c1409; --tint:#2a2a2a; --tint-2:#202020; --blue:#e0a054;
-  --ok:#4dab9a; --warn:#cb912f; --danger:#ff7369; --purple:#9a6dd7; --orange:#d9730d; --red-bg:rgba(255,115,105,.16); --green-bg:rgba(77,171,154,.18); --blue-bg:rgba(224,160,84,.16); --warn-bg:rgba(203,145,47,.18); --purple-bg:rgba(154,109,215,.18);
-  --bar:#454545; --track:rgba(255,255,255,.14); --cb:#5a5a5a; --navy:#2a2a2a; color-scheme:dark;
-  --shadow-pop:0 12px 36px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.09);
+  --bg:#0c1019; --side:#10141f; --surface:#131827; --surface-a:rgba(12,16,25,.92); --raised:#1a2030; --hover:rgba(160,180,255,.06); --active:rgba(160,180,255,.10);
+  --ink:#e8ebf4; --ink-2:#9aa2b6; --ink-3:#656d82; --hair:rgba(160,180,255,.10); --hair-2:rgba(160,180,255,.17);
+  --accent-rgb:238,241,250; --accent:#eef1fa; --accent-2:#fff; --accent-ink:#fff; --on-accent:#0c1019; --tint:#1a2030; --tint-2:#131827; --blue:#8aa4e8;
+  --ok:#4dab9a; --warn:#cb912f; --danger:#ff7369; --purple:#9a6dd7; --orange:#d9730d; --red-bg:rgba(255,115,105,.16); --green-bg:rgba(77,171,154,.18); --blue-bg:rgba(138,164,232,.16); --warn-bg:rgba(203,145,47,.18); --purple-bg:rgba(154,109,215,.18);
+  --bar:#3a4258; --track:rgba(160,180,255,.14); --cb:#4a526a; --navy:#1a2030; color-scheme:dark;
+  --shadow-pop:0 12px 36px rgba(0,0,0,.45),0 0 0 1px rgba(160,180,255,.12);
 }
 :root[data-theme=dark] ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);background-clip:padding-box}
 :root[data-theme=dark] .brand img{filter:invert(1)}
 .pdf.inv .pdf-page{filter:invert(.92) hue-rotate(180deg)}
-:root[data-theme=dark] .btn.primary kbd{background:rgba(0,0,0,.12);color:#4a3a1c}
+:root[data-theme=dark] .btn.primary kbd{background:rgba(0,0,0,.1);color:#3a3d48}
 
 /* calendar */
 .cal-m{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 36px 16px}
@@ -457,12 +457,12 @@ body{letter-spacing:-.011em;font-weight:430}
   --shadow-pop:0 2px 6px rgba(20,20,30,.06),0 22px 56px rgba(20,20,30,.16),0 0 0 1px rgba(30,30,40,.06);
 }
 :root[data-theme=dark]{ /* dark: sidebar < canvas < panels < raised < floating */
-  --side:#202020; --bg:#191919; --surface:#202020; --surface-a:rgba(25,25,25,.92); --raised:#2a2a2a; --float:#2f2f2f;
-  --hover:rgba(255,255,255,.055); --active:rgba(255,255,255,.09); --tint:#2a2a2a; --tint-2:#202020;
-  --ink:#ebebeb; --ink-2:#9b9b9b; --ink-3:#6f6f6f; --body:#d0d0d0;
-  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.13);
-  --e1:0 1px 2px rgba(0,0,0,.25); --e2:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.3); --e3:0 2px 8px rgba(0,0,0,.35),0 28px 70px rgba(0,0,0,.55);
-  --shadow-pop:var(--e3),0 0 0 1px rgba(255,255,255,.08);
+  --side:#10141f; --bg:#0c1019; --surface:#131827; --surface-a:rgba(12,16,25,.92); --raised:#1a2030; --float:#212839;
+  --hover:rgba(160,180,255,.06); --active:rgba(160,180,255,.10); --tint:#1a2030; --tint-2:#131827;
+  --ink:#e8ebf4; --ink-2:#9aa2b6; --ink-3:#656d82; --body:#cdd2e0;
+  --hair:rgba(160,180,255,.09); --hair-2:rgba(160,180,255,.15);
+  --e1:0 1px 2px rgba(0,0,0,.3); --e2:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.35); --e3:0 2px 8px rgba(0,0,0,.4),0 28px 70px rgba(0,0,0,.6);
+  --shadow-pop:var(--e3),0 0 0 1px rgba(160,180,255,.10);
 }
 :root[data-theme=dark] .side{background:var(--side)}
 .cmd,.pm,.cv-pick,.cv-bar,.cv-tools{background:var(--float)}
@@ -870,7 +870,7 @@ button.wd.now{border-color:var(--ink)}
 .tsw{display:grid;gap:6px;justify-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--hair-2);background:none;color:var(--ink-2);font:500 12px var(--ui);cursor:pointer}
 .tsw:hover{background:var(--hover)}.tsw.on{border-color:var(--ink);color:var(--ink)}
 .tsw i{width:56px;height:34px;border-radius:6px;box-shadow:0 0 0 1px var(--hair-2) inset}
-.tsw.notion i{background:#191919}.tsw.oled i{background:#000}.tsw.light i{background:#fff}
+.tsw.notion i{background:#0c1019}.tsw.oled i{background:#000}.tsw.light i{background:#fff}
 .qa-prev{margin-top:10px;margin-bottom:4px}
 
 .evrow{width:100%;background:none;border:0;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer}
