@@ -56,12 +56,25 @@ const DAYS=["MON","TUE","WED","THU","FRI","SAT","SUN"];
 const EV={0:[["Biology lecture","9:00",COL.bio],["Problem set 4 due","18:00",COL.phy]],1:[["Maths revision","16:00",COL.mat]],2:[["Lab session","10:00",COL.bio],["Flashcards","19:30",COL.che]],3:[["Mock test 5","9:00",COL.phy]],4:[["Chemistry unit test","11:00",COL.che]],5:[["Focus block","8:00",COL.mat],["Weekly review","17:00","#7a8296"]],6:[]};
 function wk(el,small){el.innerHTML=DAYS.map((d,i)=>`<div><h5 class="${i===5?"today":""}">${d}${small?"":" "+(23+i)}</h5>${(EV[i]||[]).map(e=>`<div class="ev" style="--c:${e[2]}">${e[0]}<small>${e[1]}</small></div>`).join("")}</div>`).join("")}
 wk($("#wk"),0);wk($("#wk2"),1);
-// focus timer
-let sec=1500,run=false,tm;const R=327;
-function fdraw(){const m=String(Math.floor(sec/60)).padStart(2,"0"),s=String(sec%60).padStart(2,"0");$("#fTime").textContent=m+":"+s;$("#ringPg").style.strokeDashoffset=R*(1-sec/1500)}
-$("#fGo").onclick=()=>{run=!run;$("#fGo").textContent=run?"Pause":"Start";clearInterval(tm);if(run)tm=setInterval(()=>{if(sec>0){sec--;fdraw()}else{clearInterval(tm);run=false;$("#fGo").textContent="Start"}},1000)};
-$("#fReset").onclick=()=>{clearInterval(tm);run=false;sec=1500;$("#fGo").textContent="Start";fdraw()};
-fdraw();
+// pomodoro
+{const cfg={focus:25,short:5,long:15,rounds:4};let mode="focus",round=1,left=1500,run=false,tm=0,end=0,done=0,base=80;const R=327;
+const tot=()=>cfg[mode]*60,lab={focus:"Focusing",short:"Short break",long:"Long break"};
+const fmt=n=>{const m=Math.floor(n/60),s=n%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+function draw(){$("#fTime").textContent=fmt(left);$("#ringPg").style.strokeDashoffset=R*(1-left/tot());$("#ringPg").style.stroke=mode==="focus"?"":"var(--ink-3)";
+$("#fSub").textContent=run?lab[mode]:left<tot()?"Paused":mode==="focus"?"Ready":lab[mode];$("#fGo").textContent=run?"Pause":left<tot()?"Resume":"Start";
+$("#pmDots").innerHTML=Array.from({length:cfg.rounds},(_,i)=>`<i class="${i+1<round||(mode==="long"&&i+1===round)?"on":i+1===round&&mode==="focus"?"cur":""}"></i>`).join("")+`<span>Round ${round} of ${cfg.rounds}</span>`;
+document.querySelectorAll("#pomo .pm-modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+$("#vFocus").textContent=cfg.focus;$("#vShort").textContent=cfg.short;$("#vLong").textContent=cfg.long;$("#pmDone").textContent=done;
+const t=base+(mode==="focus"?Math.floor((tot()-left)/60):0);$("#fToday").textContent=Math.floor(t/60)+"h "+String(t%60).padStart(2," ")+"m"}
+function stop(){clearInterval(tm);run=false}
+function next(nat){stop();if(mode==="focus"){if(nat){done++;base+=cfg.focus}mode=round>=cfg.rounds?"long":"short"}else{round=mode==="long"?1:round+1;mode="focus"}left=tot();draw();if(nat)beep()}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=740;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
+function go(){if(run){left=Math.max(0,Math.round((end-Date.now())/1000));stop();draw();return}run=true;end=Date.now()+left*1000;tm=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));draw();if(left<=0)next(true)},250);draw()}
+$("#fGo").onclick=go;$("#fSkip").onclick=()=>next(false);
+$("#fReset").onclick=()=>{stop();left=tot();draw()};
+document.querySelectorAll("#pomo .pm-modes button").forEach(b=>b.onclick=()=>{stop();mode=b.dataset.m;left=tot();draw()});
+document.querySelectorAll("#pomo .pm-set button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d;cfg[k]=Math.min(k==="focus"?90:k==="short"?30:45,Math.max(1,cfg[k]+d));if(!run&&k===mode)left=tot();else if(run&&k===mode)left=Math.min(left,tot());draw()});
+draw()}
 // heatmap
 {let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;const h=$("#heat");let out="";for(let c=0;c<16;c++)for(let rI=0;rI<7;rI++){const idx=c*7+rI;let l=r()>.3?Math.floor(r()*3)+1:0;if(idx>=103)l=3;out+=`<i class="l${l}" style="grid-column:${c+1};grid-row:${rI+1}" title="${l?"Focused":"Rest day"}"></i>`}h.innerHTML=out}
 // palette
