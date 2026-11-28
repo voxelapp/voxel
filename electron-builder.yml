@@ -1,9 +1,14 @@
 appId: app.voxel.desktop
 productName: Voxel
-files: [dist/**, electron/**, package.json]
+files: [dist/**, electron/**, brand.json, package.json]
 directories: { output: release }
+publish: { provider: github, owner: voxelapp, repo: voxel }
 win:
-  target: [nsis]
-  artifactName: Voxel-${version}-win-x64.${ext}
+  target: [nsis, zip]
   signAndEditExecutable: false
-nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "Voxel-Setup-${version}.exe" }
+  icon: public/icon.ico
+  artifactName: Voxel-${version}-win-x64.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Voxel-Setup-${version}.exe
