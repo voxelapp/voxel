@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T07:57:41Z",
+ "updated": "2026-11-28T08:11:33Z",
  "summary": "Voxel is a study planner first and a notes app second. Study planning, tracking and the Cobalt look are shipped on Windows; the current work is a flatter structure where subjects are tags, then a polish pass.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -64,8 +64,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Releasing v0.1.10: flat subjects, multi-subject practice, motion",
-  "since": "2026-11-28T07:57:41Z"
+  "t": "Free UI and template sweep, then restyle around it",
+  "since": "2026-11-28T08:11:33Z"
  },
  "history": [
   {
@@ -171,6 +171,10 @@
   {
    "at": "2026-11-28T07:57:41Z",
    "t": "Flat subjects and multi-subject practice pushed"
+  },
+  {
+   "at": "2026-11-28T08:11:33Z",
+   "t": "Slim note toolbar pushed"
   }
  ]
 }
