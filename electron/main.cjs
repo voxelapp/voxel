@@ -16,6 +16,7 @@ function create() {
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
       const click = t => js(`(()=>{const e=[...document.querySelectorAll('.onb button')].find(b=>b.textContent.trim()==='${t}'); if(e) e.click()})()`)
       try {
+        if (process.env.VOXEL_VARIANT) { await js(`localStorage.setItem('voxel-variant','${process.env.VOXEL_VARIANT}');localStorage.setItem('slate-theme','dark');location.reload()`) }
         await w(7000); win.focus()
         for (let k = 1; k <= 5; k++) { await shot('o' + k); await click('Next'); await w(700) }
         await js(`(()=>{const i=document.querySelector('.ob-f input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'Alex'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`)
@@ -33,7 +34,7 @@ function create() {
     win.webContents.once('did-finish-load', async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)); const js = c => win.webContents.executeJavaScript(c)
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
-      await js(`localStorage.setItem('voxel.welcome','1');localStorage.setItem('voxel.tour','1');location.reload()`); await w(7000); win.focus(); await shot('1_home')
+      await js(`localStorage.setItem('voxel.welcome','1');localStorage.setItem('voxel.tour','1');${process.env.VOXEL_VARIANT ? `localStorage.setItem('voxel-variant','${process.env.VOXEL_VARIANT}');localStorage.setItem('slate-theme','dark');` : ''}location.reload()`); await w(7000); win.focus(); await shot('1_home')
       if (process.env.VOXEL_THEMES) {
         for (const t of ['affine', 'affinemono']) { await js(`document.documentElement.dataset.theme='dark';document.documentElement.dataset.variant='${t}'`); await w(900); await shot('theme_' + t) }
         app.quit(); return
