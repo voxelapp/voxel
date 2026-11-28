@@ -4,7 +4,7 @@ All tokens live at the top of `src/style.css`. Components use tokens, not raw co
 
 ## Themes
 Three themes, switchable from the About dialog and the command palette (`src/data/theme.ts`):
-- Notion Dark: `--bg #191919`, side and surface `#202020`, raised `#2a2a2a`, float `#2f2f2f`. Muted pastel accents (red, blue, green, yellow, purple).
+- Midnight (default dark): `--bg #0c1019`, side `#10141f`, surface `#131827`, raised `#1a2030`, float `#212839`. Blue-black base, off-white accent, sparing muted colour.
 - OLED Black: `data-variant=oled` on top of the dark theme; same palette on near-black surfaces.
 - Light: neutral white surfaces.
 
