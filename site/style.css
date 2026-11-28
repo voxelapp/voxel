@@ -424,3 +424,12 @@ body{font-size:16px}
 .sh h2,.end h2{padding-bottom:.16em;margin-bottom:0!important}
 .sh h2+*{margin-top:0}
 .sh h2{margin-bottom:6px!important}.end h2{margin-bottom:18px!important}
+.win,.win *{scrollbar-width:none;-ms-overflow-style:none}
+.win::-webkit-scrollbar,.win *::-webkit-scrollbar{display:none;width:0;height:0}
+html{scrollbar-width:thin;scrollbar-color:#2a2f3d #07080b}
+
+.mt .vw{white-space:nowrap}
+.mt .vx{display:inline-block;vertical-align:-.06em;width:auto;margin-right:.14em;overflow:visible}
+.mt .vx g{opacity:0;transform:translateY(-6px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.mt .vx.in g{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.mt .vx g{opacity:1;transform:none;transition:none}}
