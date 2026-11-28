@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-28T11:09:06Z",
- "summary": "Voxel is a study planner first and a notes app second. Study planning, tracking and the Cobalt look are shipped on Windows; the current work is a flatter structure where subjects are tags, then a polish pass.",
+ "updated": "2026-11-28T11:11:00Z",
+ "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
   "steps": [
@@ -37,8 +37,12 @@
     "s": "todo"
    },
    {
-    "t": "Landing page redesign",
-    "s": "todo"
+    "t": "Landing polish: desktop spacing, mobile hero",
+    "s": "now"
+   },
+   {
+    "t": "Landing page redesign: 3D hero, mobile-first layout (live)",
+    "s": "done"
    },
    {
     "t": "Second brain: linked knowledge view",
@@ -48,24 +52,29 @@
  },
  "inProgress": [
   {
+   "t": "Landing polish",
+   "d": "Desktop hint overlap, readout spacing, mobile hero card"
+  },
+  {
    "t": "Flat workspace",
    "d": "Subject filter on Home, Notes, Tasks, Tests, Syllabus, Calendar"
   },
   {
-   "t": "Multi-subject timed practice",
-   "d": "Sections per subject with a per-subject breakdown that feeds the test tracker"
+   "t": "Tower view",
+   "d": "Topics as blocks, subject towers showing progress"
   }
  ],
  "next": [
+  "Multi-subject timed practice",
   "Polish pass: smooth motion everywhere, custom date and select controls",
-  "Landing page redesign",
+  "Release 0.1.11",
   "Second brain",
   "Android build",
   "macOS build"
  ],
  "now": {
-  "t": "Landing polish",
-  "since": "2026-11-28T11:09:06Z"
+  "t": "Landing polish + tower view",
+  "since": "2026-11-28T11:11:00Z"
  },
  "history": [
   {
@@ -199,6 +208,10 @@
   {
    "at": "2026-11-28T11:09:06Z",
    "t": "Resumed: SCROLL hint, Readout, mobile hero"
+  },
+  {
+   "at": "2026-11-28T11:11:00Z",
+   "t": "Status page updated: landing live, queue resumed"
   }
  ]
 }
