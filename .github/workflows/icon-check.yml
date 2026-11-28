@@ -1,0 +1,25 @@
+name: Icon check
+on: workflow_dispatch
+jobs:
+  icons:
+    runs-on: windows-latest
+    steps:
+      - name: Extract icons from the release files
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory out | Out-Null
+          $tag = (gh release view --repo ${{ github.repository }} --json tagName -q .tagName)
+          "tag $tag"
+          gh release download $tag --repo ${{ github.repository }} --pattern "Voxel-Setup-*.exe" --pattern "Voxel-Installer.exe" --pattern "*.zip" -D out
+          Expand-Archive (Get-ChildItem out/*.zip).FullName -DestinationPath out/app
+          foreach ($f in @((Get-ChildItem out/Voxel-Setup-*.exe), (Get-Item out/Voxel-Installer.exe), (Get-Item out/app/Voxel.exe))) {
+            $ic = [System.Drawing.Icon]::ExtractAssociatedIcon($f.FullName)
+            $bmp = New-Object System.Drawing.Bitmap 64,64
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::FromArgb(40,40,40)); $g.DrawIcon($ic, (New-Object System.Drawing.Rectangle 0,0,64,64)); $g.Dispose()
+            $bmp.Save("out/icon_" + $f.BaseName + ".png")
+            "$($f.Name) $((Get-Item $f.FullName).VersionInfo.ProductName) / $((Get-Item $f.FullName).VersionInfo.FileDescription)"
+          }
+      - uses: actions/upload-artifact@v4
+        with: { name: icons, path: out/icon_*.png }
