@@ -9,6 +9,12 @@ win:
   icon: public/icon.ico
   artifactName: Voxel-${version}-win-x64.${ext}
 nsis:
-  oneClick: false
-  allowToChangeInstallationDirectory: true
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  installerIcon: public/icon.ico
+  uninstallerIcon: public/icon.ico
+  installerHeaderIcon: public/icon.ico
   artifactName: Voxel-Setup-${version}.exe
