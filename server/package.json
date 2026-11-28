@@ -1,0 +1,3 @@
+{ "name": "voxel-sync-server", "version": "1.0.0", "private": true, "license": "AGPL-3.0-only", "type": "module",
+  "description": "Optional self-hosted sync server for Voxel. Node 22+, no dependencies.",
+  "engines": { "node": ">=22.13" }, "scripts": { "start": "node server.mjs", "test": "node --test" } }

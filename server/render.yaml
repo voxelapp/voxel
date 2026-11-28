@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: voxel-sync
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter            # a persistent disk needs a paid instance on Render
+    disk: { name: slate-data, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - { key: SLATE_DB, value: /data/slate.db }
+      - { key: SLATE_TOKENS, sync: false }   # you enter this in the dashboard

@@ -1,0 +1,8 @@
+appId: app.slate.desktop
+productName: Voxel
+files: [dist/**, electron/**, package.json]
+directories: { output: release }
+win:
+  target: [nsis, zip]
+  signAndEditExecutable: false
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true }

@@ -1,0 +1,31 @@
+import { BRAND } from '../brand'
+import { askText } from './Ask'
+import { Wordmark } from './Mark'
+import { Home, FileText, CheckSquare, Paperclip, Timer, Layers, Search, Plus, CalendarDays, Cloud } from 'lucide-react'
+import { useUI, View } from '../store'
+import { useSync } from '../sync/service'
+import { useData, ago } from '../ctx'
+import { useFiles } from '../data/files'
+
+const NAV: { v: View; label: string; icon: any }[] = [
+  { v: 'home', label: 'Home', icon: Home }, { v: 'notes', label: 'Notes', icon: FileText }, { v: 'tasks', label: 'Tasks', icon: CheckSquare },
+  { v: 'calendar', label: 'Calendar', icon: CalendarDays }, { v: 'files', label: 'Files', icon: Paperclip }, { v: 'focus', label: 'Focus', icon: Timer }, { v: 'cards', label: 'Cards', icon: Layers },
+]
+export function Sidebar() {
+  const sy = useSync()
+  const { view, go, wingId, setWing } = useUI(); const { items, wings, repos, reloadWings, search } = useData()
+  const files = useFiles()
+  const live = items.filter(i => !i.deletedAt)
+  const count: Partial<Record<View, number>> = { notes: live.filter(i => i.type === 'note').length, tasks: live.filter(i => i.type === 'task' && i.status !== 'done').length, files: files.length }
+  return (
+    <aside className="side glass" aria-label="Main navigation">
+      <div className="brand"><Wordmark size={19} /></div>
+      <button className="search-btn" onClick={search}><Search size={15} />Search<kbd>Ctrl K</kbd></button>
+      <nav className="nav">{NAV.map(n => <button key={n.v} className={view === n.v ? 'on' : ''} onClick={() => go(n.v)}><n.icon size={17} />{n.label}{count[n.v] ? <span className="n">{count[n.v]}</span> : null}</button>)}</nav>
+      <div className="sect">Spaces<button className="iconbtn" style={{ width: 24, height: 24 }} title="New space" aria-label="New space" onClick={async () => { const n = await askText('Name your space (a subject or project)', '', 'Create'); if (n?.trim()) repos.wings.create(n.trim(), ['#5b5bd6', '#2f9e8f', '#d9822b', '#c74b8b', '#6b7280'][wings.length % 5]).then(w => { reloadWings(); setWing(w.id) }) }}><Plus size={14} /></button></div>
+      <div className="spaces">{wings.map(w => <button key={w.id} className={w.id === wingId ? 'on' : ''} style={{ ['--c' as any]: w.color }} onClick={() => setWing(w.id)}><i className="sdot" />{w.name}</button>)}</div>
+      <div className="sp" />
+      <button className={'syncchip ' + sy.phase} onClick={() => useUI.getState().setSyncOpen(true)} title={sy.error ?? 'Sync settings'}><Cloud size={14} />{sy.phase === 'syncing' ? 'Syncing…' : sy.phase === 'off' ? 'Sync: off' : sy.phase === 'error' ? 'Sync failed' : 'Synced ' + (sy.last ? ago(sy.last).toLowerCase() : '')}</button>
+    </aside>
+  )
+}

@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import { Plus, Pin } from 'lucide-react'
+import { useData, ago, excerpt, dueLabel, isOverdue } from '../ctx'
+import { useUI } from '../store'
+import { useWeek, fmtH } from '../data/time'
+import { clearSample } from '../data/repo'
+import { Empty } from '../ui/Empty'
+import { CheckSquare, FileText } from 'lucide-react'
+
+export function Home() {
+  const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const w = useWeek(); const [q, setQ] = useState('')
+  const mine = items.filter(i => !i.deletedAt && i.wingId === wing.id)
+  const notes = mine.filter(i => i.type === 'note'), open = mine.filter(i => i.type === 'task' && i.status !== 'done')
+  const h = new Date().getHours(); const greet = h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+  const upnext = [...open].sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15)).slice(0, 6)
+  const overdue = open.filter(t => t.dueAt && isOverdue(t.dueAt, false)).length, today = open.filter(t => t.dueAt && dueLabel(t.dueAt) === 'Today').length
+  const pinned = notes.filter(n => n.pinned)
+  const sample = items.some(i => !i.deletedAt && i.data?.sample)
+  const quick = async () => { const t = q.trim(); if (!t) return; await repos.items.create({ type: 'task', title: t, wingId: wing.id }); setQ('') }
+  const maxd = Math.max(1, ...w.days.map(d => d.v))
+  const spaceName = (id: string | null) => wings.find(x => x.id === id)?.name
+  return (
+    <div className="view">
+      <header className="head"><div><h1>{greet}</h1><div className="sub">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · {wing.name}</div></div>
+        <div className="act"><button className="btn primary" onClick={capture}><Plus size={14} />Capture<kbd>Ctrl N</kbd></button></div></header>
+      <div className="scroll"><div className="home">
+        <div>
+          <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task to this space and press Enter" aria-label="Quick task" /></div>
+          <section className="sec"><header><span className="eyebrow">Up next</span><a onClick={() => go('tasks')}>All tasks</a></header>
+            {upnext.map(t => <div className="row" key={t.id} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
+              <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={() => repos.items.update(t.id, { status: 'done' })} />
+              <div className="tx"><div className="tt">{t.title}</div>{t.tags.length > 0 && <div className="meta">{t.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
+              {t.dueAt && <span className={'chip ' + (isOverdue(t.dueAt, false) ? 'red' : dueLabel(t.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(t.dueAt)}</span>}</div>)}
+            {!upnext.length && <Empty icon={<CheckSquare size={18} />} title="All clear" hint="No open tasks in this space." />}</section>
+          <section className="sec"><header><span className="eyebrow">Recently edited</span><a onClick={() => go('notes')}>All notes</a></header>
+            {notes.slice(0, 5).map(n => <div className="row" key={n.id} onClick={() => useUI.getState().open(n.id)}>
+              <div className="tx"><div className="tt">{n.title || 'Untitled'}</div><div className="ex">{excerpt(n.body) || 'Empty note'}</div>{n.tags.length > 0 && <div className="meta">{n.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
+              <span className="when">{ago(n.updatedAt)}</span></div>)}
+            {!notes.length && <Empty icon={<FileText size={18} />} title="No notes yet" hint="Capture a thought with Ctrl N." />}</section>
+        </div>
+        <aside>
+          <section className="side-card"><span className="eyebrow">This week</span>
+            <div className="facts" style={{ marginTop: 12 }}><div className="fact"><b>{fmtH(w.today)}</b><span>Today</span></div><div className="fact"><b>{fmtH(w.week)}</b><span>7 days</span></div><div className="fact"><b>{w.streak}d</b><span>Streak</span></div></div>
+            <div className="week">{w.days.map((d, i) => <div key={i} className={'wd' + (d.a === w.todayStart ? ' now' : '')}><span>{'SMTWTFS'[new Date(d.a).getDay()]}</span><div className="bar"><i style={{ height: Math.max(3, (d.v / maxd) * 36) }} /></div><b>{new Date(d.a).getDate()}</b></div>)}</div></section>
+          <section className="side-card"><span className="eyebrow">Tasks</span>
+            <div className="facts" style={{ marginTop: 12 }}><div className="fact"><b>{open.length}</b><span>Open</span></div><div className="fact"><b>{today}</b><span>Due today</span></div><div className="fact"><b style={overdue ? { color: 'var(--danger)' } : undefined}>{overdue}</b><span>Overdue</span></div></div></section>
+          {pinned.length > 0 && <section className="side-card"><span className="eyebrow">Pinned</span>{pinned.map(n => <div key={n.id} className="row" style={{ padding: '10px 0', borderBottom: 0 }} onClick={() => useUI.getState().open(n.id)}><Pin size={14} color="var(--ink-3)" /><div className="tx"><div className="tt">{n.title}</div></div></div>)}</section>}
+          {sample && <div className="tipline">Showing sample content in {spaceName(wing.id)} and other spaces. <a style={{ color: 'var(--blue)', cursor: 'pointer', fontWeight: 700 }} onClick={() => clearSample(repos)}>Clear it</a></div>}
+        </aside>
+      </div></div>
+    </div>
+  )
+}

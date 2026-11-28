@@ -1,0 +1,93 @@
+import { useEffect, useMemo, useState } from 'react'
+import '@fontsource-variable/inter/index.css'
+import { createRoot } from 'react-dom/client'
+import { createRepos, seedIfEmpty } from './data/repo'
+import { Item, Wing } from './shared/types'
+import { useUI } from './store'
+import { DataCtx } from './ctx'
+import { Sidebar } from './ui/Sidebar'
+import { Home } from './views/Home'
+import { Lists } from './views/Lists'
+import { Files } from './views/Files'
+import { CalendarView } from './views/Calendar'
+import { Focus } from './views/Focus'
+import { usePlayerInit, useFocusSound } from './data/player'
+import { useCycleDriver } from './data/cycle'
+import { CardsView } from './views/Cards'
+import { AskHost } from './ui/Ask'
+import { SyncDialog } from './ui/SyncDialog'
+import { SplitPane } from './ui/SplitPane'
+import { PlayerBar } from './ui/MiniPlayer'
+import { addFiles } from './data/files'
+import { CommandPalette, QuickCapture } from './panels/Overlays'
+import './style.css'
+
+function App() {
+  const repos = useMemo(() => createRepos(), [])
+  const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
+  const { view, wingId, setWing, go, split, splitW } = useUI()
+  usePlayerInit(); useFocusSound(); useCycleDriver()
+  const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
+  const reloadWings = () => repos.wings.list().then(setWings)
+  useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w); setWing(w[0].id) })) }, [repos])
+  useEffect(() => repos.items.subscribe({}, setItems), [repos])
+  useEffect(() => { const f = () => { repos.notify(); reloadWings() }; window.addEventListener('palace-synced', f); return () => window.removeEventListener('palace-synced', f) }, [repos])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase()
+      if (mod && key === 'k') { e.preventDefault(); setOv('cmd') }
+      else if (mod && key === 'n') { e.preventDefault(); setOv('cap') }
+      else if (mod && key === '\\') { e.preventDefault(); const u = useUI.getState(); u.setSplit(u.split ? null : { kind: 'note' }) }
+      else if (mod && /^[1-7]$/.test(key)) { e.preventDefault(); go((['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards'] as const)[+key - 1]) }
+    }
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
+  }, [])
+  const [drag, setDrag] = useState(false); const [toast, setToast] = useState<{ n: number; t: string } | null>(null)
+  useEffect(() => {
+    let depth = 0
+    const has = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
+    const enter = (e: DragEvent) => { if (has(e)) { e.preventDefault(); depth++; setDrag(true) } }
+    const over = (e: DragEvent) => { if (has(e)) e.preventDefault() }
+    const leave = (e: DragEvent) => { if (has(e) && --depth <= 0) { depth = 0; setDrag(false) } }
+    const drop = async (e: DragEvent) => {
+      if (!has(e)) return; e.preventDefault(); depth = 0; setDrag(false)
+      const ui = useUI.getState(); const itemId = (ui.view === 'notes' || ui.view === 'tasks') ? ui.sel : null
+      const r = await addFiles([...e.dataTransfer!.files], itemId)
+      if (!r.length) { setToast({ n: Date.now(), t: 'Nothing added (files over 200 MB are skipped)' }); return }
+      if (!itemId) useUI.setState({ view: 'files', fileSel: r[0].id })
+      setToast({ n: Date.now(), t: `Attached ${r.length} file${r.length > 1 ? 's' : ''}${itemId ? ' to this item' : ''}` })
+    }
+    window.addEventListener('dragenter', enter); window.addEventListener('dragover', over); window.addEventListener('dragleave', leave); window.addEventListener('drop', drop)
+    return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragover', over); window.removeEventListener('dragleave', leave); window.removeEventListener('drop', drop) }
+  }, [])
+  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2400); return () => clearTimeout(t) } }, [toast])
+  const wing = wings.find(w => w.id === wingId)
+  if (!wing) return <div className="boot"><i className="logo" /></div>
+  const data = { repos, items, wings, wing, reloadWings, capture: () => setOv('cap'), search: () => setOv('cmd') }
+  return (
+    <DataCtx.Provider value={data}>
+      <div className="backdrop"><i /><i /><i /></div>
+      <div className="app">
+        <Sidebar />
+        <main className="main">
+          <div className="panes"><div className={"pane-a" + (split ? " has-split" : "")} style={split ? { flex: `0 0 ${splitW * 100}%` } : undefined}>
+          {view === 'home' && <Home key="h" />}
+          {view === 'notes' && <Lists key="n" kind="note" />}
+          {view === 'tasks' && <Lists key="t" kind="task" />}
+          {view === 'calendar' && <CalendarView key="c" />}
+          {view === 'files' && <Files key="f" />}
+          {view === 'cards' && <CardsView key="k" />}
+          {view === 'focus' && <Focus key="o" />}
+          </div>{split && <SplitPane />}</div>
+          <PlayerBar />
+        </main>
+      </div>
+      <SyncDialog /><AskHost />
+      {drag && <div className="dropveil"><span>Drop to attach</span></div>}
+      {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
+      {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
+      {ov === 'cap' && <QuickCapture repos={repos} wingId={wing.id} onClose={() => setOv(null)} />}
+    </DataCtx.Provider>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)

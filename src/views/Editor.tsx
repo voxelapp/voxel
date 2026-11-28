@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from 'react'
+import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, Flag } from 'lucide-react'
+import { Item } from '../shared/types'
+import { useData, ago, dueLabel, isOverdue } from '../ctx'
+import { useUI } from '../store'
+import { useTimer, useNow, useEntries, useWeek, fmt, fmtH } from '../data/time'
+import { renderMd, backlinks, findByTitle, setCell, TABLE_SNIPPET, CALLOUT_SNIPPET } from '../panels/md'
+import { Attachments } from './Attachments'
+import { Canvas, emptyCanvas } from './Canvas'
+
+const STATUS: Record<string, string> = { open: 'Open', doing: 'In progress', done: 'Done' }
+export function Editor({ item }: { item: Item }) {
+  const { repos, items, wing } = useData()
+  const isTask = item.type === 'task'
+  const wk = useWeek(); const daily = !!item.data?.daily
+  const dueToday = daily ? items.filter(t => t.type === 'task' && !t.deletedAt && t.dueAt != null && new Date(t.dueAt).toDateString() === new Date(item.data.daily + 'T00:00').toDateString()) : []
+  const [preview, setPreview] = useState(!isTask && !!item.body)
+  const [title, setTitle] = useState(item.title), [body, setBody] = useState(item.body), [tags, setTags] = useState(item.tags), [tagText, setTagText] = useState('')
+  const canvasOn = !!item.data?.canvasOn
+  const toggleCanvas = () => repos.items.update(item.id, { data: { ...item.data, canvasOn: !canvasOn, canvas: item.data?.canvas ?? emptyCanvas() } })
+  const mdRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { mdRef.current?.querySelectorAll('td,th').forEach(c => c.setAttribute('contenteditable', 'plaintext-only')) }, [preview, body])
+  const cellEdit = (e: React.FocusEvent) => {
+    const c = e.target as HTMLElement; if (!/^(TD|TH)$/.test(c.tagName)) return
+    const tb = c.closest('table')!, root = mdRef.current!; const ti = [...root.querySelectorAll('table')].indexOf(tb)
+    const tr = c.parentElement as HTMLTableRowElement; const ri = c.tagName === 'TH' ? 0 : 1 + [...tb.querySelectorAll('tbody tr')].indexOf(tr)
+    const ci = [...tr.children].indexOf(c); const next = setCell(body, ti, ri, ci, c.textContent ?? ''); if (next !== body) setBody(next)
+  }
+  const dueRef = useRef<HTMLInputElement>(null); const [menu, setMenu] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const dirty = title !== item.title || body !== item.body || tags.join() !== item.tags.join()
+  useEffect(() => {
+    if (!dirty) return
+    setSaving(true)
+    const t = setTimeout(async () => { await repos.items.update(item.id, { title, body, tags }); setSaving(false) }, 400)
+    return () => clearTimeout(t)
+  }, [title, body, tags])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e' && !isTask) { e.preventDefault(); setPreview(p => !p) } }
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
+  }, [isTask])
+  const timer = useTimer(); const running = timer.active?.itemId === item.id; const tnow = useNow(running)
+  const ents = useEntries().filter(e => e.itemId === item.id)
+  const total = ents.reduce((s, e) => s + e.end - e.start, 0) + (running ? tnow - timer.active!.start : 0)
+  const addTag = () => { const t = tagText.trim().replace(/^#/, ''); if (t && !tags.includes(t)) setTags([...tags, t]); setTagText('') }
+  const bl = isTask ? [] : backlinks(items, item)
+  const wl = async (e: React.MouseEvent) => {
+    const a = (e.target as HTMLElement).closest('a[data-wl]') as HTMLElement | null; if (!a) return; e.preventDefault()
+    const t = a.dataset.wl!; const hit = findByTitle(items, t)
+    if (hit) useUI.getState().open(hit.id); else { const n = await repos.items.create({ type: 'note', title: t, wingId: wing.id }); useUI.getState().open(n.id) }
+  }
+  const created = new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+  const wname = useData().wings.find(w => w.id === item.wingId)?.name
+  return (
+    <div className="ed">
+      <div className="ed-bar"><span className="crumb"><b>{wname}</b> / {isTask ? 'Tasks' : 'Notes'} / {title || 'Untitled'}</span><span className="sp" />
+        <span className={'savestate' + (saving ? '' : ' ok')}>{saving ? 'Saving…' : <><Check size={12} />Saved</>}</span>
+        {!isTask && !canvasOn && <><button className="btn sm" title="Insert callout" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + CALLOUT_SNIPPET); setPreview(false) }}><Info size={13} />Callout</button><button className="btn sm" title="Insert table" onClick={() => { setBody(b => b.replace(/\n*$/, '\n') + TABLE_SNIPPET); setPreview(false) }}><Table2 size={13} />Table</button></>}
+        {!isTask && !canvasOn && <div className="seg"><button className={!preview ? 'on' : ''} onClick={() => setPreview(false)} title="Edit (Ctrl E)"><Pencil size={12} />Edit</button><button className={preview ? 'on' : ''} onClick={() => setPreview(true)} title="Preview (Ctrl E)"><Eye size={12} />Preview</button></div>}
+        {!isTask && <button className={'btn sm' + (canvasOn ? ' on' : '')} onClick={toggleCanvas} title="Toggle canvas"><LayoutDashboard size={13} />{canvasOn ? 'Back to page' : 'Canvas'}</button>}
+        <button className="iconbtn" title="Delete" aria-label="Delete" onClick={() => repos.items.remove(item.id)}><Trash2 size={15} /></button></div>
+      {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>
+      <div className="doc">
+        <input className="ed-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />
+        <div className="props">
+          {daily && <div className="prop"><span><Calendar size={14} />Today</span><div className="chips">{dueToday.map(t => <span key={t.id} className="chip" style={{ cursor: 'pointer', textDecoration: t.status === 'done' ? 'line-through' : 'none' }} onClick={() => { useUI.setState({ sel: t.id, view: 'tasks' }) }}>{t.title}</span>)}{!dueToday.length && <span style={{ color: 'var(--ink-3)' }}>No tasks due</span>}<span style={{ color: 'var(--ink-2)' }}>{wk.today ? fmtH(wk.today) + ' focused' : 'No focus yet'}</span></div></div>}
+          <div className="prop"><span><Tag size={14} />Tags</span><div className="chips">{tags.map(t => <span className="chip tok" key={t}>{t}<button aria-label={'Remove ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><X size={10} /></button></span>)}
+            <label className="pv add"><Plus size={12} /><input className="tag-in" value={tagText} placeholder="Add tag" onChange={e => setTagText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag() } }} onBlur={addTag} /></label></div></div>
+          {isTask && <div className="prop"><span><Calendar size={14} />Due</span><span className="pvwrap"><button className={'pv' + (item.dueAt && isOverdue(item.dueAt, item.status === 'done') ? ' red' : '')} onClick={() => (dueRef.current as any)?.showPicker?.()}><Calendar size={13} />{item.dueAt ? dueLabel(item.dueAt) : 'Set date'}</button>
+            <input ref={dueRef} type="date" className="date-hid" aria-label="Due date" value={item.dueAt ? new Date(item.dueAt - new Date(item.dueAt).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''} onChange={e => repos.items.update(item.id, { dueAt: e.target.value ? new Date(e.target.value + 'T00:00').getTime() : null })} />
+            {item.dueAt && <button className="iconbtn sm" aria-label="Clear date" onClick={() => repos.items.update(item.id, { dueAt: null })}><X size={12} /></button>}</span></div>}
+          {isTask && <div className="prop"><span><Flag size={14} />Priority</span><span className="pvwrap">{[1, 2, 3, 4].map(n => <button key={n} className={'pv pri' + n + ((item.data?.pri ?? 4) === n ? ' sel' : '')} onClick={() => repos.items.update(item.id, { data: { ...item.data, pri: n } })}><Flag size={12} />{n === 4 ? 'None' : 'P' + n}</button>)}</span></div>}
+          {isTask && <div className="prop"><span><Check size={14} />Status</span><span className="pvwrap" style={{ position: 'relative' }}><button className={'pv st-' + item.status} onClick={() => setMenu(m => !m)}><i className="sd" />{STATUS[item.status] ?? 'Open'}<ChevronDown size={12} /></button>
+            {menu && <><div className="pm-scrim" onClick={() => setMenu(false)} /><div className="pm">{Object.entries(STATUS).map(([k, v]) => <button key={k} className={item.status === k ? 'on' : ''} onClick={() => { repos.items.update(item.id, { status: k }); setMenu(false) }}><i className={'sd st-' + k} />{v}{item.status === k && <Check size={12} />}</button>)}</div></>}</span></div>}
+          <div className="prop"><span><Timer size={14} />Time</span><span className="pvwrap"><button className={'pv primary' + (running ? ' live' : '')} onClick={() => running ? timer.stop() : timer.start(item.id, item.title || 'Untitled')}>{running ? <><Square size={11} />Stop<b className="mono">{fmt(tnow - timer.active!.start)}</b></> : <><Play size={11} />Start timer</>}</button><span className="muted">{total ? fmtH(total) + ' tracked' : 'None yet'}</span></span></div>
+          <div className="prop faint"><span><Link2 size={14} />Created</span><span>{created} · edited {ago(item.updatedAt).toLowerCase()}</span></div>
+        </div>
+        {preview && !isTask
+          ? <div className="md" ref={mdRef} onBlur={cellEdit} onClick={wl} dangerouslySetInnerHTML={{ __html: renderMd(body, items) }} />
+          : <textarea className="ed-body" style={isTask ? { minHeight: 140, flex: 'none' } : undefined} value={body} onChange={e => setBody(e.target.value)} aria-label="Body"
+              placeholder={isTask ? 'Add details…' : 'Write in Markdown. Link notes with [[Note title]].'} autoFocus={!!item.title && !isTask && !item.body} />}
+      </div>
+      <div className="ed-foot">
+        {bl.length > 0 && <div className="backs"><Link2 size={13} />Linked from{bl.map(b => <button key={b.id} className="bl" onClick={() => useUI.getState().open(b.id)}>{b.title || 'Untitled'}</button>)}</div>}
+        <Attachments itemId={item.id} />
+      </div></>}
+    </div>
+  )
+}
