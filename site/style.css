@@ -415,3 +415,4 @@ body{font-size:16px}
 }
 @media(max-width:700px){.hero-t h1{font-size:45px!important}}
 @media(min-width:961px){.pin>.scene{position:absolute;inset:0}.pin>.caps{position:absolute}.pin>.hero-t{position:absolute}}
+.chiprow{flex:none;padding-bottom:6px}.winwrap .win>div:last-child,.win .main{min-height:0}

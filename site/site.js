@@ -86,16 +86,17 @@ let px=0,py=0,tx=0,ty=0,p=0,step=-1,manual=false;
 function setStep(i){if(i===step)return;step=i;caps.forEach((c,k)=>c.classList.toggle("on",k===i));ticks.forEach((t,k)=>t.classList.toggle("on",k===i));
  $$("#wnav button").forEach(x=>x.classList.toggle("on",x.dataset.p===PANES[i]));$$(".pane").forEach(pn=>pn.classList.toggle("on",pn.dataset.pane===PANES[i]))}
 $$("#wnav button").forEach(b=>b.addEventListener("click",()=>{const i=PANES.indexOf(b.dataset.p);caps.forEach((c,k)=>c.classList.toggle("on",k===i));ticks.forEach((t,k)=>t.classList.toggle("on",k===i));step=i}));
+let y0c=0,y0w=0;function y0(){if(y0w!==innerWidth+'x'+innerHeight){y0w=innerWidth+'x'+innerHeight;const hb=ht.offsetTop+ht.offsetHeight,wh=ww.offsetHeight;y0c=hb+36-(innerHeight-wh)/2}return y0c}
 function frame(){
  const desk=innerWidth>960&&!rm;
  px+=(tx-px)*.08;py+=(ty-py)*.08;
  if(desk){
   const r=story.getBoundingClientRect(),tot=r.height-innerHeight;p=cl(-r.top/tot);
-  const e1=sm(.03,.17,p),out=sm(.04,.13,p),exit=sm(.93,1,p);
+  const e1=sm(.03,.17,p),out=sm(.02,.09,p),exit=sm(.93,1,p);
   const dx=Math.min(innerWidth*.12,190),vh=innerHeight/100;
-  const y=lerp(36*vh,0,e1)-exit*60*vh*.3,rx=lerp(17,0,e1)+py*-5,ry=lerp(-6,0,e1)+px*6,s=lerp(.93,.95,e1)*(1-exit*.06);
+  const y=lerp(Math.max(36*vh,y0()),0,e1)-exit*60*vh*.3,rx=lerp(17,0,e1)+py*-5,ry=lerp(-6,0,e1)+px*6,s=lerp(.93,.95,e1)*(1-exit*.06);
   ww.style.transform=`translate3d(${lerp(0,dx,e1)}px,${y}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
-  ht.style.opacity=1-out;ht.style.transform=`translateY(${-out*90}px) scale(${1-out*.05})`;ht.style.pointerEvents=out>.9?"none":"auto";
+  ht.style.opacity=1-out;ht.style.transform=`translateY(${-out*90}px) scale(${1-out*.05})`;ht.style.pointerEvents=out>.5?"none":"auto";
   sats.forEach((sa,k)=>{const o=1-sm(.05,.15,p);sa.style.opacity=o;sa.style.transform=`translateZ(${90+k*30}px) translate(${px*(14+k*8)}px,${py*(10+k*6)}px)`});
   hint.style.opacity=1-out;
   const act=cl(Math.floor((p-.19)/(.78/6)),0,5);if(p<.19)caps.forEach(c=>c.classList.remove("on"));else setStep(act);
