@@ -1,0 +1,40 @@
+name: Sidebar check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx vite build
+      - run: node node_modules/electron/install.js
+      - name: Click the sidebar toggle with real mouse input
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public class W { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+          [DllImport("user32.dll")] public static extern void mouse_event(int f,int dx,int dy,int d,int e);
+          [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+          [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out R r);
+          [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,Rt,B; } }
+          "@
+          New-Item -ItemType Directory shots | Out-Null
+          function Shot($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $bmp.Save("shots/$n.png"); $g.Dispose(); $bmp.Dispose() }
+          function Click($x,$y){ [W]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [W]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 80; [W]::mouse_event(4,0,0,0,0) }
+          $p = Start-Process node -ArgumentList "node_modules/electron/cli.js ." -PassThru
+          Start-Sleep -Seconds 14
+          $e = Get-Process electron | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+          $h = $e.MainWindowHandle; [W]::SetForegroundWindow($h) | Out-Null
+          $r = New-Object W+R; [W]::GetWindowRect($h,[ref]$r) | Out-Null
+          "rect $($r.L) $($r.T) $($r.Rt) $($r.B)"
+          Shot "a_open"
+          Click ($r.L+216) ($r.T+66); Start-Sleep -Seconds 2; Shot "b_after_close_click"
+          Click ($r.L+80) ($r.T+18); Start-Sleep -Seconds 2; Shot "c_after_reopen_click"
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sidebar, path: shots }
