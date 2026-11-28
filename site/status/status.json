@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T07:05:49Z",
+ "updated": "2026-11-28T07:09:19Z",
  "summary": "Voxel is a study planner first and a notes app second. Right now the focus is the study planning features, with Windows builds tested on a real Windows machine for every release.",
  "milestone": {
   "name": "Study planning and tracking",
@@ -63,8 +63,8 @@
   "Quality pass on every screen"
  ],
  "now": {
-  "t": "Site glow-up (draft, not yet deployed)",
-  "since": "2026-11-28T07:05:49Z"
+  "t": "Amber accent verification",
+  "since": "2026-11-28T07:09:19Z"
  },
  "history": [
   {
@@ -142,6 +142,10 @@
   {
    "at": "2026-11-28T07:05:49Z",
    "t": "Home exam card shows upcoming tests, form controls polished"
+  },
+  {
+   "at": "2026-11-28T07:09:19Z",
+   "t": "Dark theme accent changed to warm amber"
   }
  ]
 }
