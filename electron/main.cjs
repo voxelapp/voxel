@@ -35,7 +35,7 @@ function create() {
       const shot = async n => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, n + '.png'), img.toPNG()) }
       await js(`localStorage.setItem('voxel.welcome','1');localStorage.setItem('voxel.tour','1');location.reload()`); await w(7000); win.focus(); await shot('1_home')
       if (process.env.VOXEL_THEMES) {
-        for (const t of ['oled', 'ebony', 'forest', 'plum']) { await js(`document.documentElement.dataset.theme='dark';document.documentElement.dataset.variant='${t}'`); await w(900); await shot('theme_' + t) }
+        for (const t of ['affine', 'affinemono']) { await js(`document.documentElement.dataset.theme='dark';document.documentElement.dataset.variant='${t}'`); await w(900); await shot('theme_' + t) }
         app.quit(); return
       }
       for (const [v, n] of [['Calendar', '2_calendar'], ['Focus', '3_focus'], ['Tasks', '4_tasks'], ['Notes', '5_notes'], ['Syllabus', '7_syllabus'], ['Tests', '8_tests']]) {

@@ -1,6 +1,6 @@
-export type ThemeId = 'notion' | 'oled' | 'ebony' | 'forest' | 'plum' | 'light'
-export const THEMES: { id: ThemeId; label: string }[] = [{ id: 'notion', label: 'Midnight' }, { id: 'oled', label: 'Pure Black' }, { id: 'ebony', label: 'Ebony' }, { id: 'forest', label: 'Forest' }, { id: 'plum', label: 'Plum' }, { id: 'light', label: 'Light' }]
-const VARIANTS = ['oled', 'ebony', 'forest', 'plum']
+export type ThemeId = 'notion' | 'oled' | 'ebony' | 'forest' | 'plum' | 'affine' | 'affinemono' | 'light'
+export const THEMES: { id: ThemeId; label: string }[] = [{ id: 'notion', label: 'Midnight' }, { id: 'oled', label: 'Pure Black' }, { id: 'ebony', label: 'Ebony' }, { id: 'forest', label: 'Forest' }, { id: 'plum', label: 'Plum' }, { id: 'affine', label: 'Graphite' }, { id: 'affinemono', label: 'Graphite Mono' }, { id: 'light', label: 'Light' }]
+const VARIANTS = ['oled', 'ebony', 'forest', 'plum', 'affine', 'affinemono']
 export function getTheme(): ThemeId {
   const d = document.documentElement
   if (d.dataset.theme !== 'dark') return 'light'

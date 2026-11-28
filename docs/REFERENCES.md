@@ -21,3 +21,8 @@ Pattern literacy, not copying. Record each pattern adopted, in neutral wording, 
 
 ## Accounts on resource sites
 None created yet. Record only the site name and that an account exists. Credentials live in the secure store, never here.
+
+## Theme colour reference: AFFiNE design tokens
+- Source: https://github.com/toeverything/design (packages/theme/src/v2/variables.ts), checked 2026-11-28. Only colour values are used as reference; no code is copied.
+- Dark: background #141414, panel #252525, border #414141, text #e6e6e6 / #929292 / #7a7a7a, hover #ffffff17, brand #1e96eb, link #7ac8ff.
+- Light (for a later pass): background #ffffff, secondary #f5f5f5, tertiary #f3f3f3, border #e6e6e6, text #141414 / #7a7a7a / #929292, brand #1e96eb, link #035f9f.
