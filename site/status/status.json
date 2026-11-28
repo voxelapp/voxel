@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T18:23:19Z",
+ "updated": "2026-11-28T18:32:25Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Tauri mac build, then Android plugin + data import",
-  "since": "2026-11-28T18:23:19Z"
+  "t": "Fixing Android blocker plugin build",
+  "since": "2026-11-28T18:32:25Z"
  },
  "history": [
   {
@@ -295,6 +295,10 @@
   {
    "at": "2026-11-28T18:23:19Z",
    "t": "Tauri prerelease out; Android APK builds in CI; GitHub avatar and social preview set"
+  },
+  {
+   "at": "2026-11-28T18:32:25Z",
+   "t": "Android CI failed on plugin gradle config; fixed to the current template, rebuilding"
   }
  ]
 }
