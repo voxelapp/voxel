@@ -1201,3 +1201,5 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .t3-labels{height:44px}.t3-labels button{max-width:190px}.t3-labels b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;line-height:1.2}
 .t3-labels button{width:max-content}.t3-labels b{max-width:150px}
 .t3-labels b{max-width:96px;word-break:break-word}
+.side .spaces{min-height:0;overflow-y:auto;flex:0 1 auto}.side .nav,.side .sect,.side .syncchip,.side .search-btn{flex:none}
+.prop .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prop .chips .chip{border-radius:6px}
