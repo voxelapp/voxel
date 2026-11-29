@@ -1,5 +1,7 @@
 # Roadmap and feature queue
 
+Current focus, in order: landing art pass, app design pass (type, motion, ring animations), exam syllabus presets from official sources, then the sync server deploy. No dates.
+
 Order is priority. Update this file in every push that ships or reorders work.
 
 ## Shipping now
