@@ -58,3 +58,6 @@ Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyle
 - Landing 3D hero: three.js 0.187 (MIT, https://github.com/mrdoob/three.js), bundled into site/hero3d.js. The cube scene, shaders and floor grid are our own code.
 - Inspiration only, nothing copied (no code, artwork or wording): the Nightfold, Unveil and Antimatter Framer previews, for pacing, type scale and section rhythm.
 - Inter (SIL OFL 1.1) is also used on the landing page.
+
+## Fonts (SIL Open Font License 1.1, self-hosted)
+- Bricolage Grotesque (display), Hanken Grotesk (text) and JetBrains Mono (labels), via the Fontsource packages. Used on the landing site and being carried into the app.
