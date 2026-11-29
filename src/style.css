@@ -1153,7 +1153,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .mnav,.mn-sheet-bg{display:none}
 @media(max-width:760px){
 .app{grid-template-columns:1fr!important;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
-.app>.side,.sbtoggle,.titlebar{display:none!important}
+.app>.side,.sbtoggle,.navbtns,.titlebar{display:none!important}
 .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--hair)}
 .mnav button{display:grid;place-items:center;align-content:center;gap:3px;border:0;background:none;color:var(--ink-3);font:500 10.5px var(--ui);min-height:44px}.mnav button.on{color:var(--ink)}.mnav button.on svg{color:var(--brand,#4F6BFF)}
 .mn-sheet-bg{display:block;position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.45)}
@@ -1529,3 +1529,12 @@ body:has(.rd.fs) .titlebar,body:has(.rd.fs) .sbtoggle{display:none!important}
 .rd.fs,.rd.fs *{-webkit-app-region:no-drag}
 
 .pdf.inv .phl{mix-blend-mode:screen;opacity:.8}
+
+.navbtns{position:fixed;top:14px;left:236px;z-index:95;display:flex;gap:2px;-webkit-app-region:no-drag}
+.navbtns button{width:24px;height:24px;border-radius:6px;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
+.navbtns button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.navbtns button:disabled{color:var(--ink-3);opacity:.4;cursor:default}
+html:has(.app.nosb) .navbtns{left:40px}
+.has-tb .navbtns{top:4px;left:238px}
+.has-tb:has(.app.nosb) .navbtns{top:4px;left:136px}
+html:has(.app.zen) .navbtns,body:has(.rd.fs) .navbtns{display:none!important}

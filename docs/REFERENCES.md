@@ -141,3 +141,13 @@ Took: one line per option with ellipsis and the full text as tooltip, a search f
 - https://culturedcode.com/things/support/articles/3238254/ , https://www.todoist.com/help/todoist/features/customize-the-sidebar-and-navigation-menu-in-todoist-S9JLTYqZV
 - https://helpx.adobe.com/acrobat/desktop/get-started/preferences-and-settings/customize-toolbar.html
 Took: in a split the file list collapses behind a toggle instead of squeezing, header buttons turn into icons, the annotation toolbar wraps instead of clipping, split limited to 30 to 70 percent, page title stays on one line.
+
+## Back / forward history (title bar)
+Studied how editors and browsers do history navigation. Taken: arrow buttons next to the sidebar toggle, disabled when empty, shortcut in the tooltip, Alt+Left/Right as the main keys, mouse back/forward buttons, a new visit drops the forward list, a view picking its first item is not a new step.
+- Obsidian, back/forward buttons in the title bar, Ctrl+Alt+Left/Right: https://obsidian.md/changelog/2020-04-27-desktop-v0.4.0/
+- Notion, Ctrl+[ back, Ctrl+] forward: https://www.notion.com/help/keyboard-shortcuts
+- VS Code, Go Back / Go Forward (Alt+Left / Alt+Right on Windows): https://code.visualstudio.com/docs/reference/default-keybindings
+- Linear, visual back/forward buttons plus Cmd+Arrow and Cmd+[ ]: https://linear.app/changelog/2021-09-23-desktop-navigation
+- Microsoft Edge, Alt+Left go back, Alt+Right go forward: https://support.microsoft.com/en-us/edge/keyboard-shortcuts-in-microsoft-edge
+- Chrome keyboard shortcuts: https://support.google.com/chrome/answer/157179?hl=en
+- Arc (command bar and shortcut list): https://start.arc.net/command-bar-actions
