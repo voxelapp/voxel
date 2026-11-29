@@ -9,7 +9,7 @@ const p = pages.find(x => !x.url().startsWith('devtools')) ?? pages[0]
 const errs = []; p.on('pageerror', e => errs.push(String(e)))
 console.log('ua', await p.evaluate(() => navigator.userAgent), 'dpr', await p.evaluate(() => devicePixelRatio))
 await p.evaluate(() => { localStorage.setItem('voxel.welcome', '1'); localStorage.setItem('voxel.tour', '1') })
-const b64 = fs.readFileSync('ci/sample.pdf').toString('base64')
+const b64 = fs.readFileSync('ci/latex.pdf').toString('base64')
 await p.evaluate(b64 => new Promise(res => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const blob = new Blob([bin], { type: 'application/pdf' }); const rq = indexedDB.open('palace'); rq.onsuccess = () => { const db = rq.result; const tx = db.transaction(['files'], 'readwrite'); const n = Date.now(); const add = (id, name, path, mime = 'inode/directory', bl = new Blob([]), size = 0) => tx.objectStore('files').put({ id, itemId: null, name, mime, size, blob: bl, createdAt: n, updatedAt: n, deletedAt: null, path }); add('d1', 'Mathematics', ''); add('f1', '04. Determinants.pdf', 'Mathematics', 'application/pdf', blob, bin.length); tx.oncomplete = () => res() } }), b64)
 await p.reload({ waitUntil: 'networkidle0' }); await wait(2000); os('01_start')
 const key = async (k, m) => { if (m) await p.keyboard.down(m); await p.keyboard.press(k); if (m) await p.keyboard.up(m) }
@@ -24,6 +24,26 @@ console.log('highlight rects', await p.evaluate(() => document.querySelectorAll(
 await p.screenshot({ path: 'shots/04b_highlight_page.png' })
 // geometry: compare span boxes with highlight rects
 console.log('geom', JSON.stringify(await p.evaluate(() => { const pg = document.querySelector('.pdf-page').getBoundingClientRect(); const rs = [...document.querySelectorAll('.phl rect')].map(r => { const b = r.getBoundingClientRect(); return [Math.round(b.left - pg.left), Math.round(b.top - pg.top), Math.round(b.width), Math.round(b.height)] }); const sp = [...document.querySelectorAll('.tlayer span')].slice(0, 4).map(s => { const b = s.getBoundingClientRect(); return [Math.round(b.left - pg.left), Math.round(b.top - pg.top), Math.round(b.width), Math.round(b.height), getComputedStyle(s).fontFamily.slice(0, 30)] }); return { rs, sp } })))
+const measure=async(tag)=>{
+ await p.waitForSelector('.tlayer span',{timeout:8000});await new Promise(r=>setTimeout(r,600))
+ const spans=await p.$$eval('.rd .pdf-page:first-child .tlayer span',els=>els.map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]}))
+ const f=spans[0],l=spans[spans.length-1]
+ await p.mouse.move(f[0]+1,(f[1]+f[3])/2);await p.mouse.down();await p.mouse.move(l[2]-1,(l[1]+l[3])/2,{steps:20});await p.mouse.up();await new Promise(r=>setTimeout(r,500))
+ const res=await p.evaluate(()=>{const pg=document.querySelector('.rd .pdf-page');const cv=pg.querySelector('canvas');const pr=pg.getBoundingClientRect();const k=cv.width/pr.width;const ctx=cv.getContext('2d');
+  const rects=[...pg.querySelectorAll('.phl rect')].map(r=>r.getBoundingClientRect());
+  return rects.map(r=>{const y0=Math.round((r.top-pr.top)*k),y1=Math.round((r.bottom-pr.top)*k);const x0=Math.round((r.left-pr.left)*k),x1=Math.round((r.right-pr.left)*k);
+   const w=cv.width;const d=ctx.getImageData(0,Math.max(0,y0),w,Math.max(1,y1-y0)).data;let bg=null;let right=-1,left=1e9;
+   const lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;bg=lum(0);
+   for(let y=0;y<(y1-y0);y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(Math.abs(lum(i)-bg)>60){if(x>right)right=x;if(x<left)left=x}}
+   return {boxL:+((r.left-pr.left)).toFixed(1),boxR:+((r.right-pr.left)).toFixed(1),inkL:+(left/k).toFixed(1),inkR:+(right/k).toFixed(1),d:+(((r.right-pr.left)-right/k)).toFixed(1)}})})
+ console.log(tag,'lines',res.length,JSON.stringify(res.map(r=>r.d))))
+ await p.screenshot({path:'shots/hl_'+tag+'.png'})
+ await p.evaluate(()=>{})
+}
+
+const cdp=await p.createCDPSession()
+for(const [dpr,tag] of [[1,'dpr100'],[1.25,'dpr125'],[1.5,'dpr150']]){await cdp.send('Emulation.setDeviceMetricsOverride',{width:1024,height:1400,deviceScaleFactor:dpr,mobile:false});await wait(1200);try{await measure(tag)}catch(e){console.log('measure fail',tag,String(e).slice(0,100))}}
+await cdp.send('Emulation.clearDeviceMetricsOverride');await wait(800)
 // fullscreen via button, then real OS mouse
 await p.evaluate(() => { window.__mv = []; addEventListener('pointermove', e => window.__mv.push([e.clientX, e.clientY, e.pointerType])) })
 await p.click('[aria-label="Full screen"]'); await wait(1500); os('05_fullscreen')
@@ -34,7 +54,8 @@ console.log('fs class', await p.evaluate(() => document.querySelector('.rd')?.cl
 await p.mouse.move(500, 400); await wait(500); os('06_fs_move'); await p.mouse.move(500, 2); await wait(600); os('07_fs_top')
 await p.keyboard.press('Escape'); await wait(1200); os('08_after_esc')
 console.log('after esc', await p.evaluate(() => document.querySelector('.rd')?.className ?? 'closed'))
-await key('F11'); await wait(1200); os('09_f11'); console.log('f11 class', await p.evaluate(() => document.querySelector('.rd')?.className ?? 'none'))
+await key('Escape'); await wait(800); await key('F11'); await wait(1200); os('09_f11'); console.log('f11 class', await p.evaluate(() => document.querySelector('.rd')?.className ?? 'none'))
+await key('Escape'); await wait(800)
 // navigation while the reader is open must close it
 await p.evaluate(() => { if (!document.querySelector('.rd')) document.querySelector('.pdf-expand,[aria-label="Open in full screen reader"]')?.click() })
 await key('k','Control');await wait(400);await p.keyboard.type('determ');await wait(400);await p.keyboard.press('Enter');await wait(1500)
