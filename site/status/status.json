@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T10:56:35Z",
+ "updated": "2026-11-29T10:58:43Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app that also works as a study planner. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page, day rings and test categories. Current work: the remaining rings, then Drive sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -153,6 +153,7 @@
   }
  ],
  "next": [
+  "Semantic recall: model picked by detected RAM/CPU/GPU (off on weak machines, opt-in free download); Android reads an index synced from the PC",
   "Semantic recall across PDFs: meaning-based, page snippets, opens the reader at the match with highlight; Ask Voxel cites pages",
   "Android tablet: first signed APK is out (0.3.27); next is device feedback, tablet-specific layout polish, Android back button and S Pen testing",
   "Google Drive sync",
@@ -164,8 +165,8 @@
   "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
-  "t": "Spec: model tiers, Android index sync",
-  "since": "2026-11-29T10:56:35Z"
+  "t": "Spec: XL embedding tier",
+  "since": "2026-11-29T10:58:43Z"
  },
  "history": [
   {
@@ -579,6 +580,10 @@
   {
    "at": "2026-11-29T10:56:35Z",
    "t": "Recorded in roadmap"
+  },
+  {
+   "at": "2026-11-29T10:58:43Z",
+   "t": "Qwen3-Embedding-4B + reranker for 8GB VRAM"
   }
  ]
 }
