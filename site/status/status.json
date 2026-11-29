@@ -41,15 +41,19 @@
     "s": "done"
    },
    {
-    "t": "Remaining rings: Focus, planner capacity, task-complete pulse",
-    "s": "now"
+    "t": "Rings on Focus and the planner, task-complete pulse (v0.3.8)",
+    "s": "done"
+   },
+   {
+    "t": "Data safety: crash-safe saves, daily snapshots with restore, Recently deleted with Undo, sync conflict copies (v0.3.7)",
+    "s": "done"
    },
    {
     "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
-    "s": "todo"
+    "s": "now"
    },
    {
-    "t": "Exam presets from official sources",
+    "t": "Exam presets from official sources, Indian and international",
     "s": "todo"
    },
    {
@@ -58,6 +62,18 @@
    },
    {
     "t": "Mobile audit",
+    "s": "todo"
+   },
+   {
+    "t": "MCP: annotation read tool and a real MCP client test",
+    "s": "todo"
+   },
+   {
+    "t": "Large PDF import (files over 25 MB)",
+    "s": "todo"
+   },
+   {
+    "t": "Windows smoke test on a real PC",
     "s": "todo"
    },
    {
