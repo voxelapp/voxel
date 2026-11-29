@@ -165,7 +165,15 @@
     "s": "done"
    },
    {
+    "t": "Tests: remove, bulk remove, details with Show on calendar; editable room goal; contrast fix (v0.3.47)",
+    "s": "done"
+   },
+   {
     "t": "Full QA pass: every page, every state, with automated layout checks",
+    "s": "doing"
+   },
+   {
+    "t": "Goals rebuilt around whole exams (one exam, many subjects, overview)",
     "s": "doing"
    }
   ]
