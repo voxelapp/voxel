@@ -127,6 +127,10 @@
    {
     "t": "Link dropdown, every select, split-view and toolbar layout fixed after a reference pass (v0.3.19)",
     "s": "done"
+   },
+   {
+    "t": "Fix stuck cursor in full screen reader (v0.3.20)",
+    "s": "done"
    }
   ]
  },
