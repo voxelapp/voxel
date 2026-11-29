@@ -1,6 +1,6 @@
 import type { Section } from '../data/syllabus'
 
-export interface TowerSub { id: string; title: string; sections: Section[] }
+export interface TowerSub { id: string; title: string; sections: Section[]; color?: string }
 
 const W = 22, H = 13 // half-width of a cube, side height
 

@@ -17,7 +17,7 @@ export function SyllabusView() {
       <header className="head"><div><h1>Syllabus</h1><div className="sub">{wing.name} · tap a dot to move a topic from not started, to learning, to confident</div></div>
         <div className="act"><button className="btn primary" onClick={() => setAdding(true)}><Plus size={14} />Add syllabus</button></div></header>
       <div className="scroll"><div className="syl">
-        {list.length > 0 && <Towers3D subs={list.map(i => ({ id: i.id, title: i.title, sections: sectionsOf(i) }))} />}
+        {list.length > 0 && <Towers3D subs={list.map(i => ({ id: i.id, title: i.title, sections: sectionsOf(i), color: wings.find(w => w.id === i.wingId)?.color }))} />}
         {list.map(s => <SyllabusCard key={s.id} item={s} />)}
         {!list.length && !adding && <Empty icon={<ListChecks size={18} />} title="No syllabus yet" hint="Paste your course outline and track every topic through to exam day." />}
         {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id || null, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}

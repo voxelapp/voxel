@@ -8,7 +8,7 @@ export function Towers3D({ subs, onPick, height = 250 }: { subs: TowerSub[]; onP
   const host = useRef<HTMLDivElement>(null)
   const [xs, setXs] = useState<number[]>([])
   const [ok, setOk] = useState(() => hasGL())
-  const key = subs.map(s => s.id + ':' + s.sections.flatMap(x => x.topics).map(t => t.s).join('')).join('|')
+  const key = subs.map(s => s.id + (s.color ?? '') + ':' + s.sections.flatMap(x => x.topics).map(t => t.s).join('')).join('|')
   useEffect(() => {
     if (!ok || !host.current) return
     let stop = () => {}

@@ -21,8 +21,15 @@ export function mountTowers(el: HTMLElement, subs: TowerSub[], o: { onPick?: (id
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: light ? .16 : .7 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl)
   const g = new RoundedBoxGeometry(1.46, .78, 1.46, 4, .088)
   const eg = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.46, .78, 1.46))
-  const mSolid = new THREE.MeshPhysicalMaterial({ color: 0x5a74ff, roughness: .22, metalness: .35, clearcoat: 1, clearcoatRoughness: .2 })
-  const mLearn = new THREE.MeshPhysicalMaterial({ color: 0x7f95ff, roughness: .3, transparent: true, opacity: .42 })
+  const mats = (c?: string) => {
+    const base = new THREE.Color(c || '#5a74ff')
+    const hsl = { h: 0, s: 0, l: 0 }; base.getHSL(hsl)
+    base.setHSL(hsl.h, Math.max(hsl.s, .75), light ? .55 : .64)
+    return {
+      solid: new THREE.MeshPhysicalMaterial({ color: base, emissive: base.clone().multiplyScalar(light ? .18 : .32), roughness: .24, metalness: .08, clearcoat: 1, clearcoatRoughness: .2 }),
+      learn: new THREE.MeshPhysicalMaterial({ color: base.clone().lerp(new THREE.Color('#ffffff'), light ? .1 : .25), emissive: base.clone().multiplyScalar(.2), roughness: .3, transparent: true, opacity: .5 }),
+    }
+  }
   const eMat = new THREE.LineBasicMaterial({ color: light ? 0x6b7390 : 0x7d8aa6, transparent: true, opacity: .5 })
   const blocks: THREE.Group[] = [], cxs: number[] = []
   const n = subs.length, gap = 4.4
@@ -32,11 +39,12 @@ export function mountTowers(el: HTMLElement, subs: TowerSub[], o: { onPick?: (id
     const total = t.length, shown = Math.min(total, CAP), kk = total > CAP ? total / CAP : 1
     const d = Math.round(t.filter(x => x.s === 2).length / kk), l = Math.round(t.filter(x => x.s === 1).length / kk)
     const cx = (i - (n - 1) / 2) * gap * .72
+    const mm = mats(s.color)
     maxH = Math.max(maxH, shown); cxs.push(cx)
     for (let j = 0; j < shown; j++) {
       const st = j < d ? 2 : j < d + l ? 1 : 0
       const grp = new THREE.Group(); grp.position.set(cx, .41 + j * .86, -cx)
-      if (st) { const m = new THREE.Mesh(g, st === 2 ? mSolid : mLearn); m.castShadow = st === 2; m.receiveShadow = true; grp.add(m) }
+      if (st) { const m = new THREE.Mesh(g, st === 2 ? mm.solid : mm.learn); m.castShadow = st === 2; m.receiveShadow = true; grp.add(m) }
       else grp.add(new THREE.LineSegments(eg, eMat))
       grp.userData = { i, j, base: grp.position.y }; sc.add(grp); blocks.push(grp)
     }
