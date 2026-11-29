@@ -16,7 +16,7 @@ $('.rv').forEach((e,i)=>io.observe(e));$('.trio').forEach(t=>$('article',t).forE
 // hero loop
 const hs=document.getElementById('hero-stage');let hv=false,htok={v:0}
 const heroRun=async()=>{const tok=htok={v:0};const q=s=>hs.querySelector(s);
- while(!tok.v){ $('.chk li',hs).forEach(l=>l.classList.remove('ok'));q('mark.y').classList.remove('on');q('.tp').textContent='';q('.c1').style.transform='';q('.c2').style.transform=''
+ while(!tok.v){ $('.chk li',hs).forEach(l=>l.classList.remove('ok'));q('mark.y').classList.remove('on');q('.tp').textContent='';q('.c1').style.transform='';
   await wait(500);if(tok.v)return;await typeInto(q('.tp'),34,tok);if(tok.v)return
   q('.c1').style.transform='translate(120px,34px)';await wait(900);q('mark.y').classList.add('on');await wait(900)
   await wait(600)
