@@ -1,6 +1,6 @@
 import { askText } from '../ui/Ask'
 import { useState, useRef, useEffect } from 'react'
-import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff } from 'lucide-react'
+import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff, ChevronDown } from 'lucide-react'
 import { usePomo, PRESETS, minutesOf, type Mode } from '../data/pomo'
 import { usePlayer, AMBIENT, SOUND_KEY } from '../data/player'
 import { useTimer, useNow, useWeek, fmt, fmtH, dayStart } from '../data/time'
@@ -15,6 +15,7 @@ export function Focus() {
   const [intent, setIntent] = useState(''); const [subj, setSubj] = useState<string | null>(wingId)
   const [sound, setSoundS] = useState(() => localStorage.getItem(SOUND_KEY) || 'none')
   const setSound = (v: string) => { localStorage.setItem(SOUND_KEY, v); setSoundS(v); if (active) { if (v === 'none') pl.stop(); else if (v.startsWith('amb-')) pl.playAmbient(v as any); else void pl.playTrack(v) } }
+  const [setOpen, setSetOpen] = useState(false)
   const po = usePomo(); const [range, setRange] = useState<'week' | 'month'>('week')
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
   const go = () => { if (po.status === 'running') void po.pause(); else { po.setSubject(intent.trim() || 'Study session', subj); void po.start() } }
@@ -40,6 +41,7 @@ export function Focus() {
           <div className="pomo-l">
             <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
             <Ring />
+            <input className="fx-intent fx-main" value={po.status === 'idle' ? intent : po.label} disabled={po.status !== 'idle'} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
             <div className="pomo-dots" aria-label={'Round ' + po.round + ' of ' + po.cfg.rounds}>{Array.from({ length: po.cfg.rounds }, (_, i) => <i key={i} className={i + 1 < po.round || (po.mode === 'long' && i + 1 === po.round) ? 'on' : i + 1 === po.round && po.mode === 'focus' ? 'cur' : ''} />)}<span>Round {po.round} of {po.cfg.rounds}</span></div>
             <div className="pomo-ctl">
               <button className="iconbtn" aria-label="Reset" title="Reset" onClick={() => void po.reset()}><RotateCcw size={16} /></button>
@@ -47,8 +49,8 @@ export function Focus() {
               <button className="iconbtn" aria-label="Skip" title="Skip to next" onClick={() => void po.skip()}><SkipForward size={16} /></button>
             </div>
           </div>
-          <div className="pomo-r">
-            <input className="fx-intent" value={po.status === 'idle' ? intent : po.label} disabled={po.status !== 'idle'} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
+          <div className="pomo-more"><button className={'pomo-tg' + (setOpen ? ' open' : '')} aria-expanded={setOpen} onClick={() => setSetOpen(v => !v)}>Settings<ChevronDown size={14} /></button>
+          {setOpen && <div className="pomo-r">
             <div className="fx-row"><span className="eyebrow">Subject</span><div className="chips">{wings.map(w => <button key={w.id} className={'chip' + ((po.status === 'idle' ? subj : po.wingId) === w.id ? ' on' : '')} disabled={po.status !== 'idle'} onClick={() => setSubj(w.id)}><i style={{ background: w.color }} />{w.name}</button>)}</div></div>
             <div className="fx-row"><span className="eyebrow">Cycle</span><div className="chips">{PRESETS.map(x => <button key={x.id} className={'chip' + (po.cfg.focus === x.cfg.focus && po.cfg.short === x.cfg.short ? ' on' : '')} onClick={() => po.setCfg(x.cfg)}>{x.label}</button>)}</div></div>
             <div className="pomo-steps">
@@ -66,7 +68,7 @@ export function Focus() {
               {pl.tracks.map(t => <span key={t.id} className={'chip' + (sound === t.id ? ' on' : '')} onClick={() => setSound(t.id)}><Music2 size={13} />{t.name}<button className="x" aria-label="Remove" onClick={e => { e.stopPropagation(); if (sound === t.id) setSound('none'); void pl.removeTrack(t.id) }}><X size={11} /></button></span>)}
               <button className="chip add" onClick={() => fileRef.current?.click()}><Plus size={13} />Audio file</button>
               <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={async e => { await pl.addTracks([...(e.target.files ?? [])]); e.target.value = '' }} /></div></div>
-          </div>
+          </div>}</div>
         </section>
         <section className="fx-top">
           <div className="fx-stat"><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b>
