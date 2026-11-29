@@ -20,7 +20,7 @@ export function WeekGrid(p: Props) {
   const [draft, setDraft] = useState<{ day: number; a: number; b: number } | null>(null); const [over, setOver] = useState<number | null>(null)
   const calOf = (id: string) => cals.find(c => c.id === id)
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i) }, [])
-  useEffect(() => { body.current && (body.current.scrollTop = 7 * HOUR - 8) }, [days[0]])
+  useEffect(() => { if (!body.current) return; const nh = (Date.now() - today) / 3600000; body.current.scrollTop = p.planner && days.includes(today) ? Math.max(0, (nh - 2) * HOUR) : 7 * HOUR - 8 }, [days[0]])
   useEffect(() => { if (p.focusNew) newAt(Math.ceil((Date.now() - new Date(today).getTime()) / 3600000) * 3600000 + today, 60) }, [p.focusNew])
   const newAt = async (start: number, mins: number) => { const e = await addEvent({ title: 'New event', start, end: start + mins * 60000, calId: cals[0]?.id ?? '' }); setPop(e.id) }
   const snap = (ms: number) => Math.round(ms / (SNAP * 60000)) * SNAP * 60000
@@ -73,7 +73,7 @@ export function WeekGrid(p: Props) {
             {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = evTop(e.start, t), h = evHeight(e.start, e.end); const cal = calOf(e.calId)
               return <div key={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 2, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onPointerDown={ev => startMove(ev, e, 'move')}>
                 {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk, (ev.currentTarget as HTMLElement).closest('.ev-b')) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 52 ? <span>{hm(e.start)} – {hm(e.end)}</span> : h > 30 ? <span className="one">{hm(e.start)}</span> : null}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
-            {draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
+            {p.planner && !list.length && <div className="pl-hint" style={{ top: (t === today ? Math.max(9, Math.ceil((now - today) / 3600000)) : 9) * HOUR + 8 }}><b>Nothing scheduled</b><span>Drag a task from the left, or press + to drop it in the next free slot.</span></div>}{draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
             {t === today && <div className="nowline" style={{ top: nowTop }}><i /></div>}
           </div> })}</div>
       </div></div>

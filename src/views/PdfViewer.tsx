@@ -158,7 +158,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
     if (e.pointerType === 'pen') ed.penSeen.current = Date.now()
     if (e.pointerType === 'touch' && Date.now() - ed.penSeen.current < 8000) return // palm rejection
     if (e.button > 0) return
-    ;(e.target as HTMLElement).setPointerCapture(e.pointerId); const [x, y] = pt(e); const t = ed.tool
+    ;try { (e.target as HTMLElement).setPointerCapture(e.pointerId) } catch { /* synthetic or lost pointer */ }; const [x, y] = pt(e); const t = ed.tool
     if (t === 'text') {
       const hitT = [...mine].reverse().find(o => o.t === 'text' && hit(o, x, y, 2))
       if (hitT) ed.setEditing({ id: hitT.id, p: n, x: hitT.x!, y: hitT.y!, text: hitT.text ?? '', c: hitT.c, size: hitT.size ?? 14 }); else ed.setEditing({ p: n, x, y, text: '', c: ed.color, size: 14 + ed.sw * 2 })
