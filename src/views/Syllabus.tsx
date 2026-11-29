@@ -18,8 +18,8 @@ export function SyllabusView() {
   useExamMigration()
   return (
     <div className="view">
-      <header className="head"><div><h1>Goals</h1><div className="sub">{open ? 'Exam overview' : 'One goal per exam, with its subjects, chapters, tests and focus time'}</div></div>
-        <div className="act">{!open && <button className="btn" onClick={() => setAdding(true)}><Plus size={14} />Custom syllabus</button>}<button className="btn primary" onClick={() => setAddEx(true)}><Plus size={14} />Add exam</button></div></header>
+      <header className="head"><div><h1>Goals</h1><div className="sub">{open ? 'Goal overview' : 'Exams, projects, habits and plans. Each goal keeps its parts, steps, dates and focus time together'}</div></div>
+        <div className="act">{!open && <button className="btn" onClick={() => setAdding(true)}><Plus size={14} />Custom syllabus</button>}<button className="btn primary" onClick={() => setAddEx(true)}><Plus size={14} />Add goal</button></div></header>
       <div className="scroll"><div className="syl">
         {addEx && <AddExam onClose={() => setAddEx(false)} onDone={id => { setAddEx(false); go(id) }} />}
         {open ? <ExamDetail id={open} onBack={() => go(null)} /> : <>

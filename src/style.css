@@ -2030,3 +2030,4 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .fs-key i{border-top-color:var(--ink-3)}
 .fs-goal .gb i,.fs-goal .gb i.ok{background:var(--accent,#4F6BFF)}
 .fs-key .fs-g,.fs-key b.fs-g{background:var(--accent,#4F6BFF)}
+.ex-grp{margin-top:6px}.ex-gh{font:560 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 -4px}
