@@ -73,6 +73,10 @@
     "s": "done"
    },
    {
+    "t": "Browser shortcuts blocked in the app window (Ctrl+J, Ctrl+P, Ctrl+F and others) (v0.3.15)",
+    "s": "done"
+   },
+   {
     "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
     "s": "now"
    },
