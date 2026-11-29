@@ -173,3 +173,15 @@ Taken: keep the desktop split layout on a 12.4in landscape tablet (list-detail),
 - Arc Spotify integration (same bottom-of-sidebar mini player): https://arc.net/integrations/spotify
 - Obsidian Soundscapes plugin: ambient player lives in the status bar, volume remembered: https://community.obsidian.md/plugins/soundscapes
 Took: bottom-of-sidebar placement (Arc, Spotify), play button first then title and time, volume and stop revealed on hover (Apple Music), a small icon with play state when the sidebar is collapsed.
+
+## Landing redesign (0.3.33), reference pass
+Pages resolved (43): linear.app, notion.com, raycast.com, arc.net, culturedcode.com/things, obsidian.md, stripe.com, vercel.com, figma.com, framer.com, cal.com, superhuman.com, craft.do, bear.app, todoist.com, ticktick.com, sunsama.com, usemotion.com, reflect.app, anytype.io, logseq.com, capacities.io, goodnotes.com, notability.com, remnote.com, supernotes.app, amie.so, akiflow.com, fey.com, resend.com, clerk.com, posthog.com, cursor.com, zed.dev, warp.dev, ia.net/writer, readwise.io, tana.inc, height.app, lemon.ai, attio.com, loom.com, retool.com.
+Read in full (20): linear.app, raycast.com, culturedcode.com/things, obsidian.md, stripe.com, vercel.com, framer.com, cal.com, superhuman.com, craft.do, bear.app, sunsama.com, reflect.app, goodnotes.com, remnote.com, resend.com, cursor.com, zed.dev, attio.com, notion.com.
+Took:
+- Obsidian, Bear, Things: one short promise as the hero, three plain beats, calm and product-first, no stock art.
+- Linear, Stripe, Cursor: large statement headlines with a small label above, real product UI as the hero visual, tight grid, restrained colour.
+- Raycast: keyboard-first story with the shortcut shown as part of the visual.
+- Goodnotes: "annotate PDFs" as its own section with the product shot; per-use-case sections for students.
+- RemNote: study-specific proof sections (flashcards, exams) without inflated numbers. Voxel states no user counts.
+- Cal.com, Resend, Zed: open-source and developer trust blocks (licence, source link, MCP) placed near the end.
+- Avoided: customer-logo walls, fake stats, gradient blobs, AI sparkle art, stock photos.

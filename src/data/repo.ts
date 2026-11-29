@@ -115,3 +115,27 @@ export async function clearSample(r: Repos) {
   window.dispatchEvent(new Event('palace-events'))
   await r.db.time.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-time'))
 }
+
+export type ClearKind = 'events' | 'tasks' | 'notes' | 'goals'
+/** Live counts per kind, for the Clear data screen. */
+export async function clearCounts(r: Repos): Promise<Record<ClearKind, number>> {
+  const items = (await r.db.items.toArray()).filter(i => !i.deletedAt)
+  const events = (await r.db.events.toArray()).filter(e => !e.deletedAt)
+  return { events: events.length, tasks: items.filter(i => i.type === 'task').length, notes: items.filter(i => i.type === 'note').length, goals: items.filter(i => i.type === 'goal' && i.data?.kind !== 'testcat').length }
+}
+/** Soft delete the chosen kinds. Everything lands in Recently deleted and syncs. Files, PDFs, settings and Drive originals are never touched. */
+export async function clearData(r: Repos, kinds: ClearKind[]) {
+  const now = Date.now(), want = new Set(kinds)
+  const items = (await r.db.items.toArray()).filter(i => !i.deletedAt && ((i.type === 'task' && want.has('tasks')) || (i.type === 'note' && want.has('notes')) || (i.type === 'goal' && i.data?.kind !== 'testcat' && want.has('goals'))))
+  await r.db.transaction('rw', r.db.items, r.db.outbox, async () => {
+    await r.db.items.bulkPut(items.map(i => ({ ...i, deletedAt: now, updatedAt: now })))
+    await r.db.outbox.bulkAdd(items.map(i => ({ table: 'items' as const, rowId: i.id, op: 'upsert' as const, at: now })))
+  })
+  if (want.has('events')) {
+    const ev = (await r.db.events.toArray()).filter(e => !e.deletedAt)
+    await r.db.events.bulkPut(ev.map(e => ({ ...e, deletedAt: now, updatedAt: now })))
+    window.dispatchEvent(new Event('palace-events'))
+  }
+  r.notify(); window.dispatchEvent(new Event('palace-synced'))
+  return items.length
+}

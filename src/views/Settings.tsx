@@ -1,6 +1,7 @@
 import { listSnapshots, takeSnapshot, restoreSnapshot } from '../data/autobackup'
 import { deletedItems, restoreItem } from '../data/trash'
-import { askConfirm } from '../ui/Ask'
+import { askConfirm, askText } from '../ui/Ask'
+import { clearCounts, clearData, type ClearKind } from '../data/repo'
 import type { Item } from '../shared/types'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
@@ -17,7 +18,7 @@ import { canUpdate, checkUpdate, installUpdate, useUpdate } from '../data/update
 import { useSync, syncNow, connectDrive, disconnectDrive } from '../sync/service'
 import { exportBackup, importBackup } from '../data/backup'
 import { ACCENTS, get, put } from '../data/prefs'
-import { ago } from '../ctx'
+import { ago, useData } from '../ctx'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
@@ -52,6 +53,30 @@ function Trash() {
     {!l.length && <Row label="Nothing here" hint="Deleted notes and tasks wait here until you restore them"><span /></Row>}
   </>
 }
+
+function ClearData() {
+  const { repos } = useData()
+  const [counts, setCounts] = useState<Record<ClearKind, number> | null>(null)
+  const [on, setOn] = useState<Record<ClearKind, boolean>>({ events: false, tasks: false, notes: false, goals: false })
+  const [msg, setMsg] = useState('')
+  const load = () => { clearCounts(repos).then(setCounts) }
+  useEffect(load, [])
+  const labels: [ClearKind, string][] = [['events', 'Calendar events'], ['tasks', 'Tasks'], ['notes', 'Notes'], ['goals', 'Goals']]
+  const picked = labels.filter(([k]) => on[k]).map(([k]) => k)
+  const total = counts ? picked.reduce((n, k) => n + counts[k], 0) : 0
+  const go = async () => {
+    if (!picked.length || !total) return
+    if (await askConfirm('Export a backup first? Everything stays in Recently deleted for 30 days either way.', 'Export first')) await exportBackup()
+    const t = await askText(`This removes ${total} item${total === 1 ? '' : 's'}. Files, PDFs and settings are not touched. Type CLEAR to continue.`, '', 'Clear')
+    if (t !== 'CLEAR') { setMsg('Nothing was removed'); return }
+    await clearData(repos, picked)
+    setMsg(`Removed ${total}. You can restore them from Recently deleted.`); setOn({ events: false, tasks: false, notes: false, goals: false }); load()
+  }
+  return <>{labels.map(([k, l]) => <Row key={k} label={l} hint={counts ? `${counts[k]} now` : ''}><input type="checkbox" checked={on[k]} onChange={e => setOn({ ...on, [k]: e.target.checked })} /></Row>)}
+    <Row label="Clear selected" hint={picked.length ? `${total} will be removed` : 'Pick what to clear'}><button className="btn sm danger" disabled={!total} onClick={go}>Clear data</button></Row>
+    {msg && <Row label="Result"><span className="muted">{msg}</span></Row>}</>
+}
+
 export function SettingsView() {
   const [sec, setSec] = useState<string>(() => get('voxel-settings-sec', 'general'))
   const go = (id: string) => { setSec(id); try { localStorage.setItem('voxel-settings-sec', id) } catch { /* ignore */ } }
@@ -113,6 +138,7 @@ export function SettingsView() {
     data: <>
       <Group title="Automatic snapshots"><Snapshots /></Group>
       <Group title="Recently deleted"><Trash /></Group>
+      <Group title="Clear data"><ClearData /></Group>
       <Group title="Backup"><Row label="Export" hint="Everything as one file you can keep"><button className="btn sm" onClick={async () => { const r = await exportBackup(); setMsg(`Exported ${r.count} items`) }}>Export</button></Row>
         <Row label="Import" hint="Merge a backup into this device"><button className="btn sm" onClick={() => file.current?.click()}>Choose file</button></Row>
         {msg && <Row label="Result"><span className="muted">{msg}</span></Row>}</Group>
