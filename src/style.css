@@ -1528,4 +1528,4 @@ html,body{overscroll-behavior:none}
 body:has(.rd.fs) .titlebar,body:has(.rd.fs) .sbtoggle{display:none!important}
 .rd.fs,.rd.fs *{-webkit-app-region:no-drag}
 
-.pdf.inv .phl{mix-blend-mode:screen;opacity:.5}
+.pdf.inv .phl{mix-blend-mode:screen;opacity:.8}

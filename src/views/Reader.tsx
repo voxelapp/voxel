@@ -34,7 +34,7 @@ export function Reader() {
   useEffect(() => { root.current?.focus(); }, [])
   useEffect(() => { if (id && files.length && !f) close() }, [id, files.length, !!f])
   // the reader is a full-window layer: any navigation (logo, sidebar, Ctrl+K, settings) must close it, or it covers the page that opened
-  useEffect(() => { const v0 = useUI.getState().view; return useUI.subscribe(st => { if (st.view !== v0) close() }) }, [close])
+  useEffect(() => { const v0 = useUI.getState().view; return useUI.subscribe(st => { if (st.view !== v0 && st.reader) close() }) }, [close])
   if (!f) return null
   const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
   return <div className={'rd' + (fs ? ' fs' : '') + (fs && show ? ' show' : '')} ref={root} tabIndex={-1} role="region" aria-label={'Reading ' + f.name}>
