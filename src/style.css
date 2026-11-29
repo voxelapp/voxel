@@ -276,7 +276,7 @@ kbd{font:500 10.5px var(--ui);background:var(--raised);border-radius:4px;padding
 }
 :root[data-theme=dark] ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);background-clip:padding-box}
 :root[data-theme=dark] .brand img{filter:invert(1)}
-.pdf.inv .pdf-page{filter:invert(.92) hue-rotate(180deg)}
+.pdf.inv .pdf-page canvas{filter:invert(.92) hue-rotate(180deg)}
 :root[data-theme=dark] .btn.primary kbd{background:rgba(0,0,0,.1);color:#3a3d48}
 
 /* calendar */
@@ -1374,6 +1374,9 @@ body,html{background:var(--bg)}
 .phl{opacity:.38;mix-blend-mode:multiply}.ptxt{font-family:var(--ui);user-select:none}
 .psel{fill:none;stroke:var(--accent);stroke-width:1;stroke-dasharray:3 2}.pmarq{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent);stroke-width:.8;stroke-dasharray:3 2}
 .tlayer{user-select:text;-webkit-user-select:text;position:absolute;inset:0;overflow:hidden;line-height:1;pointer-events:none;opacity:1;text-size-adjust:none}.tlayer.on{pointer-events:auto}
+.tlayer{--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.tlayer>:not(.markedContent),.tlayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.tlayer .markedContent{display:contents}
 .tlayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
 .tlayer ::selection{background:rgba(79,107,255,.28)}
 .pcap{position:absolute;inset:0;z-index:3;cursor:crosshair}.pcap.t-text{cursor:text}.pcap.t-select{cursor:default}.pcap.t-erase{cursor:cell}
@@ -1524,3 +1527,5 @@ html,body{overscroll-behavior:none}
 /* in-app full screen: the window title bar (a native drag region) goes away entirely so nothing can start a window drag under the reader */
 body:has(.rd.fs) .titlebar,body:has(.rd.fs) .sbtoggle{display:none!important}
 .rd.fs,.rd.fs *{-webkit-app-region:no-drag}
+
+.pdf.inv .phl{mix-blend-mode:screen;opacity:.5}
