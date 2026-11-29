@@ -24,6 +24,47 @@ async fn check_loop(app: tauri::AppHandle) {
     }
 }
 
+#[cfg(desktop)]
+#[derive(serde::Serialize)]
+struct UpdInfo { version: String, notes: Option<String> }
+
+#[cfg(desktop)]
+#[tauri::command]
+async fn update_check(app: tauri::AppHandle) -> Result<Option<UpdInfo>, String> {
+    if let Some(p) = app.try_state::<Pending>() {
+        if let Some((u, _)) = p.lock().unwrap().as_ref() {
+            return Ok(Some(UpdInfo { version: u.version.clone(), notes: u.body.clone() }));
+        }
+    }
+    let updater = app.updater().map_err(|e| e.to_string())?;
+    match updater.check().await.map_err(|e| e.to_string())? {
+        None => Ok(None),
+        Some(u) => {
+            let bytes = u.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+            let info = UpdInfo { version: u.version.clone(), notes: u.body.clone() };
+            if let Some(p) = app.try_state::<Pending>() { *p.lock().unwrap() = Some((u, bytes)); }
+            Ok(Some(info))
+        }
+    }
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn update_install(app: tauri::AppHandle) -> Result<(), String> {
+    let taken = app.try_state::<Pending>().and_then(|p| p.lock().unwrap().take());
+    match taken {
+        None => Err("No update is ready".into()),
+        Some((u, bytes)) => { u.install(bytes).map_err(|e| e.to_string())?; app.restart() }
+    }
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+async fn update_check() -> Result<Option<()>, String> { Ok(None) }
+#[cfg(not(desktop))]
+#[tauri::command]
+fn update_install() -> Result<(), String> { Err("Not supported".into()) }
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut b = tauri::Builder::default();
@@ -51,7 +92,7 @@ pub fn run() {
         b = b.plugin(tauri_plugin_blocker::init());
     }
     let app = b
-        .invoke_handler(tauri::generate_handler![drive::drive_status, drive::drive_connect, drive::drive_token, drive::drive_disconnect])
+        .invoke_handler(tauri::generate_handler![update_check, update_install, drive::drive_status, drive::drive_connect, drive::drive_token, drive::drive_disconnect])
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())

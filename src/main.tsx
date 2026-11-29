@@ -30,6 +30,7 @@ import { useReminders } from './data/reminders'
 import { useEvents } from './data/events'
 import { TimerChip, StopSummary } from './ui/FocusBits'
 import { About } from './ui/About'
+import { UpdateBar } from './ui/UpdateBar'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
 import { addFiles } from './data/files'
@@ -123,7 +124,7 @@ function App() {
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}
-      <SyncDialog /><About /><AskHost />
+      <SyncDialog /><About /><UpdateBar /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}
