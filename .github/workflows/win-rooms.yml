@@ -1,0 +1,38 @@
+name: Windows rooms
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'release tag, blank for latest', required: false, default: '' }
+jobs:
+  smoke:
+    runs-on: windows-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install the released app
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag }}"
+          if (-not $tag) { $tag = (gh release view --repo voxelapp/voxel --json tagName -q .tagName) }
+          "tag $tag"
+          gh release download $tag --repo voxelapp/voxel --pattern '*x64-setup.exe' --dir inst
+          $f = Get-ChildItem inst/*.exe | Select-Object -First 1
+          Start-Process $f.FullName -ArgumentList '/S' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Voxel*","$env:LOCALAPPDATA\Programs\Voxel*" -ErrorAction SilentlyContinue | Select-Object FullName
+      - run: npm install --no-audit --no-fund puppeteer-core
+      - name: Drive the real app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory shots -Force | Out-Null
+          $exe = Get-ChildItem "$env:LOCALAPPDATA" -Recurse -Filter 'voxel*.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'uninst' } | Select-Object -First 1
+          "exe $($exe.FullName)"
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          foreach ($root in 'HKCU:','HKLM:') { $k="$root\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"; New-Item -Path $k -Force | Out-Null; foreach ($nm in '*','voxel.exe') { New-ItemProperty -Path $k -Name $nm -Value '--remote-debugging-port=9222 --remote-allow-origins=*' -PropertyType String -Force | Out-Null } }
+          Start-Process $exe.FullName
+          Start-Sleep -Seconds 12
+          node ci/rooms.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rooms-shots, path: shots }
