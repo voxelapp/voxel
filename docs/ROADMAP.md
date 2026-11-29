@@ -37,3 +37,18 @@ Order is priority. Update this file in every push that ships or reorders work.
 - Templates and PDF export: shipped in 0.1.5.
 - Test tracker: upcoming/past split, per-subject marks, question paper attachments, insights. Shipped in 0.1.6.
 Home Exams card now also lists upcoming tracker tests (each opens Tests).
+
+## Semantic recall (spec)
+- Extract text from every imported PDF per page (pdf.js), chunk by passage, embed locally, index stored on the device next to the library (never uploaded).
+- Search shows a snippet with file and page number. Click opens the reader on that page with the matched passage highlighted.
+- Meaning-based and typo tolerant: "adjoin" or "adjugate" finds "adjoint of a matrix".
+- Ask Voxel answers from these passages and cites file and page.
+- Limits: scanned PDFs without a text layer need on-device OCR (later step); large files index in the background.
+- Hardware tiers (detected at first run, shown in Settings with a manual override, opt-in download, free models only):
+  - Off: under 8 GB RAM or very old CPU. No model, no background indexing. Keyword search stays. Settings says why.
+  - Small: 8 GB RAM, no usable GPU. Quantised MiniLM-class multilingual model (about 25 to 120 MB download, under 300 MB RAM).
+  - Standard: 12 GB+ RAM or a GPU with 4 GB+ VRAM. e5-small / bge-small class (about 120 MB download).
+  - Large: 16 GB+ RAM and a GPU with 6 GB+ VRAM. bge-m3 class, better on typos and mixed language (about 600 MB quantised download).
+  Exact sizes are checked against the model cards when the work starts.
+- Android never runs a model. The index is built on the PC and synced as a file to the user's own storage (his Drive app folder or direct device sync). The phone searches that index; queries are embedded by a tiny lookup of the stored vectors plus keyword match. PC off or no model: the phone keeps the last synced index and falls back to keyword search for new files.
+- XL tier (GPU with 8 GB+ VRAM and 16 GB+ RAM): Qwen3-Embedding-4B (Apache 2.0, 100+ languages, 32k context, MTEB multilingual leaderboard family, https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF), Q4_K_M quantised, about 2.5 GB download and about 3.5 GB VRAM. Optional Qwen3-Reranker-0.6B on the top 20 results (https://huggingface.co/Qwen/Qwen3-Reranker-0.6B). Qwen3-Embedding-8B is not used: it needs more than 8 GB VRAM once quantised plus overhead. Opt-in download, GPU first, CPU fallback. Exact sizes re-checked at build.

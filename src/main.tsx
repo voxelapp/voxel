@@ -112,7 +112,7 @@ function App() {
   }, [])
   const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
   const nav = useNavState(); useEffect(() => { startNav(); installNavKeys() }, [])
-  const toggleSb = () => { if (useUI.getState().reader) { window.dispatchEvent(new Event('vx-pdfside')); return } toggleSbApp() }
+  const toggleSb = () => toggleSbApp()
   const toggleSbApp = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   const [welcome, setWelcome] = useState(needsWelcome), [tour, setTour] = useState(false)
@@ -129,7 +129,7 @@ function App() {
   return (
     <DataCtx.Provider value={data}>
       <button className="sbtoggle" title="Toggle sidebar (Ctrl+B)" onClick={toggleSb}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg></button><div className="navbtns"><button aria-label="Back" title="Back (Alt+Left)" disabled={!nav.canBack} onClick={navBack}><ArrowLeft size={15} /></button><button aria-label="Forward" title="Forward (Alt+Right)" disabled={!nav.canForward} onClick={navForward}><ArrowRight size={15} /></button></div>
-      {frameless && <div className="titlebar"><button className="tbbrand" aria-label="Settings" title="Settings" onClick={() => useUI.getState().go("settings")}><Wordmark size={14} /></button><div className="tbdrag" data-tauri-drag-region /><button className="tbsearch" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}><Search size={13} />Search<kbd>Ctrl K</kbd></button>{(window as any).slate?.tauri && <WinButtons />}</div>}
+      {frameless && <div className="titlebar"><button className="tbbrand" aria-label="Settings" title="Settings" onClick={() => { useUI.getState().closeReader(); useUI.getState().go("settings") }}><Wordmark size={14} /></button><div className="tbdrag" data-tauri-drag-region /><button className="tbsearch" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}><Search size={13} />Search<kbd>Ctrl K</kbd></button>{(window as any).slate?.tauri && <WinButtons />}</div>}
       <div className={"app" + (nosb ? " nosb" : "") + (zen && (view === 'notes' || view === 'tasks') && sel ? " zen" : "")}>
         <Sidebar />
         <main className="main">

@@ -31,7 +31,7 @@ function printHtml(html: string): Promise<{ ok: boolean; error?: string }> {
 
 if (inTauri && !(window as any).slate) {
   ;(window as any).slate = {
-    frameless: true,
+    frameless: !/Android/i.test(navigator.userAgent),
     tauri: true,
     chrome: () => {},
     pdf: (html: string) => printHtml(html),

@@ -1553,3 +1553,6 @@ html:not(.has-tb) .navbtns{left:254px;top:10px}html:not(.has-tb) .sbtoggle{top:1
 
 .has-tb .rd.fs{top:0}
 .pdf.inv .pth canvas{filter:invert(.92) hue-rotate(180deg);background:#111}
+.rd:not(.fs){left:244px;transition:left .22s cubic-bezier(.2,.7,.2,1)}
+html:has(.app.nosb) .rd:not(.fs){left:0}
+.app.zen~.rd:not(.fs){left:0}
