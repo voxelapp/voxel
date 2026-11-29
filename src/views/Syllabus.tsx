@@ -14,7 +14,7 @@ export function SyllabusView() {
   const [adding, setAdding] = useState(false)
   return (
     <div className="view">
-      <header className="head"><div><h1>Syllabus</h1><div className="sub">{wing.name} · tap a dot to move a topic from not started, to learning, to confident</div></div>
+      <header className="head"><div><h1>Goals</h1><div className="sub">{wing.name} · tap a dot to move a topic from not started, to learning, to confident</div></div>
         <div className="act"><button className="btn primary" onClick={() => setAdding(true)}><Plus size={14} />Add syllabus</button></div></header>
       <div className="scroll"><div className="syl">
         {list.length > 0 && <GoalRings subs={list.map(i => ({ id: i.id, title: i.title, sections: sectionsOf(i), color: wings.find(w => w.id === i.wingId)?.color }))} />}

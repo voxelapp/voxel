@@ -58,3 +58,5 @@ Subjects replaced spaces as containers. Every item keeps an optional subject (th
 
 ## No demo data by default
 A fresh install starts empty with one plain space. Sample content is only added when the user turns it on in onboarding, and profiles that never opted in have it removed once.
+
+| 2026-11 | Study-style parts (Goals, Tests, Cards, Focus) are optional switches | Voxel is for any age and use. New profiles start with them off and pick a Student, Work or Personal template in onboarding. Existing profiles keep everything on. Settings, About, "Parts of Voxel" flips each one; disabled views leave the sidebar, palette, Ctrl+number shortcuts and tour, and redirect to Home. "Subjects" became "Spaces" and "Syllabus" became "Goals" in the UI. |

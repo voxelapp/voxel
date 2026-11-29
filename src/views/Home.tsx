@@ -12,11 +12,12 @@ import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts, blocksThisWeek, weekGoal, setWeekGoal } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
 import { GoalRings } from '../ui/GoalRings'
+import { useFeatures } from '../data/features'
 import { askConfirm, askText } from '../ui/Ask'
 import { CheckSquare, FileText } from 'lucide-react'
 
 export function Home() {
-  const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const w = useWeek(); const [q, setQ] = useState('')
+  const { items, wing, wings, repos, capture } = useData(); const { go } = useUI(); const ft = useFeatures(); const w = useWeek(); const [q, setQ] = useState('')
   const { events, cals } = useEvents(); const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime()
   const syls = items.filter(i => isSyllabus(i) && inScope(i.wingId, wing.id)).map(i => ({ i, c: counts(sectionsOf(i)) }))
   const nowT = Date.now()
@@ -44,7 +45,7 @@ export function Home() {
         <div>
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
-          {syls.length > 0 && <section className="sec"><header><span className="eyebrow">Progress</span><a onClick={() => go('syllabus')}>Open syllabus</a></header>
+          {ft.goals && syls.length > 0 && <section className="sec"><header><span className="eyebrow">Progress</span><a onClick={() => go('syllabus')}>Open goals</a></header>
             <GoalRings subs={syls.map(({ i }) => ({ id: i.id, title: i.title, sections: sectionsOf(i), color: wings.find(w => w.id === i.wingId)?.color }))} onPick={() => go('syllabus')} /></section>}
           <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
             {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
@@ -62,15 +63,15 @@ export function Home() {
             {!notes.length && <Empty icon={<FileText size={18} />} title="No notes yet" hint="Capture a thought with Ctrl N." />}</section>
         </div>
         <aside>
-          {exams.length > 0 && <section className="side-card"><span className="eyebrow">Exams</span><a className="cardgo" onClick={() => go('calendar')}>Calendar</a>
+          {ft.tests && exams.length > 0 && <section className="side-card"><span className="eyebrow">Exams</span><a className="cardgo" onClick={() => go('calendar')}>Calendar</a>
             <div className="exams">{exams.map(x => <button key={x.id} className={'exam' + (x.days <= 3 ? ' soon' : '')} onClick={() => go(x.to)}><div className="et"><b>{x.title}</b><span>{new Date(x.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span></div><em>{daysText(x.days)}</em></button>)}</div></section>}
-          {syls.length > 0 && <section className="side-card"><span className="eyebrow">Syllabus</span><a className="cardgo" onClick={() => go('syllabus')}>Open</a>
+          {ft.goals && syls.length > 0 && <section className="side-card"><span className="eyebrow">Goals</span><a className="cardgo" onClick={() => go('syllabus')}>Open</a>
             <div className="exams">{syls.map(({ i, c }) => <button key={i.id} className="exam" onClick={() => go('syllabus')}><div className="et"><b>{i.title}</b><span>{c.done} of {c.n} topics confident</span></div><em>{c.pct}%</em></button>)}</div></section>}
-          {syls.length > 0 && <section className="side-card"><span className="eyebrow">Weekly goal</span><a className="cardgo" onClick={async () => { const v = await askText('Blocks to place this week', String(goal)); const n = parseInt(v || '', 10); if (n > 0) { setWeekGoal(n); setGoal(weekGoal()) } }}>Edit</a>
+          {ft.goals && syls.length > 0 && <section className="side-card"><span className="eyebrow">Weekly goal</span><a className="cardgo" onClick={async () => { const v = await askText('Blocks to place this week', String(goal)); const n = parseInt(v || '', 10); if (n > 0) { setWeekGoal(n); setGoal(weekGoal()) } }}>Edit</a>
             <div className="wgoal"><b>{placed}</b><span> of {goal} blocks placed</span></div><div className="wgbar"><i style={{ width: Math.min(100, Math.round(placed / goal * 100)) + '%' }} /></div></section>}
-          <section className="side-card"><span className="eyebrow">This week</span><a className="cardgo" onClick={() => go('focus')}>Focus</a>
+          {ft.focus && <section className="side-card"><span className="eyebrow">This week</span><a className="cardgo" onClick={() => go('focus')}>Focus</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.today)}</b><span>Today</span></button><button className="fact" onClick={() => go('focus')}><b>{fmtH(w.week)}</b><span>7 days</span></button><button className="fact" onClick={() => go('focus')}><b>{w.streak}d</b><span>Streak</span></button></div>
-            <div className="week">{w.days.map((d, i) => <button key={i} onClick={() => go('focus')} title={new Date(d.a).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + ' · ' + fmtH(d.v)} className={'wd' + (d.a === w.todayStart ? ' now' : '')}><span>{'SMTWTFS'[new Date(d.a).getDay()]}</span><div className="bar"><i style={{ height: Math.max(3, (d.v / maxd) * 36) }} /></div><b>{new Date(d.a).getDate()}</b></button>)}</div></section>
+            <div className="week">{w.days.map((d, i) => <button key={i} onClick={() => go('focus')} title={new Date(d.a).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + ' · ' + fmtH(d.v)} className={'wd' + (d.a === w.todayStart ? ' now' : '')}><span>{'SMTWTFS'[new Date(d.a).getDay()]}</span><div className="bar"><i style={{ height: Math.max(3, (d.v / maxd) * 36) }} /></div><b>{new Date(d.a).getDate()}</b></button>)}</div></section>}
           <section className="side-card"><span className="eyebrow">Tasks</span><a className="cardgo" onClick={() => useUI.getState().goTasks('all')}>All tasks</a>
             <div className="facts" style={{ marginTop: 12 }}><button className="fact" onClick={() => useUI.getState().goTasks('all')}><b>{open.length}</b><span>Open</span></button><button className="fact" onClick={() => useUI.getState().goTasks('today')}><b>{today}</b><span>Due today</span></button><button className="fact" onClick={() => useUI.getState().goTasks('overdue')}><b style={overdue ? { color: 'var(--danger)' } : undefined}>{overdue}</b><span>Overdue</span></button></div></section>
           {pinned.length > 0 && <section className="side-card"><span className="eyebrow">Pinned</span>{pinned.map(n => <div key={n.id} className="row" style={{ padding: '10px 0', borderBottom: 0 }} onClick={() => useUI.getState().open(n.id)}><Pin size={14} color="var(--ink-3)" /><div className="tx"><div className="tt">{n.title}</div></div></div>)}</section>}
