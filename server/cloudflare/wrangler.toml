@@ -5,7 +5,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "voxel-sync"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "2cdaf05d-29b9-4410-af7f-71065a0edaa3"
 
 [vars]
 # Set to "1" to let anyone create a token at POST /v1/register. Leave "0" for a private server.
