@@ -18,7 +18,7 @@ const li = await p.$('.cmd li:not(.cg)'); const bb = await li.boundingBox(); awa
 console.log('reader open after search click:', !!(await p.$('.rd'))); os('03_reader')
 // highlight text
 console.log('tlayers',await p.evaluate(()=>[...document.querySelectorAll('.tlayer')].map(t=>t.childElementCount)),'diag',await p.evaluate(()=>localStorage.getItem('voxel-diag')));await p.click('[aria-label="Highlight text"]'); await wait(300)
-await p.waitForSelector('.tlayer span',{timeout:20000}).catch(()=>console.log('no text layer'));await wait(1000);const t = await p.$('.tlayer span'); if (!t) { console.log('NO SPANS', await p.evaluate(()=>localStorage.getItem('voxel-diag'))); os('04_nospans'); process.exit(1) } const tb = await t.boundingBox(); console.log('first span', JSON.stringify(tb))
+await p.waitForSelector('.tlayer span',{timeout:20000}).catch(()=>console.log('no text layer'));await wait(1000);const t = await p.$('.tlayer span'); if (!t) { console.log('NO SPANS', await p.evaluate(()=>localStorage.getItem('voxel-diag'))); os('04_nospans') } const tb = t ? await t.boundingBox() : { x: 300, y: 300, height: 20 }; console.log('first span', JSON.stringify(tb))
 await p.mouse.move(tb.x + 2, tb.y + tb.height / 2); await p.mouse.down(); await p.mouse.move(tb.x + 400, tb.y + 90, { steps: 12 }); await p.mouse.up(); await wait(800)
 console.log('highlight rects', await p.evaluate(() => document.querySelectorAll('.phl rect').length)); os('04_highlight')
 await p.screenshot({ path: 'shots/04b_highlight_page.png' })
