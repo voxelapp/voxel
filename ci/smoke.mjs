@@ -29,7 +29,7 @@ await p.evaluate(() => { window.__mv = []; addEventListener('pointermove', e => 
 await p.click('[aria-label="Full screen"]'); await wait(1500); os('05_fullscreen')
 for (const [x, y] of [[300, 300], [600, 420], [150, 200], [700, 3], [500, 500]]) { try { console.log(execSync(`powershell -NoProfile -File ci/move.ps1 ${x} ${y}`).toString().trim()) } catch (e) { console.log('move fail') } await wait(500); os('05m_' + x) }
 console.log('REAL OS mouse events seen by page:', JSON.stringify(await p.evaluate(() => window.__mv.slice(-12))))
-console.log('hdr state after os moves', await p.evaluate(() => document.querySelector('.rd')?.className))
+console.log('titlebar display in fs:', await p.evaluate(() => getComputedStyle(document.querySelector('.titlebar')).display));console.log('hdr state after os moves', await p.evaluate(() => document.querySelector('.rd')?.className))
 console.log('fs class', await p.evaluate(() => document.querySelector('.rd')?.className))
 await p.mouse.move(500, 400); await wait(500); os('06_fs_move'); await p.mouse.move(500, 2); await wait(600); os('07_fs_top')
 await p.keyboard.press('Escape'); await wait(1200); os('08_after_esc')
