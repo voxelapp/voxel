@@ -18,6 +18,7 @@ export function Reader() {
   }
   const toggleFs = () => setFull(!fsRef.current)
   // browser-driven exits (Esc in a plain browser) keep our state in sync
+  useEffect(() => { const rel = () => { const a = document.activeElement as HTMLElement | null; if (fsRef.current === false) a?.blur?.() }; return () => rel() }, [])
   useEffect(() => { const c = () => { if (!inTauri && !document.fullscreenElement && fsRef.current) { fsRef.current = false; setFs(false); setShow(false) } }; document.addEventListener('fullscreenchange', c); return () => document.removeEventListener('fullscreenchange', c) }, [])
   // header reveal from pointer position only, never from CSS hover, so the cursor and the header can't trap each other
   useEffect(() => {
@@ -39,6 +40,8 @@ export function Reader() {
   }, [close])
   useEffect(() => { root.current?.focus(); return () => { if (fsRef.current) { fsRef.current = false; if (inTauri) winCtl().fullscreen(false); else if (document.fullscreenElement) document.exitFullscreen?.() } } }, [])
   useEffect(() => { if (id && files.length && !f) close() }, [id, files.length, !!f])
+  // the reader is a full-window layer: any navigation (logo, sidebar, Ctrl+K, settings) must close it, or it covers the page that opened
+  useEffect(() => { const v0 = useUI.getState().view; return useUI.subscribe(st => { if (st.view !== v0) close() }) }, [close])
   if (!f) return null
   const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
   return <div className={'rd' + (fs ? ' fs' : '') + (fs && show ? ' show' : '')} ref={root} tabIndex={-1} role="region" aria-label={'Reading ' + f.name}>

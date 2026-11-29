@@ -1,3 +1,4 @@
+import { mergeLines, R } from '../data/hlrects'
 import { setPending } from '../data/flush'
 import { useUI } from '../store'
 import { diag } from '../data/diag'
@@ -123,7 +124,7 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
           if (!done && !dead) {
             done = true; const dpr = window.devicePixelRatio || 1, v = pg.getViewport({ scale: scale * dpr }); const c = cv.current!; c.width = v.width; c.height = v.height
             task = pg.render({ canvas: c, viewport: v }); task.promise.catch(() => {})
-            const el = tl.current; if (el) { el.replaceChildren(); el.style.setProperty('--total-scale-factor', String(scale)); const layer = new pdfjs.TextLayer({ textContentSource: pg.streamTextContent(), container: el, viewport: pg.getViewport({ scale }) }); layer.render().catch(() => {}) }
+            const el = tl.current; if (el) { el.replaceChildren(); el.style.setProperty('--total-scale-factor', String(scale)); const layer = new pdfjs.TextLayer({ textContentSource: pg.streamTextContent(), container: el, viewport: pg.getViewport({ scale }) }); layer.render().then(() => diag('pdf', 'text layer ' + el.childElementCount + ' nodes')).catch(e => diag('error', 'text layer failed: ' + String(e))) }
           }
         }
       }, { root: root.current, rootMargin: '600px 0px', threshold: [0, .3] })
@@ -139,7 +140,7 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
     if (!textTool) return; const s = window.getSelection(); if (!s || s.isCollapsed || !ref.current) return
     const pr = ref.current.getBoundingClientRect(); const k = pw / pr.width; const rects: number[][] = []
     for (const r of Array.from(s.getRangeAt(0).getClientRects())) { if (r.width < 2 || r.height < 2) continue; rects.push([(r.left - pr.left) * k, (r.top - pr.top) * k, r.width * k, r.height * k]) }
-    s.removeAllRanges(); if (rects.length) ed.add({ id: nid(), t: ed.tool as 'hlt' | 'ul', p: n, c: ed.color, w: 1, rects })
+    s.removeAllRanges(); const merged = mergeLines(rects as R[]); if (merged.length) ed.add({ id: nid(), t: ed.tool as 'hlt' | 'ul', p: n, c: ed.color, w: 1, rects: merged })
   }
   return <div ref={ref} data-pg={n} className={'pdf-page' + (ed.tool !== 'pan' && !textTool ? ' drawing' : '')} style={{ width: w, height: h }}>
     <canvas ref={cv} style={{ width: w, height: h }} />
