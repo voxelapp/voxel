@@ -13,6 +13,8 @@ import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts, blocksThisWeek, weekGoal, setWeekGoal } from '../data/syllabus'
 import { Empty } from '../ui/Empty'
 import { GoalRings } from '../ui/GoalRings'
+import { Rings } from '../ui/Rings'
+import { get } from '../data/prefs'
 import { useFeatures } from '../data/features'
 import { askConfirm, askText } from '../ui/Ask'
 import { CheckSquare, FileText } from 'lucide-react'
@@ -46,6 +48,13 @@ export function Home() {
         <div>
           <div className="quick"><input className="field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && quick()} placeholder="Add a task and press Enter" aria-label="Quick task" />
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
+          {(() => { const doneToday = mine.filter(i => i.type === 'task' && i.status === 'done' && i.updatedAt >= t0).length, totalT = doneToday + open.filter(t => !t.dueAt || t.dueAt < t0 + 86400000).length
+            const planned = events.filter(e => !e.allDay && !e.deletedAt && e.start >= t0 && e.start < t0 + 86400000).reduce((n, e) => n + (e.end - e.start) / 60000, 0), cap = +get('voxel-cap', '360')
+            const fg = +get('voxel-focusgoal', '120'), fm = Math.round(w.today / 60000)
+            const rows = [{ k: 'Tasks', f: totalT ? doneToday / totalT : 0, color: 'var(--accent)', v: `${doneToday} of ${totalT} done` }, { k: 'Planned', f: planned / cap, color: '#2FA36B', v: `${fmtH(planned * 60000)} of ${fmtH(cap * 60000)}` }, ...(ft.focus ? [{ k: 'Focus', f: fm / fg, color: '#E8743B', v: `${fmtH(fm * 60000)} of ${fmtH(fg * 60000)}` }] : [])]
+            return <section className="sec day-rings"><header><span className="eyebrow">Your day</span><a onClick={() => go('planner')}>Open planner</a></header>
+              <div className="dr"><Rings size={112} rings={rows.map(r => ({ f: r.f, color: r.color.startsWith('var') ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4F6BFF' : r.color, label: r.k }))} />
+                <ul>{rows.map(r => <li key={r.k}><i style={{ background: r.color }} /><b>{r.k}</b><span>{r.v}</span></li>)}</ul></div></section> })()}
           {ft.goals && syls.length > 0 && <section className="sec"><header><span className="eyebrow">Progress</span><a onClick={() => go('syllabus')}>Open goals</a></header>
             <GoalRings subs={syls.map(({ i }) => ({ id: i.id, title: i.title, sections: sectionsOf(i), color: wings.find(w => w.id === i.wingId)?.color }))} onPick={() => go('syllabus')} /></section>}
           <section className="sec"><header><span className="eyebrow">Today</span><a onClick={() => go('calendar')}>Open calendar</a></header>
