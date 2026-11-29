@@ -6,7 +6,7 @@ for (let i = 0; i < 40 && !b; i++) { try { b = await puppeteer.connect({ browser
 if (!b) { os('00_no_cdp'); try { console.log(execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name like \'%webview%\'\\" | Select -First 3 CommandLine | Format-List"').toString().slice(0, 1500)) } catch (e) { console.log('ps fail') } process.exit(1) }
 const pages = await b.pages(); console.log('pages', pages.map(p => p.url()))
 const p = pages.find(x => !x.url().startsWith('devtools')) ?? pages[0]
-const errs = []; p.on('pageerror', e => errs.push(String(e)))
+const errs = []; p.on('pageerror', e => errs.push(String(e.stack||e).slice(0,600)))
 console.log('ua', await p.evaluate(() => navigator.userAgent), 'dpr', await p.evaluate(() => devicePixelRatio))
 await p.evaluate(() => { localStorage.setItem('voxel.welcome', '1'); localStorage.setItem('voxel.tour', '1') })
 const b64 = fs.readFileSync('ci/latex.pdf').toString('base64')
