@@ -63,3 +63,4 @@ footer{max-width:var(--max);margin:0 auto;padding:70px var(--pad) 50px;display:g
 .pair img{aspect-ratio:auto}.tg{top:14px;right:calc(var(--pad) + 14px)}
 .themes img{aspect-ratio:auto}
 .hl{background:linear-gradient(transparent 62%,rgba(79,107,255,.22) 62% 92%,transparent 92%);background-size:0 100%;background-repeat:no-repeat;transition:background-size .9s .3s cubic-bezier(.6,0,.2,1)}.in .hl,.rv.in .hl{background-size:100% 100%}@media(prefers-reduced-motion:reduce){.hl{background-size:100% 100%}}
+.demo{margin-left:0}#try{text-align:left}
