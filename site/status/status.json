@@ -153,14 +153,13 @@
   }
  ],
  "next": [
-  "Android tablet: debug APK on CI, then tablet layout and S Pen (in progress)",
+  "Android tablet: first signed APK is out (0.3.27); next is device feedback, tablet-specific layout polish, Android back button and S Pen testing",
   "Google Drive sync",
   "Exam presets from official sources",
   "Landing stage 3 and screenshot reshoot",
   "Mobile audit",
   "Later: free Windows code signing, web app and store decisions (after the app is polished)",
   "Landing redesign after a wide reference pass (40+ real landing pages studied), real product shots, trust section",
-  "Android tablet app, stylus first (side track)",
   "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
