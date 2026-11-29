@@ -112,7 +112,8 @@ function App() {
   }, [])
   const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
   const nav = useNavState(); useEffect(() => { startNav(); installNavKeys() }, [])
-  const toggleSb = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
+  const toggleSb = () => { if (useUI.getState().reader) { window.dispatchEvent(new Event('vx-pdfside')); return } toggleSbApp() }
+  const toggleSbApp = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   const [welcome, setWelcome] = useState(needsWelcome), [tour, setTour] = useState(false)
   useEffect(() => { if (!welcome && needsTour()) setTour(true) }, [welcome])

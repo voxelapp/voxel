@@ -163,7 +163,7 @@ input[type=checkbox]:checked::after{content:'';width:4px;height:8px;border:solid
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0 4px}
 
 /* overlays */
-.scrim{position:fixed;inset:0;z-index:50;background:rgba(15,19,32,.32);display:grid;justify-items:center;align-content:start;padding-top:12vh;animation:fade .12s ease both}
+.scrim{position:fixed;inset:0;z-index:500;background:rgba(15,19,32,.32);display:grid;justify-items:center;align-content:start;padding-top:12vh;animation:fade .12s ease both}
 .cmd{width:min(620px,92vw);overflow:hidden;animation:pop .16s var(--ease) both;box-shadow:var(--shadow-pop);background:var(--surface);border-radius:10px}
 .cmd-in{width:100%;border:0;border-bottom:1px solid var(--hair);background:transparent;font:450 16px var(--ui);padding:16px 18px;outline:none;color:var(--ink)}
 .cmd ul{list-style:none;margin:0;padding:6px;max-height:46vh;overflow:auto}
@@ -1550,3 +1550,6 @@ html:not(.has-tb) .navbtns{left:254px;top:10px}html:not(.has-tb) .sbtoggle{top:1
 .cmd li{min-height:44px}
 .tlayer ::selection{background:rgba(79,107,255,.35)}
 }
+
+.has-tb .rd.fs{top:0}
+.pdf.inv .pth canvas{filter:invert(.92) hue-rotate(180deg);background:#111}

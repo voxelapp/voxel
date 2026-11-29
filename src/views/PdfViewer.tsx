@@ -5,9 +5,9 @@ import { diag } from '../data/diag'
 import { PdfSide } from './PdfSide'
 import { PanelLeft, Maximize2 as FitIc, StretchHorizontal } from 'lucide-react'
 import { palmReject } from '../data/prefs'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import * as pdfjs from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { ZoomIn, ZoomOut, Loader2, Moon, Sun, MousePointer2, Hand, Pen, Highlighter, Underline, Type, Square, Circle, MoveUpRight, Eraser, Undo2, Redo2, Download, TextSelect } from 'lucide-react'
 import type { FileRec } from '../shared/types'
 import { sharedDb } from '../data/repo'
@@ -33,7 +33,8 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   const [objs, setObjs] = useState<Obj[]>(file.ann?.objs ?? []); const [sel, setSel] = useState<string[]>([])
   const undo = useRef<Obj[][]>([]); const redo = useRef<Obj[][]>([]); const base = useRef<Obj[] | null>(null); const [, tick] = useState(0)
   const penSeen = useRef(0); const [editing, setEditing] = useState<Ed['editing']>(null); const [jump, setJump] = useState('')
-  const [side, setSide] = useState(() => localStorage.getItem('voxel-pdfside') !== '0'); const [aspect, setAspect] = useState(1.294)
+  const [side, setSide] = useState(() => localStorage.getItem('voxel-pdfside') !== '0');
+  useEffect(() => { if (!full) return; const f = () => setSide(v => { localStorage.setItem('voxel-pdfside', v ? '0' : '1'); return !v }); window.addEventListener('vx-pdfside', f); return () => window.removeEventListener('vx-pdfside', f) }, [full]); const [aspect, setAspect] = useState(1.294)
   const saved = useRef<AnnDoc | undefined>(file.ann); const objsRef = useRef(objs); objsRef.current = objs
   // take in annotations that arrive from sync
   useEffect(() => { if (file.ann && file.ann !== saved.current) { saved.current = file.ann; setObjs(file.ann.objs); undo.current = []; redo.current = [] } }, [file.ann])
@@ -75,6 +76,19 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   }, [doc, full, file.id])
   useEffect(() => { if (full && doc) localStorage.setItem('voxel-pg:' + file.id, String(page)) }, [page, full, doc, file.id])
   useEffect(() => { const el = host.current; if (!el) return; const ro = new ResizeObserver(() => setWidth(el.clientWidth - 40)); ro.observe(el); return () => ro.disconnect() }, [])
+  // touchpad pinch arrives as ctrl+wheel: zoom the page around the pointer instead of the whole window
+  const anchor = useRef<{ r: number; x: number; y: number } | null>(null); const zRef = useRef(1); zRef.current = zoom
+  useEffect(() => {
+    const el = host.current; if (!el) return
+    const on = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      const z0 = zRef.current, z1 = Math.max(.3, Math.min(4, +(z0 * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0022))).toFixed(3))); if (z1 === z0) return
+      const b = el.getBoundingClientRect(); anchor.current = { r: z1 / z0, x: e.clientX - b.left, y: e.clientY - b.top }; setFit(null); setZoom(z1)
+    }
+    el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on)
+  }, [doc, err])
+  useLayoutEffect(() => { const a = anchor.current, el = host.current; if (!a || !el) return; anchor.current = null; el.scrollLeft = (el.scrollLeft + a.x) * a.r - a.x; el.scrollTop = (el.scrollTop + a.y) * a.r - a.y }, [zoom])
   const fit = (m: 'w' | 'p') => { const el = host.current; if (!el) return; setFit(m); const bw = el.clientWidth - 40; setZoom(m === 'w' ? 1 : Math.max(.3, Math.min(3, +((el.clientHeight - 40) / (aspect * bw)).toFixed(3)))) }
   useEffect(() => { if (fitMode) fit(fitMode) }, [width, side])
   const goto = (n: number) => { if (!doc) return; const p = Math.max(1, Math.min(doc.numPages, n)); host.current?.querySelector(`[data-pg="${p}"]`)?.scrollIntoView({ block: 'start' }); setPage(p) }
@@ -91,7 +105,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
         <button className="iconbtn" aria-label="Zoom out" onClick={() => { setFit(null); setZoom(z => Math.max(.3, +(z - .15).toFixed(2))) }}><ZoomOut size={16} /></button>
         {full && <><button className={'iconbtn' + (fitMode === 'w' ? ' on' : '')} aria-label="Fit width" title="Fit width" onClick={() => fit('w')}><StretchHorizontal size={16} /></button><button className={'iconbtn' + (fitMode === 'p' ? ' on' : '')} aria-label="Fit page" title="Fit page" onClick={() => fit('p')}><FitIc size={16} /></button></>}
         <button className="btn quiet sm" onClick={() => { setFit(null); setZoom(1) }}>{Math.round(zoom * 100)}%</button>
-        <button className="iconbtn" aria-label="Zoom in" onClick={() => { setFit(null); setZoom(z => Math.min(3, +(z + .15).toFixed(2))) }}><ZoomIn size={16} /></button></div>
+        <button className="iconbtn" aria-label="Zoom in" onClick={() => { setFit(null); setZoom(z => Math.min(4, +(z + .15).toFixed(2))) }}><ZoomIn size={16} /></button></div>
       <div className="ptools" role="toolbar" aria-label="Annotate">
         {T('pan', <Hand size={16} />, 'Read and scroll')}{T('select', <MousePointer2 size={16} />, 'Select area')}<i className="pdiv" />
         {T('pen', <Pen size={16} />, 'Pen')}{T('hl', <Highlighter size={16} />, 'Highlighter')}{T('hlt', <TextSelect size={16} />, 'Highlight text')}{T('ul', <Underline size={16} />, 'Underline text')}<i className="pdiv" />

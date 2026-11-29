@@ -160,3 +160,8 @@ Taken: keep the desktop split layout on a 12.4in landscape tablet (list-detail),
 - Notability, writing with a pen: https://support.gingerlabs.com/en-us/articles/16300204-writing-with-apple-pencil
 - Android large screens, canonical list-detail layouts: https://developer.android.com/develop/adaptive-apps/guides/list-detail , https://developer.android.com/guide/topics/large-screens , https://developer.android.com/develop/ui/views/layout/canonical-layouts
 - Sideloading and Play Protect: https://support.google.com/android/answer/2812853?hl=en , https://www.howtogeek.com/two-ways-to-install-apps-when-google-play-protect-wont-allow-it/
+
+## Reader batch (0.3.28)
+- pdf.js legacy build for browsers without recent JavaScript features: https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions#which-browsers-are-supported
+- Wheel events with ctrlKey carry touchpad pinch in Chromium: https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event
+- Iterator helpers shipped in Chromium 122, Promise.withResolvers in 119 (compat tables): https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator , https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers

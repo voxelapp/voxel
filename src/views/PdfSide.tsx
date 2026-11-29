@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import * as pdfjs from 'pdfjs-dist'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { ChevronRight } from 'lucide-react'
 
 type OItem = { title: string; page: number; depth: number }
