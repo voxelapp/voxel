@@ -151,3 +151,12 @@ Studied how editors and browsers do history navigation. Taken: arrow buttons nex
 - Microsoft Edge, Alt+Left go back, Alt+Right go forward: https://support.microsoft.com/en-us/edge/keyboard-shortcuts-in-microsoft-edge
 - Chrome keyboard shortcuts: https://support.google.com/chrome/answer/157179?hl=en
 - Arc (command bar and shortcut list): https://start.arc.net/command-bar-actions
+
+## Android tablet and S Pen
+Taken: keep the desktop split layout on a 12.4in landscape tablet (list-detail), larger touch targets only on coarse pointers, pen button maps to eraser, hover ring, pressure strokes, touch ignored while the pen is active.
+- Pointer events and pen buttons (buttons bit 2 barrel, bit 32 eraser): https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/buttons , https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events , https://www.w3.org/TR/pointerevents4/
+- Samsung Notes with the S Pen: https://www.samsung.com/us/support/answer/ANS10003634/ ; S Pen Air actions: https://www.samsung.com/us/support/answer/ANS10003221/
+- GoodNotes for Android (layout, toolbar): https://support.goodnotes.com/hc/en-us/articles/7378598719759-Get-Started-With-Goodnotes-for-Android-Windows-and-Web , https://support.goodnotes.com/hc/en-us/articles/8900755183631-Customize-the-toolbar
+- Notability, writing with a pen: https://support.gingerlabs.com/en-us/articles/16300204-writing-with-apple-pencil
+- Android large screens, canonical list-detail layouts: https://developer.android.com/develop/adaptive-apps/guides/list-detail , https://developer.android.com/guide/topics/large-screens , https://developer.android.com/develop/ui/views/layout/canonical-layouts
+- Sideloading and Play Protect: https://support.google.com/android/answer/2812853?hl=en , https://www.howtogeek.com/two-ways-to-install-apps-when-google-play-protect-wont-allow-it/
