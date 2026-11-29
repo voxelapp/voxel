@@ -4,6 +4,7 @@ import { askConfirm } from '../ui/Ask'
 import type { Item } from '../shared/types'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
+import { DriveImport } from '../ui/DriveImport'
 import { BRAND } from '../brand'
 import { useUI } from '../store'
 import { Mark } from '../ui/Mark'
@@ -12,7 +13,7 @@ import { THEMES, getTheme, setTheme } from '../data/theme'
 import { getRem, setRem, notify } from '../data/reminders'
 import { FEATURES, setFeatures, useFeatures } from '../data/features'
 import { canUpdate, checkUpdate, installUpdate, useUpdate } from '../data/updater'
-import { useSync, syncNow } from '../sync/service'
+import { useSync, syncNow, connectDrive, disconnectDrive } from '../sync/service'
 import { exportBackup, importBackup } from '../data/backup'
 import { ACCENTS, get, put } from '../data/prefs'
 import { ago } from '../ctx'
@@ -96,7 +97,10 @@ export function SettingsView() {
       {sy.error && <Row label="Error"><span className="sx-err">{sy.error}</span></Row>}
       <Row label="Server and token" hint="Connect or change your sync server"><button className="btn sm" onClick={() => useUI.getState().setSyncOpen(true)}>Open</button></Row>
       <Row label="Sync now"><button className="btn sm" disabled={!sy.server || sy.phase === 'syncing'} onClick={() => syncNow()}>Sync</button></Row>
-      <Row label="Google Drive" hint="Mirror Drive folders into Files. Not built yet."><span className="sx-soon">Coming</span></Row></Group>,
+      <Row label="Google Drive" hint={sy.reconnect ? 'Google asked you to sign in again. Nothing on this device was lost.' : sy.drive === 'connected' ? 'Connected. Backs up to a Voxel folder in your Drive.' : sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'This build has no Google client set up.' : 'Back up to your Drive and import folders into Files.'}>
+        {sy.drive === 'connected' ? <button className="btn quiet sm" onClick={() => disconnectDrive()}>Disconnect</button> : sy.drive === 'signed-out' ? <button className="btn sm" onClick={() => connectDrive()}>{sy.reconnect ? 'Reconnect' : 'Connect'}</button> : null}</Row>
+      {sy.drive === 'connected' && <div className="sx-di"><DriveImport /></div>}
+      </Group>,
     agents: <Group title="AI agents (MCP)">
       <Row label="Agent tokens" hint="Let an assistant read and edit Voxel through your sync server. Each token has its own access level and can be revoked."><button className="btn sm" onClick={() => useUI.getState().setAgentsOpen(true)}>Manage</button></Row>
       <Row label="Endpoint" hint={sy.server ? sy.server.url.replace(/\/+$/, '') + '/mcp' : 'Connect a sync server first.'}><span /></Row></Group>,
