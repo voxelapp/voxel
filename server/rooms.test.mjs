@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert'
 import { DatabaseSync } from 'node:sqlite'
-import { heartbeat, view, leave, memoryStore, sqliteStore, route, newCode, CODE } from './rooms.js'
+import { heartbeat, say, view, leave, memoryStore, sqliteStore, route, newCode, CODE } from './rooms.js'
 for (const [name, mk] of [['memory', () => memoryStore()], ['sqlite', () => sqliteStore(new DatabaseSync(':memory:'))]]) {
   test('two clients see each other (' + name + ')', async () => {
     const st = mk(), T = 1_000_000_000, code = newCode()
@@ -13,6 +13,19 @@ for (const [name, mk] of [['memory', () => memoryStore()], ['sqlite', () => sqli
     const sam = r.body.members.find(m => m.nick === 'Sam'); assert.equal(sam.el, 100_000); assert.equal(sam.status, 'studying'); assert.equal(sam.today, 3_600_000); assert.equal(sam.goal, 180)
     const later = await view(st, code, T + 125_000); assert.equal(later.members.find(m => m.nick === 'Sam').online, false); assert.equal(later.members.find(m => m.nick === 'Alex').online, true)
     await leave(st, code, a.id); assert.equal((await view(st, code, T + 55_000)).members.length, 1)
+  })
+  test('room chat (' + name + ')', async () => {
+    const st = mk(), code = 'ABCDEF', T = 5_000_000
+    const a = { id: 'aaaaaaaa1', nick: 'Sam' }, b = { id: 'bbbbbbbb1', nick: 'Alex' }
+    await heartbeat(st, code, a, T); await heartbeat(st, code, b, T)
+    assert.equal((await say(st, code, { id: 'zzzzzzzz1', nick: 'X', text: 'hi' }, T)).code, 403)
+    assert.equal((await say(st, code, { ...a, text: '   ' }, T)).code, 400)
+    const r1 = await say(st, code, { ...a, text: 'hello <b>there</b>' }, T + 1000); assert.equal(r1.code, 200); assert.equal(r1.body.msgs.length, 1); assert.equal(r1.body.msgs[0].text, 'hello bthere/b')
+    assert.equal((await say(st, code, { ...a, text: 'again' }, T + 1200)).code, 429)
+    await say(st, code, { ...b, text: 'yo' }, T + 3000)
+    const h = await heartbeat(st, code, { ...b, since: r1.body.msgs[0].id }, T + 4000); assert.equal(h.body.msgs.length, 1); assert.equal(h.body.msgs[0].nick, 'Alex')
+    const all = await heartbeat(st, code, { ...b, since: 0 }, T + 5000); assert.equal(all.body.msgs.length, 2)
+    assert.equal((await say(st, code, { ...a, text: 'x'.repeat(900) }, T + 9000)).body.msgs.at(-1).text.length, 500)
   })
   test('validation and room limit (' + name + ')', async () => {
     const st = mk(), code = 'ABCDEF'
