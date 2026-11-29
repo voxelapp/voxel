@@ -1,7 +1,9 @@
 import puppeteer from 'puppeteer-core'; import fs from 'fs'; import { execSync } from 'child_process'
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const os = n => { try { execSync(`powershell -NoProfile -File ci/shot.ps1 ${n}`) } catch (e) { console.log('osshot fail', n) } }
-const b = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null })
+let b
+for (let i = 0; i < 40 && !b; i++) { try { b = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null }) } catch { await wait(2000) } }
+if (!b) { os('00_no_cdp'); try { console.log(execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name like \'%webview%\'\\" | Select -First 3 CommandLine | Format-List"').toString().slice(0, 1500)) } catch (e) { console.log('ps fail') } process.exit(1) }
 const pages = await b.pages(); console.log('pages', pages.map(p => p.url()))
 const p = pages.find(x => !x.url().startsWith('devtools')) ?? pages[0]
 const errs = []; p.on('pageerror', e => errs.push(String(e)))
