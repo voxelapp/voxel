@@ -29,6 +29,14 @@ jobs:
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null; "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "platforms;android-35" "build-tools;35.0.0"
       - run: echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
       - run: npx tauri android init --ci
+      - name: Window insets, task label and icon check
+        run: |
+          MA=$(find src-tauri/gen/android -name MainActivity.kt | head -1)
+          echo "MainActivity: $MA"
+          cp ci/MainActivity.kt "$MA"
+          M=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          grep -n 'android:icon\|android:roundIcon\|android:label\|android:theme' "$M" || true
+          find src-tauri/gen/android/app/src/main/res -name 'ic_launcher*' | sort | head -30
       - run: |
           if [ "${{ inputs.profile }}" = release ]; then npx tauri android build --apk --target x86_64; else npx tauri android build --apk --debug --target x86_64; fi
       - name: Find APK
