@@ -1,5 +1,6 @@
 #!/bin/bash
 mkdir -p emu-out
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$APK" > emu-out/install.txt 2>&1; cat emu-out/install.txt
 adb shell input keyevent 224; adb shell wm dismiss-keyguard
