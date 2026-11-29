@@ -29,7 +29,7 @@ jobs:
           $exe = Get-ChildItem "$env:LOCALAPPDATA" -Recurse -Filter 'voxel*.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'uninst' } | Select-Object -First 1
           "exe $($exe.FullName)"
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
-          $k='HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item -Path $k -Force | Out-Null; New-ItemProperty -Path $k -Name '*' -Value '--remote-debugging-port=9222 --remote-allow-origins=*' -PropertyType String -Force | Out-Null
+          foreach ($root in 'HKCU:','HKLM:') { $k="$root\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"; New-Item -Path $k -Force | Out-Null; foreach ($nm in '*','voxel.exe') { New-ItemProperty -Path $k -Name $nm -Value '--remote-debugging-port=9222 --remote-allow-origins=*' -PropertyType String -Force | Out-Null } }
           Start-Process $exe.FullName
           Start-Sleep -Seconds 12
           node ci/smoke.mjs
