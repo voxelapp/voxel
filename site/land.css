@@ -84,3 +84,4 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 input,textarea{-webkit-user-select:text;user-select:text}
 .num em{display:inline-block;width:.15em;height:.46em;margin:0 .07em;vertical-align:.1em;background:linear-gradient(var(--blue) 0 .15em,transparent .15em .31em,var(--blue) .31em)}
+.num em{color:transparent;overflow:hidden;text-indent:-9em;white-space:nowrap}
