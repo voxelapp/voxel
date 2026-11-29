@@ -3,7 +3,7 @@ import type { Item } from '../shared/types'
 export type Level = 0 | 1 | 2 // not started, learning, confident
 export interface Topic { id: string; t: string; s: Level; at?: number }
 export interface Section { id: string; name: string; topics: Topic[] }
-export interface SyllabusData { kind: 'syllabus'; sections: Section[]; source?: { name: string; url: string; date: string } }
+export interface SyllabusData { kind: 'syllabus'; examId?: string; sections: Section[]; source?: { name: string; url: string; date: string } }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 export const isSyllabus = (i: Item) => i.type === 'goal' && i.data?.kind === 'syllabus' && !i.deletedAt

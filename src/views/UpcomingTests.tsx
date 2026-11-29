@@ -63,11 +63,16 @@ function Detail({ id, ev, cats, onClose, onShow, onDel, onSeries }: { id: string
     onClose()
   }
   return <div className="dlg-bg" onMouseDown={e => e.target === e.currentTarget && onClose()} onKeyDown={e => e.key === 'Escape' && onClose()}>
-    <div className="dlg ut-d" role="dialog" aria-label="Test details"><div className="syh"><h2>Test details</h2><button className="iconbtn" aria-label="Close" onClick={onClose}><X size={15} /></button></div>
-      <label className="ut-f"><span>Title</span><input className="field" value={title} onChange={e => setTitle(e.target.value)} /></label>
-      <div className="ut-f2"><label className="ut-f"><span>Date</span><input className="field" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
-        <label className="ut-f"><span>Time</span><input className="field" type="time" value={time} onChange={e => setTime(e.target.value)} /></label></div>
-      <label className="ut-f"><span>Category</span><select className="field" value={cur} onChange={e => patchEvent(id, { testCat: e.target.value })}>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-      <div className="dlg-a"><button className="btn sm danger" onClick={onDel}><Trash2 size={13} />Remove</button>{onSeries && <button className="btn sm danger" onClick={onSeries}>Remove all same name</button>}<span style={{ flex: 1 }} /><button className="btn sm" onClick={onShow}><CalendarDays size={13} />Show on calendar</button><button className="btn primary sm" onClick={save}>Save</button></div></div></div>
+    <div className="dlg ut-d" role="dialog" aria-label="Test details">
+      <header className="ut-dh"><h2>Test details</h2><button className="iconbtn" aria-label="Close" onClick={onClose}><X size={16} /></button></header>
+      <div className="ut-db">
+        <label className="ut-f"><span>Title</span><input className="field" value={title} onChange={e => setTitle(e.target.value)} autoFocus /></label>
+        <div className="ut-f2"><label className="ut-f"><span>Date</span><input className="field" type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+          <label className="ut-f"><span>Time</span><input className="field" type="time" value={time} onChange={e => setTime(e.target.value)} /></label></div>
+        <label className="ut-f"><span>Category</span><select className="field" value={cur} onChange={e => patchEvent(id, { testCat: e.target.value })}>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        {onSeries && <button className="linkbtn ut-ser" onClick={onSeries}>Remove every test named "{ev.title}"</button>}
+      </div>
+      <footer className="ut-df"><button className="btn quiet sm ut-rm" onClick={onDel}><Trash2 size={13} />Remove</button><span style={{ flex: 1 }} /><button className="btn sm" onClick={onShow}><CalendarDays size={13} />Show on calendar</button><button className="btn primary sm" onClick={save}>Save</button></footer>
+    </div></div>
 }
 const BUILTIN_NOTE = <p className="muted small ut-note">College entrance, Coaching tests and School exam are built in. Add your own; assign an event to one from its popover in Calendar.</p>
