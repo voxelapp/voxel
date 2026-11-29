@@ -3,15 +3,12 @@
   "version": "0.2.0",
   "description": "A calm second brain for studying",
   "author": "Voxel contributors",
-  "main": "electron/main.cjs",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win --x64",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -27,7 +24,6 @@
     "@types/three": "^0.187.0",
     "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
-    "electron-updater": "^6.8.11",
     "lucide-react": "^1.82.0",
     "marked": "^18.3.0",
     "pdfjs-dist": "^6.5.438",
@@ -43,8 +39,6 @@
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.0",
-    "electron": "^45.5.0",
-    "electron-builder": "^26.18.0",
     "fake-indexeddb": "^6.2.8",
     "rcedit": "^5.0.2",
     "typescript": "^7.0.2",
