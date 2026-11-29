@@ -3,6 +3,9 @@ import { Check, FileText, Play, Plus, Trash2, X } from 'lucide-react'
 import { CalEvent, Cal, Item } from '../shared/types'
 import { addEvent, patchEvent, deleteEvent } from '../data/events'
 import { fmtH } from '../data/time'
+import { Select } from '../ui/Controls'
+import { useData } from '../ctx'
+import { catsOf } from '../data/exams'
 
 export const HOUR = 80
 export const evTop = (start: number, dayT: number) => ((start - dayT) / 3600000) * HOUR
@@ -91,6 +94,7 @@ function Popover({ ev, cals, task, onToggle, onFocus, onClose }: { ev: CalEvent;
     <div className="ev-pop" role="dialog" aria-label="Edit event"><div className="ev-pop-h"><i style={{ background: cals.find(c => c.id === ev.calId)?.color }} /><input autoFocus value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { save(); onClose() } if (e.key === 'Escape') onClose() }} onFocus={e => e.target.select()} /><button className="iconbtn" onClick={() => { save(); onClose() }}><X size={14} /></button></div>
       <div className="ev-pop-r"><span>{new Date(ev.start).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span></div>
       {!ev.allDay && <div className="ev-pop-r"><input type="time" value={toIn(ev.start)} onChange={e => setT('start', e.target.value)} /><span className="muted">to</span><input type="time" value={toIn(ev.end)} onChange={e => setT('end', e.target.value)} /></div>}
+      <div className="ev-pop-r"><span>Test category</span><Select value={ev.testCat ?? ''} onChange={v => patchEvent(ev.id, { testCat: v || null })} options={[{ value: '', label: 'Automatic' }, { value: 'none', label: 'Not a test' }, ...catsOf(useData().items).map(c => ({ value: c.id, label: c.name }))]} label="Test category" /></div>
       <div className="ev-pop-cals">{cals.map(c => <button key={c.id} className={ev.calId === c.id ? 'on' : ''} style={{ ['--c' as any]: c.color }} onClick={() => patchEvent(ev.id, { calId: c.id })}><i />{c.name}</button>)}</div>
       <div className="ev-pop-a">{task && <button className="btn sm" onClick={() => onToggle(task)}><Check size={13} />{task.status === 'done' ? 'Mark not done' : 'Mark task done'}</button>}<button className="btn sm" onClick={onFocus}><Play size={12} />Start focus</button><span style={{ flex: 1 }} /><button className="btn sm danger" onClick={() => { deleteEvent(ev.id); onClose() }}><Trash2 size={13} />{task ? 'Unschedule' : 'Delete'}</button></div></div></>
 }

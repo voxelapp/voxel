@@ -7,7 +7,7 @@ import { useWeek, fmtH } from '../data/time'
 import { clearSample } from '../data/repo'
 import { parseTaskInput, useEvents } from '../data/events'
 import { userName } from '../data/onboard'
-import { upcomingExams, daysText } from '../data/exams'
+import { upcomingExams, daysText, catsOf, OTHER_CAT } from '../data/exams'
 import { isPaper, dataOf, phase, daysUntil } from '../data/papers'
 import { openDailyNote, findDaily } from '../data/daily'
 import { isSyllabus, sectionsOf, counts, blocksThisWeek, weekGoal, setWeekGoal } from '../data/syllabus'
@@ -26,7 +26,7 @@ export function Home() {
   const nowT = Date.now()
   const [goal, setGoal] = useState(weekGoal()); const placed = syls.reduce((a, x) => a + blocksThisWeek(sectionsOf(x.i), nowT), 0)
   const paperEx = items.filter(i => isPaper(i) && phase(dataOf(i), nowT) === 'upcoming').map(i => ({ id: i.id, title: i.title, start: dataOf(i).date, days: daysUntil(dataOf(i), nowT), allDay: true, to: 'tests' as const }))
-  const exams = [...upcomingExams(events, nowT, 6).map(e => ({ ...e, to: 'calendar' as const })), ...paperEx].filter((e, k, a) => a.findIndex(o => o.title.toLowerCase() === e.title.toLowerCase() && o.days === e.days) === k).sort((a, b) => a.start - b.start).slice(0, 4)
+  const exams = [...upcomingExams(events, nowT, 6, catsOf(items)).map(e => ({ ...e, to: 'calendar' as const })), ...paperEx].filter((e, k, a) => a.findIndex(o => o.title.toLowerCase() === e.title.toLowerCase() && o.days === e.days) === k).sort((a, b) => a.start - b.start).slice(0, 4)
   const todayEv = events.filter(e => !e.allDay && e.start >= t0 && e.start < t0 + 86400000).sort((a, b) => a.start - b.start)
   const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   const mine = items.filter(i => !i.deletedAt && inScope(i.wingId, wing.id))
@@ -50,7 +50,7 @@ export function Home() {
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}</div>
           {(() => { const doneToday = mine.filter(i => i.type === 'task' && i.status === 'done' && i.updatedAt >= t0).length, totalT = doneToday + open.filter(t => !t.dueAt || t.dueAt < t0 + 86400000).length
             const planned = events.filter(e => !e.allDay && !e.deletedAt && e.start >= t0 && e.start < t0 + 86400000).reduce((n, e) => n + (e.end - e.start) / 60000, 0), cap = +get('voxel-cap', '360')
-            const fg = +get('voxel-focusgoal', '120'), fm = Math.round(w.today / 60000)
+            const fg = +get('palace-goal-min', '120'), fm = Math.round(w.today / 60000)
             const rows = [{ k: 'Tasks', f: totalT ? doneToday / totalT : 0, color: 'var(--accent)', v: `${doneToday} of ${totalT} done` }, { k: 'Planned', f: planned / cap, color: '#2FA36B', v: `${fmtH(planned * 60000)} of ${fmtH(cap * 60000)}` }, ...(ft.focus ? [{ k: 'Focus', f: fm / fg, color: '#E8743B', v: `${fmtH(fm * 60000)} of ${fmtH(fg * 60000)}` }] : [])]
             return <section className="sec day-rings"><header><span className="eyebrow">Your day</span><a onClick={() => go('planner')}>Open planner</a></header>
               <div className="dr"><Rings size={112} rings={rows.map(r => ({ f: r.f, color: r.color.startsWith('var') ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4F6BFF' : r.color, label: r.k }))} />
@@ -73,7 +73,7 @@ export function Home() {
             {!notes.length && <Empty icon={<FileText size={18} />} title="No notes yet" hint="Capture a thought with Ctrl N." />}</section>
         </div>
         <aside>
-          {ft.tests && exams.length > 0 && <section className="side-card"><span className="eyebrow">Exams</span><a className="cardgo" onClick={() => go('calendar')}>Calendar</a>
+          {exams.length > 0 && <section className="side-card"><span className="eyebrow">Exams</span><a className="cardgo" onClick={() => go('calendar')}>Calendar</a>
             <div className="exams">{exams.map(x => <button key={x.id} className={'exam' + (x.days <= 3 ? ' soon' : '')} onClick={() => go(x.to)}><div className="et"><b>{x.title}</b><span>{new Date(x.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span></div><em>{daysText(x.days)}</em></button>)}</div></section>}
           {ft.goals && syls.length > 0 && <section className="side-card"><span className="eyebrow">Goals</span><a className="cardgo" onClick={() => go('syllabus')}>Open</a>
             <div className="exams">{syls.map(({ i, c }) => <button key={i.id} className="exam" onClick={() => go('syllabus')}><div className="et"><b>{i.title}</b><span>{c.done} of {c.n} topics confident</span></div><em>{c.pct}%</em></button>)}</div></section>}

@@ -31,4 +31,4 @@ export interface FileRec { id: string; itemId: string | null; name: string; mime
 export interface TrackRec { id: string; name: string; mime: string; size: number; blob: Blob; createdAt: number }
 
 export interface Cal { id: string; name: string; color: string; updatedAt: number; deletedAt: number | null }
-export interface CalEvent { id: string; title: string; start: number; end: number; allDay: boolean; calId: string; gcalId?: string; itemId?: string | null; wingId?: string | null; updatedAt: number; deletedAt: number | null }
+export interface CalEvent { id: string; title: string; start: number; end: number; allDay: boolean; calId: string; gcalId?: string; itemId?: string | null; wingId?: string | null; testCat?: string | null; updatedAt: number; deletedAt: number | null }

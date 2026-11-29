@@ -4,6 +4,7 @@ import { inScope, useData } from '../ctx'
 import { askConfirm } from '../ui/Ask'
 import { Empty } from '../ui/Empty'
 import { Select, NumberField, DateField } from '../ui/Controls'
+import { UpcomingTests } from './UpcomingTests'
 import { Attachments } from './Attachments'
 import { addFiles } from '../data/files'
 import { PAPER_TYPES, PaperData, SubjectMark, isPaper, dataOf, phase, daysUntil, totalOf, paperPct, hasMarks, insights, pct } from '../data/papers'
@@ -92,9 +93,10 @@ export function Papers() {
       {awaiting.length > 0 && <section className="card syc"><h2>Awaiting marks</h2><div className="muted small">These have happened. Enter the marks to add them to your trend.</div>
         {awaiting.map(i => <Row key={i.id} i={i} wings={wings} now={now} onEdit={() => edit(i, true)} onDel={() => del(i)} cta="Enter marks" open={open === i.id} toggle={() => setOpen(open === i.id ? null : i.id)} />)}</section>}
 
-      <section className="card syc"><h2>Upcoming</h2>
+      <UpcomingTests />
+      {upcoming.length > 0 && <section className="card syc"><h2>Logged tests</h2>
         {upcoming.map(i => <Row key={i.id} i={i} wings={wings} now={now} onEdit={() => edit(i)} onDel={() => del(i)} open={open === i.id} toggle={() => setOpen(open === i.id ? null : i.id)} />)}
-        {!upcoming.length && <Empty icon={<CalendarClock size={18} />} title="Nothing scheduled" hint="Add a test with a date and it will count down here." />}</section>
+        {!upcoming.length && <Empty icon={<CalendarClock size={18} />} title="Nothing scheduled" hint="Add a test with a date and it will count down here." />}</section>}
 
       {ins.count > 0 && <Insights ins={ins} />}
 
