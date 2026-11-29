@@ -25,7 +25,11 @@ await p.screenshot({ path: 'shots/04b_highlight_page.png' })
 // geometry: compare span boxes with highlight rects
 console.log('geom', JSON.stringify(await p.evaluate(() => { const pg = document.querySelector('.pdf-page').getBoundingClientRect(); const rs = [...document.querySelectorAll('.phl rect')].map(r => { const b = r.getBoundingClientRect(); return [Math.round(b.left - pg.left), Math.round(b.top - pg.top), Math.round(b.width), Math.round(b.height)] }); const sp = [...document.querySelectorAll('.tlayer span')].slice(0, 4).map(s => { const b = s.getBoundingClientRect(); return [Math.round(b.left - pg.left), Math.round(b.top - pg.top), Math.round(b.width), Math.round(b.height), getComputedStyle(s).fontFamily.slice(0, 30)] }); return { rs, sp } })))
 // fullscreen via button, then real OS mouse
+await p.evaluate(() => { window.__mv = []; addEventListener('pointermove', e => window.__mv.push([e.clientX, e.clientY, e.pointerType])) })
 await p.click('[aria-label="Full screen"]'); await wait(1500); os('05_fullscreen')
+for (const [x, y] of [[300, 300], [600, 420], [150, 200], [700, 3], [500, 500]]) { try { console.log(execSync(`powershell -NoProfile -File ci/move.ps1 ${x} ${y}`).toString().trim()) } catch (e) { console.log('move fail') } await wait(500); os('05m_' + x) }
+console.log('REAL OS mouse events seen by page:', JSON.stringify(await p.evaluate(() => window.__mv.slice(-12))))
+console.log('hdr state after os moves', await p.evaluate(() => document.querySelector('.rd')?.className))
 console.log('fs class', await p.evaluate(() => document.querySelector('.rd')?.className))
 await p.mouse.move(500, 400); await wait(500); os('06_fs_move'); await p.mouse.move(500, 2); await wait(600); os('07_fs_top')
 await p.keyboard.press('Escape'); await wait(1200); os('08_after_esc')
