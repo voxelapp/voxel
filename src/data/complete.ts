@@ -22,6 +22,6 @@ export function completeTask(repos: Repos, id: string, title: string, row?: Elem
   setTimeout(() => {
     el.style.height = el.offsetHeight + 'px'; void el.offsetHeight
     el.classList.add('leaving')
-    setTimeout(() => { commit(); el.classList.remove('completing', 'leaving'); el.style.height = '' }, 280)
-  }, 900)
+    setTimeout(() => { commit(); el.classList.remove('completing', 'leaving'); el.style.height = '' }, 300)
+  }, 700)
 }
