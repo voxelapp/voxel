@@ -1203,3 +1203,12 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .t3-labels b{max-width:96px;word-break:break-word}
 .side .spaces{min-height:0;overflow-y:auto;flex:0 1 auto}.side .nav,.side .sect,.side .syncchip,.side .search-btn{flex:none}
 .prop .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prop .chips .chip{border-radius:6px}
+/* delight: shared spring and press feedback */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+.btn,.iconbtn,.nav button,.spaces button,.chip,.search-btn,.syncchip,.seg button{transition:transform .18s var(--spring),background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+.btn:active,.iconbtn:active,.nav button:active,.spaces button:active,.search-btn:active,.syncchip:active{transform:scale(.96)}
+.btn:hover:not(:disabled),.iconbtn:hover:not(:disabled){transform:translateY(-1px)}
+.lv{transition:transform .22s var(--spring),background .15s,border-color .15s}.lv:hover{transform:scale(1.15)}.lv:active{transform:scale(.88)}
+.view,main>*{animation:viewin .28s var(--spring) both}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view,main>*{animation:none}.btn:hover,.iconbtn:hover{transform:none}}

@@ -28,7 +28,7 @@ const SLIDES: { eyebrow: string; title: string; body: string; art: () => JSX.Ele
 export function Onboarding({ repos, onDone }: { repos: Repos; onDone: (wingId: string | null) => void }) {
   const total = SLIDES.length + 2
   const [i, setI] = useState(0), [name, setName] = useState(userName()), [spaces, setSpaces] = useState<string[]>([]), [custom, setCustom] = useState('')
-  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(true), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
+  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
   const finish = async (go: boolean) => { setBusy(true); const w = await applyPrefs(repos, { name, spaces, presetIds: pre, sample }); localStorage.setItem(WELCOME_KEY, '1'); if (!go) localStorage.setItem('voxel.tour', '1'); onDone(w) }
   const skip = () => { localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
   const next = () => setI(x => Math.min(total - 1, x + 1)), back = () => setI(x => Math.max(0, x - 1))

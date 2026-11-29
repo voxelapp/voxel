@@ -55,3 +55,6 @@ A new profile opens a welcome sequence: five illustrated screens (plan, track, m
 ## Flat workspace with subject filters
 
 Subjects replaced spaces as containers. Every item keeps an optional subject (the wing id, null for none) and views show all items by default. A subject chip bar above Home, Notes, Tasks, Calendar, Cards, Syllabus and Tests, and the sidebar list, set a filter; new items take the active filter's subject. Existing data needed no migration because spaces were already the subject attribute. Timed practice can run a multi-subject paper: sections with their own question count, marks and negative marking, a per-subject breakdown in the result, and a matching tracker entry with one mark line per subject.
+
+## No demo data by default
+A fresh install starts empty with one plain space. Sample content is only added when the user turns it on in onboarding, and profiles that never opted in have it removed once.

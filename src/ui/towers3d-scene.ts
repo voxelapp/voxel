@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { TowerSub } from './Towers'
 
 const CAP = 14
+const seen = new Map<string, number>()
 export function mountTowers(el: HTMLElement, subs: TowerSub[], o: { onPick?: (id: string) => void; height: number; onLayout?: (xs: number[]) => void }) {
   const light = document.documentElement.dataset.theme === 'light'
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -41,12 +42,13 @@ export function mountTowers(el: HTMLElement, subs: TowerSub[], o: { onPick?: (id
     const cx = (i - (n - 1) / 2) * gap * .72
     const mm = mats(s.color)
     maxH = Math.max(maxH, shown); cxs.push(cx)
+    const prev = seen.get(s.id); seen.set(s.id, d + l)
     for (let j = 0; j < shown; j++) {
       const st = j < d ? 2 : j < d + l ? 1 : 0
       const grp = new THREE.Group(); grp.position.set(cx, .41 + j * .86, -cx)
       if (st) { const m = new THREE.Mesh(g, st === 2 ? mm.solid : mm.learn); m.castShadow = st === 2; m.receiveShadow = true; grp.add(m) }
       else grp.add(new THREE.LineSegments(eg, eMat))
-      grp.userData = { i, j, base: grp.position.y }; sc.add(grp); blocks.push(grp)
+      grp.userData = { i, j, base: grp.position.y, fresh: prev !== undefined && j >= prev && st > 0, still: prev !== undefined && (j < prev || st === 0), k: prev !== undefined ? Math.max(0, j - prev) : 0 }; sc.add(grp); blocks.push(grp)
     }
   })
   const resize = () => {
@@ -63,7 +65,17 @@ export function mountTowers(el: HTMLElement, subs: TowerSub[], o: { onPick?: (id
   const draw = (t: number) => {
     const e = reduce ? 1 : Math.min(1, (t - intro) / 700)
     blocks.forEach(b => {
-      const { i, j, base } = b.userData as { i: number; j: number; base: number }
+      const { i, j, base, fresh, still, k } = b.userData as { i: number; j: number; base: number; fresh: boolean; still: boolean; k: number }
+      if (still) { b.position.y = base; b.visible = true; return }
+      if (fresh) {
+        const u = reduce ? 2 : (t - intro) / 520 - k * .12
+        const dd = Math.min(1, Math.max(0, u)), ez = 1 - Math.pow(1 - dd, 3)
+        b.position.y = base + (1 - ez) * 3.2
+        const sq = u > 1 && u < 1.45 ? Math.sin((u - 1) / .45 * Math.PI) : 0
+        b.scale.set(1 + .06 * sq, 1 - .16 * sq, 1 + .06 * sq)
+        b.visible = u > 0
+        return
+      }
       const dl = Math.min(1, Math.max(0, (e * 1.6 - (i * .08 + j * .03))))
       const ease = 1 - Math.pow(1 - dl, 3)
       b.position.y = base + (1 - ease) * 3 + (reduce ? 0 : Math.sin(t / 1600 + i + j * .35) * .008 * (j + 1) * .4)
