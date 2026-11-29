@@ -215,7 +215,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
     if (o.t === 'arrow' && Math.hypot(o.x2! - o.x!, o.y2! - o.y!) < 4) return
     ed.add(o)
   }
-  return <div ref={ref} className={'pcap t-' + ed.tool} onPointerDown={down} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} style={{ touchAction: 'none' }}>
+  return <div ref={ref} className={'pcap t-' + ed.tool} onPointerDown={down} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} style={{ touchAction: 'none' }}>
     <svg viewBox={`0 0 ${pw} ${ph}`} className="pann live" aria-hidden="true">{draft && <Shape o={draft} sel={false} hidden={false} />}{box && <rect x={box.x} y={box.y} width={box.w} height={box.h} className="pmarq" />}</svg>
   </div>
 }

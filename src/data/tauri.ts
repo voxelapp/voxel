@@ -10,6 +10,7 @@ export function winCtl() {
     min: () => w?.minimize(),
     max: () => w?.toggleMaximize(),
     close: () => w?.close(),
+    fullscreen: (on: boolean) => w?.setFullscreen?.(on),
     isMax: () => w?.isMaximized?.() as Promise<boolean>,
     onResize: (f: () => void) => w?.onResized?.(f) as Promise<() => void>,
   }
