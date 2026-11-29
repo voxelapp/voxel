@@ -48,6 +48,7 @@ export function Files() {
   const [view, setView] = useState<'list' | 'grid'>(() => (localStorage.getItem('slate.files-view') as any) || 'list'); const [look, setLook] = useState(false)
   const setV = (v: 'list' | 'grid') => { localStorage.setItem('slate.files-view', v); setView(v) }
   const cur = files.find(x => x.id === fileSel) ?? null
+  useEffect(() => { if (cur && !q && f === 'all' && (cur.path ?? '') !== dir) setDir(cur.path ?? '') }, [fileSel])
   useEffect(() => { if (!cur && files[0]) useUI.setState({ fileSel: files[0].id }) }, [cur, files.length])
   const linked = cur?.itemId ? items.find(i => i.id === cur.itemId) : null
   const notes = items.filter(i => !i.deletedAt && (i.type === 'note' || i.type === 'task'))

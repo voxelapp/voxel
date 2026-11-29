@@ -95,3 +95,4 @@ Scanned for pacing, state and density:
 - https://screenrove.com/ticktick/product/ticktick-product-pomodoro
 - https://screensdesign.com/showcase/flow-focus-pomodoro-timer
 Running total in this file: 36 sources.
+Search (v0.3.9): typo tolerance uses one slip per four letters with swaps counted as one (optimal string alignment distance), so "determinatns" finds "Determinants". Ranking puts the group holding the best match first, as Raycast, Linear and Obsidian's quick switcher do.

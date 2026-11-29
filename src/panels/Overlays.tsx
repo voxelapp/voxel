@@ -1,4 +1,5 @@
 import { getFeatures, viewFeature } from '../data/features'
+import { fuzzy } from '../data/fuzzy'
 import { openDailyNote } from '../data/daily'
 import { notesHtml, exportPdf } from '../data/pdf'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,14 +19,7 @@ import { parseQuick, addEvent } from '../data/events'
 import { sharedDb } from '../data/repo'
 import { Layers, CalendarPlus } from 'lucide-react'
 
-export function fuzzy(q: string, text: string): number {
-  q = q.toLowerCase(); text = text.toLowerCase()
-  if (!q) return 1
-  const idx = text.indexOf(q); if (idx >= 0) return 100 - idx * 0.5 + (idx === 0 ? 20 : 0)
-  let qi = 0, score = 0, last = -2
-  for (let i = 0; i < text.length && qi < q.length; i++) if (text[i] === q[qi]) { score += i === last + 1 ? 3 : 1; last = i; qi++ }
-  return qi === q.length ? score : 0
-}
+export { fuzzy }
 
 const openItem = (i: Item) => { useUI.setState({ sel: i.id, view: i.type === 'task' ? 'tasks' : 'notes' }) }
 
@@ -43,7 +37,6 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
   const done = (fn: () => void | Promise<void>) => async () => { onClose(); await fn() }
   const actionsAll: Omit<Entry, 'score'>[] = [
     { id: 'a-note', group: 'Actions', label: 'New note', hint: 'Ctrl N', icon: FilePlus, run: done(async () => openItem(await repos.items.create({ type: 'note', title: 'Untitled', wingId }))) },
-    { id: 'a-daily', group: 'Actions', label: "Open today's note", icon: CalendarDays, run: done(async () => { const key = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); const ex = items.find(i => !i.deletedAt && i.data?.daily === key); openItem(ex ?? await repos.items.create({ type: 'note', title: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: '## Plan\n\n## Notes\n\n', tags: ['daily'], data: { daily: key }, wingId })) }) },
     { id: 'a-task', group: 'Actions', label: 'New task', icon: CheckSquare, run: done(async () => openItem(await repos.items.create({ type: 'task', title: 'New task', wingId }))) },
     { id: 'a-focus', group: 'Actions', label: timer.active ? 'Stop focus timer' : 'Start focus timer', icon: Timer, run: done(() => timer.active ? timer.stop() : timer.start(null, 'Study session', useUI.getState().wingId).then(() => { toast('Focus timer started. Click the timer chip to open Focus.') })) },
     ...(['home', 'notes', 'tasks', 'planner', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || getFeatures()[k] }).map((v, n) => ({ id: 'g-' + v, group: 'Actions', label: 'Go to ' + (v === 'syllabus' ? 'Goals' : v[0].toUpperCase() + v.slice(1)), hint: 'Ctrl ' + (n + 1), icon: ArrowRight, run: done(() => useUI.getState().go(v)) })),
@@ -84,7 +77,9 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     }
     const lim: Record<string, number> = { Actions: t ? 5 : 6, Notes: 5, Tasks: 4, Files: 3, [ASK]: 3 }
     const grouped: Entry[] = []
-    for (const g of GROUPS) grouped.push(...out.filter(e => e.group === g).sort((a, b) => b.score - a.score).slice(0, lim[g]))
+    const best = (g: string) => Math.max(0, ...out.filter(e => e.group === g && e.id !== 'c-note' && e.id !== 'c-task').map(e => e.score))
+    const order = t ? [...GROUPS.filter(g => g !== ASK)].sort((x, y) => best(y) - best(x)).concat(ASK) : GROUPS
+    for (const g of order) grouped.push(...out.filter(e => e.group === g).sort((a, b) => b.score - a.score).slice(0, lim[g]))
     return grouped
   }, [q, items, files, pl.tracks, pl.playing, pl.cur, timer.active])
   useEffect(() => { listRef.current?.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }) }, [sel])
@@ -99,9 +94,9 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
             else if (e.key === 'Enter') { const r = results[sel]; if (r && !r.soon) r.run() }
           }} /><span className="cmd-esc">Esc<kbd>esc</kbd></span></div>
         <ul ref={listRef}>
-          {results.map((r, n) => { const I = r.icon; return <Fragment key={r.group + r.id}>
+          {results.map((r, n) => { const I = r.icon; return <Fragment key={r.group + r.id + n}>
             {(n === 0 || results[n - 1].group !== r.group) && <li className="cg">{r.group}</li>}
-            <li className={(n === sel ? 'sel ' : '') + (r.soon ? 'soon' : '')} onMouseEnter={() => setSel(n)} onClick={() => !r.soon && r.run()}>
+            <li className={(n === sel ? 'sel ' : '') + (r.soon ? 'soon' : '')} onMouseMove={() => sel !== n && setSel(n)} onClick={() => !r.soon && r.run()}>
               <span className="ci"><I size={14} /></span><span className="cl">{r.label}</span>{r.hint && <span className="ch">{r.hint}</span>}<span className="ct">{KIND[r.group] ?? r.group}</span></li></Fragment> })}
           {!results.length && <li className="hintline">No matches</li>}
         </ul>
