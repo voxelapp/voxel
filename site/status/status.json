@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T17:33:30Z",
+ "updated": "2026-11-29T17:34:44Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Recent: full-page Focus with long-history statistics, one dark surface scale, study rooms. Current work: rooms hardening, chat, accounts and sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -183,8 +183,8 @@
   "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
-  "t": "Shared daily goal and per-subject timer",
-  "since": "2026-11-29T17:33:30Z"
+  "t": "Shared room goal, then per-subject timer",
+  "since": "2026-11-29T17:34:44Z"
  },
  "history": [
   {
@@ -650,6 +650,10 @@
   {
    "at": "2026-11-29T17:33:30Z",
    "t": "Rooms: text chat built and tested (v0.3.41 dispatched, server deploy pending)"
+  },
+  {
+   "at": "2026-11-29T17:34:44Z",
+   "t": "Server live: room chat table and Worker updated, 120 s online window active"
   }
  ],
  "rules": [
