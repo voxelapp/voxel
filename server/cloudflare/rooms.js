@@ -3,7 +3,7 @@
 // Nothing about notes, tasks or titles ever reaches the server. Shared by the Worker and the Node server.
 export const CODE = /^[A-HJ-NP-Z2-9]{6}$/
 const ID = /^[a-z0-9]{8,32}$/
-export const MAX_MEMBERS = 12, ONLINE_MS = 45_000, KEEP_MS = 12 * 3600_000
+export const MAX_MEMBERS = 12, ONLINE_MS = 120_000, KEEP_MS = 12 * 3600_000
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n)
 const int = (v, lo, hi) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo }
 export const newCode = (rand = n => crypto.getRandomValues(new Uint8Array(n))) => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...rand(6)].map(b => a[b % a.length]).join('') }

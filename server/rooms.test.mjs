@@ -11,7 +11,7 @@ for (const [name, mk] of [['memory', () => memoryStore()], ['sqlite', () => sqli
     const r = await heartbeat(st, code, b, T + 10_000)
     assert.equal(r.body.members.length, 2)
     const sam = r.body.members.find(m => m.nick === 'Sam'); assert.equal(sam.el, 100_000); assert.equal(sam.status, 'studying'); assert.equal(sam.today, 3_600_000); assert.equal(sam.goal, 180)
-    const later = await view(st, code, T + 50_000); assert.equal(later.members.find(m => m.nick === 'Sam').online, false); assert.equal(later.members.find(m => m.nick === 'Alex').online, true)
+    const later = await view(st, code, T + 125_000); assert.equal(later.members.find(m => m.nick === 'Sam').online, false); assert.equal(later.members.find(m => m.nick === 'Alex').online, true)
     await leave(st, code, a.id); assert.equal((await view(st, code, T + 55_000)).members.length, 1)
   })
   test('validation and room limit (' + name + ')', async () => {
