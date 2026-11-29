@@ -191,16 +191,11 @@ Pages opened: https://affine.pro/ (read, plus headless scroll captures at four d
 Seen on affine.pro: staged hero entrance with the product card rising under the headline, scroll-linked product visuals that settle into place, floating tool chips converging on one mark, hover cards on feature tiles, a Rive/Lottie animated hero.
 Took: staged hero entrance, hero shot that tilts flat as you scroll, shots that lift into place, section reveals with stagger, an animated Ctrl+K palette that types and fills in, hover lift on cards and buttons. Left out: logo walls, Rive/Lottie weight, anything that runs without reduced-motion support.
 
-## Study together (0.3.36), reference pass
-Pages opened (2): Google Play listing for YPT, https://play.google.com/store/apps/details?hl=en_US&id=com.pallo.passiontimerscoped (store text and screenshots list only, app not installed) and https://www.focusmate.com/ (home page).
-Took: a shared timer wall with a live count per person and a status dot (YPT "study together"), a body-doubling mindset with no chat required to feel accompanied (Focusmate), join by code with no stranger rooms. Not taken: video or camera, public rooms, ads.
-Scope: v1 is rooms, live timers, today and week totals, in-room ranking, streaks. Chat, uploads and a shared daily goal are later stages.
-
-## Focus page and statistics (0.3.38), reference pass
-Images viewed (17): 14 screenshots from the YPT (Yeolpumta) Google Play listing, https://play.google.com/store/apps/details?id=com.pallo.passiontimerscoped (timer and study-together grid, planner day timeline, rankings, Insights weekly, blocked apps), plus a Toggl Track report hero (https://toggl.com/track/reports/), a Clockify reports image (https://clockify.me/reports) and the Forest timer hero (https://www.forestapp.cc/). The listing has one stats screen set (Insights, Weekly); YPT's Day, Month and Trend screens were not seen. Toggl, Clockify and Forest images are marketing crops, not full report pages.
-Seen: pill tabs for the period, a calendar-style picker shaded by hours, large total and daily average, a this-period vs last-period cumulative step chart, bars labelled with their value, start and finish times as two lines over the days, a subject donut with a legend table, stacked subject bars, one accent colour on quiet panels.
-Took: all of the above, with a picker for each range, stacked subject bars, a start/finish line chart, plus a heatmap over all history and a day timeline. Not taken: the scatter of start against finish times, per-subject app blocking.
-
-## Room chat (0.3.41), reference pass
-Images viewed (4): the YPT Play listing study-together and rankings screens (already counted above), plus two Discord home-page frames (https://discord.com/): a channel list with members and a mobile composer with the message field and emoji tray. Small pass: Discord's frames are marketing crops with no real conversation shown.
-Took: a plain message column with the sender and time above a run of messages, own messages on the right in the accent colour, one input with a round send button. Not taken: emoji, GIFs, reactions, voice. Limits: 500 characters, one message per second, 7 days of history, 400 messages per room.
+## Focus timer and stats rebuild (0.3.43)
+Images actually viewed: 44 frames. Useful screens: 12 (Session App Store frames x4, Focus To-Do App Store frames x4, Toggl Track App Store frames x4). The rest were app icons (Be Focused, Forest, Oura, Strava; no screens), marketing frames (Flow, Linear Insights poster, Vercel observability, Forest onboarding x5) and a Session blog card. Not seen: Pomofocus, Tide, real Linear Insights or Stripe dashboards.
+Sources: apps.apple.com listings for Session (id1521432881), Focus To-Do (id966057213), Toggl Track (id1291898086); flow.app; linear.app/insights; vercel.com/products/observability; uiland.design Forest screens.
+What the useful screens showed:
+- Focus To-Do: timer is a hairline ring with very light, large numerals on a calm full-bleed background; one pill to start; secondary controls tiny at the bottom.
+- Toggl: one soft track plus one arc, state word above the digits, a single wide primary button, controls reduced to a segmented pair.
+- Session: dense dark analytics, small stacked week bars, pie, tables with small stat rows; sections separated by space and rules, not stacked boxes.
+Why ours read cheap: every section was the same boxed card, so nothing led; a thick bright ring; heavy digits; saturated primary subject colours at full strength; an orange goal line outside the palette; centred small numbers with no scale contrast.
