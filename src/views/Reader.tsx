@@ -3,7 +3,6 @@ import { ArrowLeft, Maximize, Minimize, Download } from 'lucide-react'
 import { useUI } from '../store'
 import { useFiles, size } from '../data/files'
 import { PdfViewer } from './PdfViewer'
-import { inTauri, winCtl } from '../data/tauri'
 import { revealHeader } from '../data/fsreveal'
 
 /** Full-window PDF reader. The quick peek (Space) stays a modal; this is the place to actually study. */
@@ -11,15 +10,9 @@ export function Reader() {
   const id = useUI(s => s.reader); const close = useUI(s => s.closeReader); const files = useFiles()
   const f = files.find(x => x.id === id && !x.deletedAt)
   const [fs, setFs] = useState(false); const [show, setShow] = useState(false); const root = useRef<HTMLDivElement>(null); const fsRef = useRef(false)
-  const setFull = (on: boolean) => {
-    fsRef.current = on; setFs(on); setShow(false)
-    if (inTauri) { try { winCtl().fullscreen(on) } catch { /* window API missing */ } }
-    else if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen?.()
-  }
+  // in-app full screen: the reader covers the whole window, title bar and sidebar included. No window or browser full screen API.
+  const setFull = (on: boolean) => { fsRef.current = on; setFs(on); setShow(false) }
   const toggleFs = () => setFull(!fsRef.current)
-  // browser-driven exits (Esc in a plain browser) keep our state in sync
-  useEffect(() => { const rel = () => { const a = document.activeElement as HTMLElement | null; if (fsRef.current === false) a?.blur?.() }; return () => rel() }, [])
-  useEffect(() => { const c = () => { if (!inTauri && !document.fullscreenElement && fsRef.current) { fsRef.current = false; setFs(false); setShow(false) } }; document.addEventListener('fullscreenchange', c); return () => document.removeEventListener('fullscreenchange', c) }, [])
   // header reveal from pointer position only, never from CSS hover, so the cursor and the header can't trap each other
   useEffect(() => {
     if (!fs) return
@@ -38,7 +31,7 @@ export function Reader() {
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [close])
-  useEffect(() => { root.current?.focus(); return () => { if (fsRef.current) { fsRef.current = false; if (inTauri) winCtl().fullscreen(false); else if (document.fullscreenElement) document.exitFullscreen?.() } } }, [])
+  useEffect(() => { root.current?.focus(); }, [])
   useEffect(() => { if (id && files.length && !f) close() }, [id, files.length, !!f])
   // the reader is a full-window layer: any navigation (logo, sidebar, Ctrl+K, settings) must close it, or it covers the page that opened
   useEffect(() => { const v0 = useUI.getState().view; return useUI.subscribe(st => { if (st.view !== v0) close() }) }, [close])

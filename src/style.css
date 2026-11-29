@@ -1520,3 +1520,7 @@ html,body{overscroll-behavior:none}
 .main{overflow:clip}
 .sp-h{min-width:0}.sp-h .ctl-sel{width:auto;min-width:0;flex:1 1 0}.sp-h .ctl-sel:first-child{flex:0 0 auto;min-width:110px}
 .rd,.rd.fs{cursor:default}
+.rd.fs{z-index:400}
+/* in-app full screen: the window title bar (a native drag region) goes away entirely so nothing can start a window drag under the reader */
+body:has(.rd.fs) .titlebar,body:has(.rd.fs) .sbtoggle{display:none!important}
+.rd.fs,.rd.fs *{-webkit-app-region:no-drag}

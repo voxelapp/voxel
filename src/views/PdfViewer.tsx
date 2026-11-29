@@ -128,7 +128,8 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
           }
         }
       }, { root: root.current, rootMargin: '600px 0px', threshold: [0, .3] })
-      if (ref.current) io.observe(ref.current)
+      if (dead || !ref.current) { io.disconnect(); return }
+      io.observe(ref.current)
       ;(ref.current as any)._io = io
     })
     return () => { dead = true; task?.cancel(); (ref.current as any)?._io?.disconnect() }
