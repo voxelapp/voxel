@@ -6,7 +6,7 @@ import { Item } from '../shared/types'
 import { useData, ago, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
 import { useTimer, useNow, useEntries, useWeek, fmt, fmtH } from '../data/time'
-import { renderMd, backlinks, findByTitle, setCell, TABLE_SNIPPET, CALLOUT_SNIPPET } from '../panels/md'
+import { renderMd, backlinks, findByTitle, setCell, toggleTask, TABLE_SNIPPET, CALLOUT_SNIPPET } from '../panels/md'
 import { Attachments } from './Attachments'
 import { Canvas, emptyCanvas } from './Canvas'
 import { notesHtml, exportPdf } from '../data/pdf'
@@ -52,6 +52,7 @@ export function Editor({ item }: { item: Item }) {
   const addTag = () => { const t = tagText.trim().replace(/^#/, ''); if (t && !tags.includes(t)) setTags([...tags, t]); setTagText('') }
   const bl = isTask ? [] : backlinks(items, item)
   const wl = async (e: React.MouseEvent) => {
+    const ck = (e.target as HTMLElement).closest('input[data-ck]') as HTMLInputElement | null; if (ck) { e.preventDefault(); setBody(toggleTask(body, +ck.dataset.ck!)); return }
     const a = (e.target as HTMLElement).closest('a[data-wl]') as HTMLElement | null; if (!a) return; e.preventDefault()
     const t = a.dataset.wl!; const hit = findByTitle(items, t)
     if (hit) useUI.getState().open(hit.id); else { const n = await repos.items.create({ type: 'note', title: t, wingId: wing.id || null }); useUI.getState().open(n.id) }

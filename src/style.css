@@ -1443,3 +1443,5 @@ body,html{background:var(--bg)}
 .row input[type=checkbox]:checked:focus::after{animation:ckm .22s cubic-bezier(.16,1,.3,1) .04s both}
 @media (prefers-reduced-motion:reduce){.row input[type=checkbox]:checked:focus,.row input[type=checkbox]:checked:focus::after{animation:none}}
 .pl-ring{flex:none;margin-right:2px}
+.md li input[type=checkbox]{display:inline-grid;vertical-align:-3px;cursor:pointer}
+.md li:has(>input[type=checkbox]){margin:.3em 0 .3em -1.3em;display:flex;align-items:flex-start;gap:8px}.md li:has(>input[type=checkbox])>input{margin-top:.28em}

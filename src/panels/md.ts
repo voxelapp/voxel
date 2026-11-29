@@ -14,7 +14,9 @@ export function renderMd(body: string, items: Item[]): string {
     return `<a href="#" class="wl${ok ? '' : ' new'}" data-wl="${esc(t.trim())}">${esc((label || t).trim())}</a>`
   })
   const html = marked.parse(pre, { async: false, gfm: true, breaks: true }) as string
-  return callouts(DOMPurify.sanitize(html, { ADD_ATTR: ['data-wl'] }))
+  let n = 0
+  const live = DOMPurify.sanitize(html, { ADD_ATTR: ['data-wl'] }).replace(/<input (checked="" )?disabled="" type="checkbox">/g, (_m, c) => `<input type="checkbox" data-ck="${n++}"${c ? ' checked' : ''}>`)
+  return callouts(live)
 }
 const ICON: Record<string, string> = {
   note: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
@@ -47,3 +49,16 @@ export function setCell(body: string, table: number, row: number, col: number, t
 export const TABLE_SNIPPET = '\n| Column | Column | Column |\n|---|---|---|\n| | | |\n| | | |\n'
 export const CALLOUT_SNIPPET = '\n> [!warn] Title\n> Write the point worth remembering here.\n'
 
+
+const TASK = /^(\s*(?:[-*+]|\d+\.)\s+)\[([ xX])\]/
+/** Flip the Nth task box in a note body. Boxes inside code fences are skipped, as the renderer skips them. */
+export function toggleTask(body: string, n: number): string {
+  const lines = body.split('\n'); let k = -1, fence = false
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) { fence = !fence; continue }
+    if (fence) continue
+    const m = TASK.exec(lines[i]); if (!m) continue
+    if (++k === n) { lines[i] = lines[i].replace(TASK, (_a, pre, c) => pre + (c === ' ' ? '[x]' : '[ ]')); break }
+  }
+  return lines.join('\n')
+}
