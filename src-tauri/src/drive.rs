@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-const SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
+const SCOPE: &str = "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly";
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Tokens {
@@ -33,6 +33,11 @@ fn now() -> u64 {
 fn config(app: &AppHandle) -> Option<Cfg> {
     if let Ok(id) = std::env::var("VOXEL_GOOGLE_CLIENT_ID") {
         return Some(Cfg { client_id: id, client_secret: std::env::var("VOXEL_GOOGLE_CLIENT_SECRET").unwrap_or_default() });
+    }
+    if let Some(id) = option_env!("VOXEL_GOOGLE_CLIENT_ID") {
+        if !id.is_empty() {
+            return Some(Cfg { client_id: id.to_string(), client_secret: option_env!("VOXEL_GOOGLE_CLIENT_SECRET").unwrap_or("").to_string() });
+        }
     }
     let dir = app.path().app_data_dir().ok()?;
     let txt = std::fs::read_to_string(dir.join("google-oauth.json")).ok()?;
@@ -140,7 +145,19 @@ pub async fn drive_token(app: AppHandle) -> Result<String, String> {
         return Ok(t.access);
     }
     let c = config(&app).ok_or("not-configured")?;
-    let j = token_call(&c, vec![("grant_type", "refresh_token".into()), ("refresh_token", t.refresh.clone())]).await?;
+    let j = match token_call(&c, vec![("grant_type", "refresh_token".into()), ("refresh_token", t.refresh.clone())]).await {
+        Ok(j) => j,
+        Err(e) => {
+            let low = e.to_lowercase();
+            if low.contains("expired") || low.contains("revoked") || low.contains("invalid_grant") {
+                if let Ok(en) = entry() {
+                    let _ = en.delete_credential();
+                }
+                return Err("reconnect".to_string());
+            }
+            return Err(e);
+        }
+    };
     let access = j["access_token"].as_str().ok_or("token error")?.to_string();
     save(&Tokens { refresh: t.refresh, access: access.clone(), exp: now() + j["expires_in"].as_u64().unwrap_or(3600).saturating_sub(60) })?;
     Ok(access)

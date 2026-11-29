@@ -1,3 +1,4 @@
+import { DriveImport } from './DriveImport'
 import { BRAND } from '../brand'
 import { useEffect, useState } from 'react'
 import { X, Bot, Download, Upload, Cloud, Server, Lock, Check, CircleAlert, ArrowUpRight } from 'lucide-react'
@@ -35,8 +36,9 @@ export function SyncDialog() {
       </section>
       <section className="dlg-s">
         <div className="dlg-t"><Cloud size={15} /><b>Google Drive backup</b>{sy.drive === 'connected' && <em className="on">On</em>}</div>
-        <p className="muted">{sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'Needs a Google client ID in this build. See the README.' : 'Stores a copy in a {BRAND.name} folder only this app can see.'}</p>
-        {sy.drive !== 'unavailable' && sy.drive !== 'needs-setup' && <div className="dlg-a"><span style={{ flex: 1 }} />{sy.drive === 'connected' ? <button className="btn quiet sm" onClick={disconnectDrive}>Disconnect</button> : <button className="btn sm" onClick={connectDrive}>Connect Google Drive</button>}</div>}
+        <p className="muted">{sy.reconnect ? 'Google asked you to sign in again. Nothing was lost: your notes, tasks and files on this device are untouched. Connect to resume.' : sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'Needs a Google client ID in this build. See the README.' : 'Stores a copy in a {BRAND.name} folder only this app can see.'}</p>
+        {sy.drive !== 'unavailable' && sy.drive !== 'needs-setup' && <div className="dlg-a"><span style={{ flex: 1 }} />{sy.drive === 'connected' ? <button className="btn quiet sm" onClick={disconnectDrive}>Disconnect</button> : <button className="btn sm" onClick={connectDrive}>{sy.reconnect ? 'Reconnect Google Drive' : 'Connect Google Drive'}</button>}</div>}
+      {sy.drive === 'connected' && <DriveImport />}
       </section>
       <section className="dlg-s">
         <div className="dlg-t"><Bot size={15} /><b>AI agents (MCP)</b></div>

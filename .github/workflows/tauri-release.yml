@@ -30,6 +30,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VOXEL_GOOGLE_CLIENT_ID: ${{ secrets.VOXEL_GOOGLE_CLIENT_ID }}
+          VOXEL_GOOGLE_CLIENT_SECRET: ${{ secrets.VOXEL_GOOGLE_CLIENT_SECRET }}
         with:
           tagName: ${{ inputs.tag }}
           releaseName: ${{ inputs.tag }}
@@ -57,6 +59,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VOXEL_GOOGLE_CLIENT_ID: ${{ secrets.VOXEL_GOOGLE_CLIENT_ID }}
+          VOXEL_GOOGLE_CLIENT_SECRET: ${{ secrets.VOXEL_GOOGLE_CLIENT_SECRET }}
         with:
           tagName: ${{ inputs.tag }}
           releaseName: ${{ inputs.tag }}
