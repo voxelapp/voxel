@@ -16,6 +16,7 @@ export function TimerChip() {
     return () => { document.title = base }
   }, [active, active ? Math.floor(now / 1000) : 0])
   const po = usePomo(); const pn = Math.max(now, Date.now(), useNow(po.status === 'running'))
+  if (view === 'focus') return null
   if (po.status !== 'idle') {
     const left = po.status === 'running' ? Math.max(0, po.endAt - pn) : po.left, sec = Math.ceil(left / 1000), t = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
     return (
@@ -28,7 +29,7 @@ export function TimerChip() {
   return (
     <div className="fchip" role="status" aria-live="off">
       <button className="fchip-main" onClick={() => go('focus')} title="Open Focus">
-        <i className="pulse" /><span className="fchip-t">{fmt(Math.max(0, now - active.start))}</span><span className="fchip-l">{view === 'focus' ? 'Focusing' : active.label}</span>
+        <i className="pulse" /><span className="fchip-t">{fmt(Math.max(0, now - active.start))}</span><span className="fchip-l">{active.label}</span>
       </button>
       <button className="fchip-x" onClick={() => void stop()} aria-label="Stop focus timer" title="Stop"><Square size={11} /></button>
     </div>
