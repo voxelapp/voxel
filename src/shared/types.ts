@@ -21,7 +21,7 @@ export interface ItemRepo {
   remove(id: string): Promise<void>
   subscribe(q: ItemQuery, cb: (items: Item[]) => void): () => void
 }
-export interface WingRepo { list(): Promise<Wing[]>; create(name: string, color: string): Promise<Wing> }
+export interface WingRepo { list(): Promise<Wing[]>; create(name: string, color: string, id?: string): Promise<Wing> }
 export interface OutboxEntry { seq?: number; table: 'items'|'wings'; rowId: string; op: 'upsert'; at: number }
 export const uid = () => (crypto as Crypto).randomUUID()
 

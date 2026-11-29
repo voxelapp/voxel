@@ -77,7 +77,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   useEffect(() => { if (full && doc) localStorage.setItem('voxel-pg:' + file.id, String(page)) }, [page, full, doc, file.id])
   useEffect(() => { const el = host.current; if (!el) return; const ro = new ResizeObserver(() => setWidth(el.clientWidth - 40)); ro.observe(el); return () => ro.disconnect() }, [])
   // touchpad pinch arrives as ctrl+wheel: zoom the page around the pointer instead of the whole window
-  const anchor = useRef<{ r: number; x: number; y: number } | null>(null); const zRef = useRef(1); zRef.current = zoom
+  const anchor = useRef<{ r: number; x: number; y: number } | null>(null); const pinching = { get current() { return pinchState.on }, set current(v: boolean) { pinchState.on = v } }; const zRef = useRef(1); zRef.current = zoom
   useEffect(() => {
     const el = host.current; if (!el) return
     const on = (e: WheelEvent) => {
@@ -87,6 +87,24 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
       const b = el.getBoundingClientRect(); anchor.current = { r: z1 / z0, x: e.clientX - b.left, y: e.clientY - b.top }; setFit(null); setZoom(z1)
     }
     el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on)
+  }, [doc, err])
+  // touchscreen pinch: two fingers zoom around their midpoint; drawing and scrolling are paused while it lasts
+  useEffect(() => {
+    const el = host.current; if (!el) return
+    let d0 = 0, z0 = 1
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+    const start = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zRef.current; pinching.current = true; e.preventDefault() } }
+    const move = (e: TouchEvent) => {
+      if (!pinching.current || e.touches.length !== 2 || !d0) return
+      e.preventDefault()
+      const z1 = Math.max(.3, Math.min(4, +(z0 * dist(e.touches) / d0).toFixed(3))), zc = zRef.current; if (Math.abs(z1 - zc) < .005) return
+      const b = el.getBoundingClientRect(), mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2
+      anchor.current = { r: z1 / zc, x: mx - b.left, y: my - b.top }; setFit(null); setZoom(z1)
+    }
+    const end = (e: TouchEvent) => { if (e.touches.length < 2) { d0 = 0; setTimeout(() => { pinching.current = false }, 150) } }
+    el.addEventListener('touchstart', start, { passive: false, capture: true }); el.addEventListener('touchmove', move, { passive: false, capture: true })
+    el.addEventListener('touchend', end, true); el.addEventListener('touchcancel', end, true)
+    return () => { el.removeEventListener('touchstart', start, true); el.removeEventListener('touchmove', move, true); el.removeEventListener('touchend', end, true); el.removeEventListener('touchcancel', end, true) }
   }, [doc, err])
   useLayoutEffect(() => { const a = anchor.current, el = host.current; if (!a || !el) return; anchor.current = null; el.scrollLeft = (el.scrollLeft + a.x) * a.r - a.x; el.scrollTop = (el.scrollTop + a.y) * a.r - a.y }, [zoom])
   const fit = (m: 'w' | 'p') => { const el = host.current; if (!el) return; setFit(m); const bw = el.clientWidth - 40; setZoom(m === 'w' ? 1 : Math.max(.3, Math.min(3, +((el.clientHeight - 40) / (aspect * bw)).toFixed(3)))) }
@@ -125,6 +143,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   )
 }
 
+const pinchState = { on: false }
 function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: number; w: number; onSee(n: number): void; root: React.RefObject<HTMLDivElement | null>; ed: Ed }) {
   const ref = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null); const tl = useRef<HTMLDivElement>(null)
   const [h, setH] = useState(w * 1.294); const [pw, setPw] = useState(612); const [ph, setPh] = useState(792)
@@ -203,6 +222,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
   const pt = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(); const k = pw / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k] as const }
   const wid = () => { const t = ed.tool; return t === 'hl' ? WIDTHS[ed.sw].hl : WIDTHS[ed.sw].k }
   const down = (e: React.PointerEvent) => {
+    if (pinchState.on) return
     if (e.pointerType === 'pen') ed.penSeen.current = Date.now()
     if (e.pointerType === 'touch' && palmReject() && Date.now() - ed.penSeen.current < 8000) return // palm rejection
     const penErase = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0) // S Pen button or Apple Pencil-style eraser end
@@ -226,6 +246,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
   }
   const sweep = (x: number, y: number) => { const r = 5; const keep = ed.objs.filter(o => o.p !== n || !hit(o, x, y, r)); if (keep.length !== ed.objs.length) ed.live(keep) }
   const mv = (e: React.PointerEvent) => {
+    if (pinchState.on) return
     if (e.pointerType === 'pen' && !drag.current) { const r = ref.current!.getBoundingClientRect(); setHov({ x: e.clientX - r.left, y: e.clientY - r.top, up: e.pressure === 0 }) }
     const d = drag.current; if (!d) return; const [x, y] = pt(e)
     if (d.t === 'erase') { sweep(x, y); return }

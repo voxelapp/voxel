@@ -57,16 +57,43 @@ export function createRepos(db: AppDB = sharedDb) {
   }
   const wings: WingRepo = {
     async list() { return (await db.wings.toArray()).filter(w => !w.deletedAt).sort((a, b) => a.sort - b.sort) },
-    async create(name, color) {
+    async create(name, color, id) {
       const now = Date.now(); const n = await db.wings.count()
-      const w: Wing = { id: uid(), name, color, seed: Math.floor(Math.random() * 1e6), sort: n, createdAt: now, updatedAt: now, deletedAt: null }
-      await db.transaction('rw', db.wings, db.outbox, async () => { await db.wings.add(w); await db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now }) })
+      const wid = id ?? (name === 'General' ? DEFAULT_WING_ID : uid())
+      const had = await db.wings.get(wid)
+      if (had && !had.deletedAt) return had
+      const w: Wing = { id: wid, name, color, seed: Math.floor(Math.random() * 1e6), sort: n, createdAt: now, updatedAt: now, deletedAt: null }
+      await db.transaction('rw', db.wings, db.outbox, async () => { await db.wings.put(w); await db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now }) })
       return w
     },
   }
   return { db, items, wings, notify }
 }
 export type Repos = ReturnType<typeof createRepos>
+/** Every device creates its default space with this id, so a fresh device that syncs gets one General, not one per device. */
+export const DEFAULT_WING_ID = 'wing-general-default'
+/** Merges duplicate live spaces that share a name (case-insensitive): items move to the keeper, the extras are soft deleted. Only names in `names` are merged. */
+export async function mergeDuplicateSpaces(r: Repos, names = ['general']): Promise<number> {
+  const all = await r.wings.list(); let merged = 0
+  for (const nm of names) {
+    const dups = all.filter(w => w.name.trim().toLowerCase() === nm)
+    if (dups.length < 2) continue
+    const items = await r.db.items.toArray()
+    const count = (id: string) => items.filter(i => i.wingId === id && !i.deletedAt).length
+    const keeper = [...dups].sort((a, b) => (a.id === DEFAULT_WING_ID ? -1 : 0) - (b.id === DEFAULT_WING_ID ? -1 : 0) || count(b.id) - count(a.id) || a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1))[0]
+    const now = Date.now()
+    for (const w of dups) if (w.id !== keeper.id) {
+      const mine = items.filter(i => i.wingId === w.id)
+      await r.db.transaction('rw', r.db.items, r.db.wings, r.db.outbox, async () => {
+        for (const i of mine) { await r.db.items.update(i.id, { wingId: keeper.id, updatedAt: now }); await r.db.outbox.add({ table: 'items', rowId: i.id, op: 'upsert', at: now }) }
+        await r.db.wings.update(w.id, { deletedAt: now, updatedAt: now }); await r.db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now })
+      })
+      merged++
+    }
+  }
+  if (merged) r.notify()
+  return merged
+}
 const DAY = 86400000
 /** A fresh install starts empty: one plain space, no demo content. Sample content is opt-in from onboarding. */
 export async function seedIfEmpty(r: Repos) {
