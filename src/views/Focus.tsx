@@ -10,6 +10,8 @@ import { useTimer, useNow, useWeek, fmt, fmtH, dayStart } from '../data/time'
 import { useData } from '../ctx'
 import { useUI } from '../store'
 
+type Tab = 'timer' | 'rooms' | 'stats'
+const TABS: { id: Tab; label: string }[] = [{ id: 'timer', label: 'Timer' }, { id: 'rooms', label: 'Rooms' }, { id: 'stats', label: 'Analytics' }]
 const GOAL_KEY = 'palace-goal-min'
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 export function Focus() {
@@ -19,6 +21,8 @@ export function Focus() {
   const [sound, setSoundS] = useState(() => localStorage.getItem(SOUND_KEY) || 'none')
   const setSound = (v: string) => { localStorage.setItem(SOUND_KEY, v); setSoundS(v); if (active) { if (v === 'none') pl.stop(); else if (v.startsWith('amb-')) pl.playAmbient(v as any); else void pl.playTrack(v) } }
   const [setOpen, setSetOpen] = useState(false)
+  const [tab, setTabS] = useState<Tab>(() => { const v = localStorage.getItem('voxel-fx-tab'); return TABS.some(t => t.id === v) ? v as Tab : 'timer' })
+  const setTab = (t: Tab) => { localStorage.setItem('voxel-fx-tab', t); setTabS(t) }
   const po = usePomo()
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
   const go = () => { if (po.status === 'running') void po.pause(); else { po.setSubject(intent.trim() || 'Study session', subj); void po.start() } }
@@ -28,7 +32,9 @@ export function Focus() {
     <div className="view">
       <div className="scroll"><div className="fx">
         <header className="head fx-head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div></header>
-        <section className={'pomo ' + po.mode}>
+        <nav className="fx-tabs" role="tablist" aria-label="Focus sections">{TABS.map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}</nav>
+        {tab !== 'timer' && <MiniTimer onOpen={() => setTab('timer')} />}
+        {tab === 'timer' && <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
             <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
             <Ring />
@@ -62,12 +68,20 @@ export function Focus() {
               <button className="chip add" onClick={() => fileRef.current?.click()}><Plus size={13} />Audio file</button>
               <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={async e => { await pl.addTracks([...(e.target.files ?? [])]); e.target.value = '' }} /></div></div>
           </div>}</div>
-        </section>
-        <Together />
-        <FocusStats goal={goal} onGoal={setG} />
+        </section>}
+        {tab === 'rooms' && <Together />}
+        {tab === 'stats' && <FocusStats goal={goal} onGoal={setG} />}
       </div></div>
     </div>
   )
+}
+
+function MiniTimer({ onOpen }: { onOpen: () => void }) {
+  const po = usePomo(); const now = useNow(po.status === 'running')
+  if (po.status === 'idle') return null
+  const left = po.status === 'running' ? Math.max(0, po.endAt - Math.max(now, Date.now())) : po.left
+  const sec = Math.ceil(left / 1000), t = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
+  return <div className="fx-mini"><button className="fx-mini-o" onClick={onOpen} aria-label="Open the timer"><b>{t}</b><span>{po.status === 'paused' ? 'Paused' : po.mode === 'focus' ? 'Focusing' : 'Break'} · {po.label || 'Study session'}</span></button><button className="fx-mini-p" aria-label={po.status === 'running' ? 'Pause' : 'Resume'} onClick={() => void (po.status === 'running' ? po.pause() : po.start())}>{po.status === 'running' ? <Pause size={14} /> : <Play size={14} />}</button></div>
 }
 
 function Step({ label, unit, v, on }: { label: string; unit: string; v: number; on: (n: number) => void }) {
@@ -81,6 +95,6 @@ function Ring() {
   const sec = Math.ceil(left / 1000), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0')
   useEffect(() => { const b = document.title.replace(/^[\d:]+ · /, ''); document.title = po.status === 'running' ? `${mm}:${ss} · ${b}` : b; return () => { document.title = b } }, [mm, ss, po.status])
   return <div className="ring" role="timer" aria-label={`${mm}:${ss} left`}>
-    <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r={R} className="rt" /><circle cx="120" cy="120" r={R} className="rf" strokeDasharray={C} strokeDashoffset={C * (1 - f)} transform="rotate(-90 120 120)" /></svg>
+    <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r={R} className="rt" /><circle cx="120" cy="120" r={R} className={"rf" + (po.status === "idle" ? " idle" : "")} strokeDasharray={C} strokeDashoffset={C * (1 - f)} transform="rotate(-90 120 120)" /></svg>
     <div className="rc"><b>{mm}:{ss}</b><span>{po.mode === 'focus' ? (po.status === 'running' ? 'Focusing' : po.status === 'paused' ? 'Paused' : 'Ready') : po.mode === 'short' ? 'Short break' : 'Long break'}</span></div></div>
 }
