@@ -61,4 +61,12 @@ await p.evaluate(() => { if (!document.querySelector('.rd')) document.querySelec
 await key('k','Control');await wait(400);await p.keyboard.type('determ');await wait(400);await p.keyboard.press('Enter');await wait(1500)
 console.log('reader open before logo', !!(await p.$('.rd')))
 await p.click('.tbbrand');await wait(1200);console.log('after logo click reader:', !!(await p.$('.rd')),'view html has settings:',(await p.evaluate(()=>document.body.innerText)).includes('Appearance'));os('10_logo_click')
+// back / forward history
+await p.evaluate(()=>{}); await key('Escape'); await wait(500)
+const pg=async()=>(await p.evaluate(()=>document.querySelector('.main')?.innerText.replace(/\s+/g,' ').slice(0,18)))
+await key('2','Control');await wait(700);await key('3','Control');await wait(700);await key('6','Control');await wait(900)
+const a0=await pg();await p.click('.navbtns button[aria-label="Back"]');await wait(900);const a1=await pg()
+await key('ArrowLeft','Alt');await wait(900);const a2=await pg();await key('ArrowRight','Alt');await wait(900);const a3=await pg()
+await p.click('.navbtns button[aria-label="Forward"]');await wait(900);const a4=await pg();os('11_navbtns')
+console.log('NAV', JSON.stringify([a0,a1,a2,a3,a4]),'back disabled',await p.evaluate(()=>document.querySelector('.navbtns button[aria-label="Back"]').disabled))
 console.log('errors', errs.slice(0, 5)); await b.disconnect()
