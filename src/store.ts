@@ -7,6 +7,7 @@ interface UI {
   aboutOpen: boolean; setAboutOpen(b: boolean): void; syncOpen: boolean; setSyncOpen(b: boolean): void; agentsOpen: boolean; setAgentsOpen(b: boolean): void
   split: SplitSpec | null; splitW: number; setSplit(s: SplitSpec | null): void; setSplitW(w: number): void
   taskFlt: 'all' | 'today' | 'overdue' | null; goTasks(f: 'all' | 'today' | 'overdue'): void
+  zen: boolean; setZen(b: boolean): void
   view: View
   sel: string | null          // selected item id in notes/tasks
   fileSel: string | null      // selected file id in files view
@@ -22,6 +23,7 @@ export const useUI = create<UI>(set => ({
   aboutOpen: false, setAboutOpen: aboutOpen => set({ aboutOpen }),
   syncOpen: false, setSyncOpen: syncOpen => set({ syncOpen }), agentsOpen: false, setAgentsOpen: agentsOpen => set({ agentsOpen }),
   split: null, splitW: +((typeof localStorage !== 'undefined' && localStorage.getItem('slate.splitw')) || 0.5), setSplit: split => set({ split }), setSplitW: w => { localStorage.setItem('slate.splitw', String(w)); set({ splitW: w }) },
+  zen: false, setZen: zen => set({ zen }),
   view: 'home', sel: null, fileSel: null, wingId: null,
   taskFlt: null, goTasks: f => set({ view: 'tasks', taskFlt: f, sel: null }),
   go: view => set({ view }),

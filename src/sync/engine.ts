@@ -35,7 +35,7 @@ export async function syncOnce(db: AppDB, remote: Remote, onChange?: () => void,
     for (const row of rows) {
       const n = jname(t, row.id); seen.add(n); const ru = rem.get(n); const lu = upd(row)
       const b = base[n]
-      const textual = t === 'items' && (row.type === 'note' || row.type === 'task')
+      const textual = t === 'items' && (row.type === 'note' || row.type === 'task') && !row.data?.guide
       if (ru === undefined || lu > ru) {
         if (textual && ru !== undefined && b !== undefined && ru > b && lu > b) { try { const r = JSON.parse(await (await remote.read(n)).text()); if (!same(r, row)) await keepCopy(db, r, cc) } catch { /* ignore */ } }
         if (t === 'files') { const { blob, ...meta } = row; if (!rem.has(bname(row.id))) await remote.write(bname(row.id), blob, lu); await remote.write(n, new Blob([JSON.stringify(meta)]), lu) }

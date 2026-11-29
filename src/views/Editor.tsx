@@ -1,7 +1,7 @@
 import { deleteWithUndo } from '../data/trash'
 import { setPending, flushAll } from '../data/flush'
 import { useEffect, useRef, useState } from 'react'
-import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown } from 'lucide-react'
+import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown, Maximize2, Minimize2 } from 'lucide-react'
 import { Item } from '../shared/types'
 import { useData, ago, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
@@ -30,7 +30,7 @@ export function Editor({ item }: { item: Item }) {
     const ci = [...tr.children].indexOf(c); const next = setCell(body, ti, ri, ci, c.textContent ?? ''); if (next !== body) setBody(next)
   }
   const dueRef = useRef<HTMLInputElement>(null); const [menu, setMenu] = useState(false); const [more, setMore] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const [saving, setSaving] = useState(false); const zenOn = useUI(u => u.zen)
   const dirty = title !== item.title || body !== item.body || tags.join() !== item.tags.join()
   useEffect(() => {
     if (!dirty) return
@@ -62,6 +62,7 @@ export function Editor({ item }: { item: Item }) {
   return (
     <div className="ed">
       <div className="ed-bar"><span className="crumb"><b>{wname}</b> / {isTask ? 'Tasks' : 'Notes'} / {title || 'Untitled'}</span><span className="sp" />
+        <button className="iconbtn" title={zenOn ? 'Leave focus mode (Esc)' : 'Focus mode (Ctrl Shift F)'} aria-label={zenOn ? 'Leave focus mode' : 'Focus mode'} onClick={() => useUI.getState().setZen(!zenOn)}>{zenOn ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         <span className={'savestate' + (saving ? '' : ' ok')} title={saving ? 'Saving' : 'Saved'}>{saving ? 'Saving…' : <Check size={13} />}</span>
         {!isTask && !canvasOn && <button className="iconbtn" title={preview ? 'Edit (Ctrl E)' : 'Preview (Ctrl E)'} aria-label={preview ? 'Edit' : 'Preview'} onClick={() => setPreview(!preview)}>{preview ? <Pencil size={15} /> : <Eye size={15} />}</button>}
         {!isTask && <button className={'iconbtn' + (canvasOn ? ' on' : '')} onClick={toggleCanvas} title={canvasOn ? 'Back to page' : 'Open as canvas'} aria-label="Toggle canvas"><LayoutDashboard size={15} /></button>}
