@@ -15,6 +15,7 @@ interface UI {
   go(v: View): void
   open(id: string): void       // open an item in its own view
   openFile(id: string): void
+  calFocus: { id: string; start: number } | null
   lookFor: string | null; reader: string | null; openReader(id: string): void; closeReader(): void
   setWing(id: string): void
 }
@@ -30,6 +31,6 @@ export const useUI = create<UI>(set => ({
   go: view => set({ view }),
   open: id => set(s => ({ sel: id, view: s.view === 'tasks' ? 'tasks' : 'notes' })),
   openFile: id => set({ fileSel: id, view: 'files' }),
-  lookFor: null, reader: null, openReader: id => set({ reader: id, fileSel: id }), closeReader: () => set({ reader: null }),
+  calFocus: null, lookFor: null, reader: null, openReader: id => set({ reader: id, fileSel: id }), closeReader: () => set({ reader: null }),
   setWing: wingId => set({ wingId }),
 }))

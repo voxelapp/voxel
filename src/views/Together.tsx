@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { Users, Copy, LogOut, Plus, LogIn, Crown, ArrowUp } from 'lucide-react'
-import { useRoom, makeCode, cleanCode, type Member } from '../data/room'
+import { Pencil, Users, Copy, LogOut, Plus, LogIn, Crown, ArrowUp } from 'lucide-react'
+import { useRoom, makeCode, cleanCode, setMyGoal, myGoal, type Member } from '../data/room'
 import { useNow, fmt, fmtH } from '../data/time'
 
 const COLORS = ['#4F6BFF', '#E5534B', '#2FA37A', '#E39B2B', '#8A5CF6', '#1F9CB5']
@@ -19,8 +19,20 @@ function Chat() {
   </div>
 }
 
+function GoalEdit({ members, me, onClose }: { members: Member[]; me: string; onClose: () => void }) {
+  const mine = members.find(m => m.id === me)?.goal ?? myGoal(); const [h, setH] = useState(Math.floor(mine / 60)); const [m, setM] = useState(mine % 60)
+  const apply = (min: number) => { setMyGoal(min); setH(Math.floor(min / 60)); setM(min % 60) }
+  const cl = (v: string, mx: number) => Math.max(0, Math.min(mx, parseInt(v || '0', 10) || 0))
+  return <div className="tg-ge">
+    <div className="tg-ge-r"><label>Your daily goal</label><span className="tg-ge-in"><input aria-label="Hours" inputMode="numeric" value={h} onChange={e => setH(cl(e.target.value, 24))} onBlur={() => apply(h * 60 + m)} /><small>h</small><input aria-label="Minutes" inputMode="numeric" value={m} onChange={e => setM(cl(e.target.value, 59))} onBlur={() => apply(h * 60 + m)} /><small>m</small></span></div>
+    <div className="tg-ge-p">{[60, 120, 180, 240, 360].map(v => <button key={v} className={mine === v ? 'on' : ''} onClick={() => apply(v)}>{v / 60}h</button>)}</div>
+    <div className="tg-ge-l">{members.map(x => <div key={x.id}><span>{x.nick}{x.id === me ? ' (you)' : ''}</span><span>{fmtH(x.today)} of {x.goal ? fmtH(x.goal * 60000) : 'no goal'}</span></div>)}</div>
+    <p className="muted small">Each person sets their own goal. The room goal is the total of all of them.</p>
+    <div className="tg-ge-a"><button className="btn sm" onClick={onClose}>Done</button></div></div>
+}
+
 export function Together() {
-  const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false); const [by, setBy] = useState<'today' | 'week'>('today')
+  const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false); const [by, setBy] = useState<'today' | 'week'>('today'); const [ge, setGe] = useState(false)
   const now = useNow(!!r.code)
   const nickOk = r.nick.trim().length > 0
   const go = (c: string) => { if (nickOk) r.join(c) }
@@ -51,7 +63,9 @@ export function Together() {
         <span className="tg-act"><button className="tg-code-b" title="Copy room code" onClick={() => { void navigator.clipboard?.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 1400) }}><b>{r.code}</b><Copy size={12} />{copied ? 'Copied' : ''}</button>
           <button className="iconbtn" aria-label="Leave room" title="Leave room" onClick={() => r.leave()}><LogOut size={15} /></button></span></header>
       {r.error && <div className="tg-err">{r.error}</div>}
-      {roomGoal > 0 && <div className="tg-rg" title="Everyone's daily goals added together"><div><span>Room goal today</span><b>{fmtH(together)} <em>of {fmtH(roomGoal)}</em></b></div><div className="gb"><i className={together >= roomGoal ? 'ok' : ''} style={{ width: Math.min(100, (together / roomGoal) * 100) + '%' }} /></div></div>}
+      <div className="tg-rg"><button className="tg-rgh" aria-expanded={ge} aria-label="Edit your daily goal" onClick={() => setGe(v => !v)}><span>Room goal today<small>sum of everyone's daily goals</small></span><b>{fmtH(together)} <em>of {roomGoal ? fmtH(roomGoal) : 'no goals set'}</em></b><Pencil size={13} /></button>
+        <div className="gb" title={r.members.filter(m => m.goal).map(m => `${m.nick}: ${fmtH(m.today)} of ${fmtH((m.goal ?? 0) * 60000)}`).join('\n')}><i className={roomGoal && together >= roomGoal ? 'ok' : ''} style={{ width: roomGoal ? Math.min(100, (together / roomGoal) * 100) + '%' : '0%' }} /></div>
+        {ge && <GoalEdit members={r.members} me={r.id} onClose={() => setGe(false)} />}</div>
       <div className="tg-sum"><span><b>{fmtH(together)}</b> together today{studying ? ` · ${studying} focusing now` : ''}</span><div className="seg sm2"><button className={by === 'today' ? 'on' : ''} onClick={() => setBy('today')}>Today</button><button className={by === 'week' ? 'on' : ''} onClick={() => setBy('week')}>Week</button></div></div>
       <div className="tg-list">{list.map(m => {
         const on = m.online, st = on ? m.status : 'idle'
