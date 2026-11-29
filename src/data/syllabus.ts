@@ -30,7 +30,7 @@ export const counts = (secs: Section[]) => {
   return { n, learning, done, pct: n ? Math.round((done / n) * 100) : 0, started: n ? Math.round(((done + learning * 0.5) / n) * 100) : 0 }
 }
 export const nextLevel = (l: Level): Level => ((l + 1) % 3) as Level
-export const LEVELS = ['Not started', 'Learning', 'Confident'] as const
+export const LEVELS = ['Not started', 'In progress', 'Done'] as const
 export const newSyllabusData = (sections: Section[], source?: SyllabusData['source']): SyllabusData => ({ kind: 'syllabus', sections, ...(source ? { source } : {}) })
 export const newId = uid
 
