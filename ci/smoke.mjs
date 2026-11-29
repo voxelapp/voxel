@@ -31,7 +31,7 @@ const measure=async(tag)=>{
  await p.mouse.move(f[0]+1,(f[1]+f[3])/2);await p.mouse.down();await p.mouse.move(l[2]-1,(l[1]+l[3])/2,{steps:20});await p.mouse.up();await new Promise(r=>setTimeout(r,500))
  const res=await p.evaluate(()=>{const pg=document.querySelector('.rd .pdf-page');const cv=pg.querySelector('canvas');const pr=pg.getBoundingClientRect();const k=cv.width/pr.width;const ctx=cv.getContext('2d');
   const rects=[...pg.querySelectorAll('.phl rect')].map(r=>r.getBoundingClientRect());
-  return rects.map(r=>{const y0=Math.round((r.top-pr.top)*k),y1=Math.round((r.bottom-pr.top)*k);const x0=Math.round((r.left-pr.left)*k),x1=Math.round((r.right-pr.left)*k);
+  return rects.map(r=>{const hh=r.bottom-r.top;const y0=Math.round((r.top-pr.top+hh*.3)*k),y1=Math.round((r.bottom-pr.top-hh*.25)*k);const x0=Math.round((r.left-pr.left)*k),x1=Math.round((r.right-pr.left)*k);
    const w=cv.width;const d=ctx.getImageData(0,Math.max(0,y0),w,Math.max(1,y1-y0)).data;let bg=null;let right=-1,left=1e9;
    const lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;bg=lum(0);
    for(let y=0;y<(y1-y0);y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(Math.abs(lum(i)-bg)>60){if(x>right)right=x;if(x<left)left=x}}
