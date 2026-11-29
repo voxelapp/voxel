@@ -1,11 +1,23 @@
-import { useState } from 'react'
-import { Users, Copy, LogOut, Plus, LogIn, Crown } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { Users, Copy, LogOut, Plus, LogIn, Crown, ArrowUp } from 'lucide-react'
 import { useRoom, makeCode, cleanCode, type Member } from '../data/room'
 import { useNow, fmt, fmtH } from '../data/time'
 
 const COLORS = ['#4F6BFF', '#E5534B', '#2FA37A', '#E39B2B', '#8A5CF6', '#1F9CB5']
 const hue = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]
 const LABEL = { studying: 'Focusing', break: 'On a break', idle: 'Not studying' } as const
+
+const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+function Chat() {
+  const r = useRoom(); const [t, setT] = useState(''); const [err, setErr] = useState(''); const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { const e = box.current; if (e) e.scrollTop = e.scrollHeight }, [r.msgs.length])
+  const go = async () => { const x = t.trim(); if (!x) return; setT(''); const e = await r.send(x); setErr(e); if (e) setT(x) }
+  return <div className="tg-chat">
+    <div className="tg-msgs" ref={box} aria-live="polite">{r.msgs.length ? r.msgs.map((m, i) => <div key={m.id} className={'tg-m' + (m.uid === r.id ? ' me' : '')}>{(i === 0 || r.msgs[i - 1].uid !== m.uid) && <small>{m.uid === r.id ? 'You' : m.nick} · {hm(m.ts)}</small>}<span>{m.text}</span></div>) : <div className="muted tg-none">No messages yet. Messages stay for 7 days and anyone with the room code can read them.</div>}</div>
+    {err && <div className="tg-err">{err}</div>}
+    <form className="tg-compose" onSubmit={e => { e.preventDefault(); void go() }}><input className="tg-in" value={t} maxLength={500} placeholder="Message the room" aria-label="Message" onChange={e => setT(e.target.value)} /><button className="tg-send" type="submit" aria-label="Send" disabled={!t.trim()}><ArrowUp size={16} /></button></form>
+  </div>
+}
 
 export function Together() {
   const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false); const [by, setBy] = useState<'today' | 'week'>('today')
@@ -49,6 +61,7 @@ export function Together() {
           {by === 'today' && m.goal ? <span className="tg-bar" title={`Daily goal ${fmtH(m.goal * 60000)}`}><i style={{ width: Math.min(100, (m.today / 60000 / m.goal) * 100) + '%', background: hue(m.id) }} /></span> : null}
         </div>
       })}{!list.length && <div className="muted" style={{ padding: '14px 0' }}>Connecting...</div>}</div>
+      <Chat />
       <div className="tg-foot"><label className="tg-chk"><input type="checkbox" checked={r.shareLabel} onChange={e => r.setShareLabel(e.target.checked)} />Show what I am working on</label><span className="muted">Share the code <b>{r.code}</b> with friends.</span></div>
     </section>)
 }

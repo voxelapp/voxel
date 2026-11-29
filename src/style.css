@@ -1827,3 +1827,13 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 :root[data-theme=dark] .pdf-scroll,:root[data-theme=dark] .rd .pdf-scroll{background:var(--s-raised)}
 :root[data-theme=dark] .pdf .pside,:root[data-theme=dark] .pdf .pthumbs{background:var(--s-base)}
 .syncchip.due{color:var(--accent-ink);font-weight:560}
+/* room chat */
+.tg-chat{display:grid;gap:8px;margin-top:14px}
+.tg-msgs{display:flex;flex-direction:column;gap:3px;max-height:260px;min-height:96px;overflow-y:auto;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 3.5%,transparent);scrollbar-width:thin}
+.tg-m{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.tg-m.me{align-items:flex-end}
+.tg-m small{font:500 11px var(--ui);color:var(--ink-3);margin-top:6px}
+.tg-m span{max-width:82%;padding:6px 11px;border-radius:14px;background:var(--hair);font:450 13.5px/1.4 var(--ui);overflow-wrap:anywhere;white-space:pre-wrap}
+.tg-m.me span{background:#4F6BFF;color:#fff}
+.tg-none{margin:auto;text-align:center;max-width:320px;font-size:12.5px}
+.tg-compose{display:flex;gap:8px;align-items:center}.tg-compose .tg-in{flex:1;min-width:0}
+.tg-send{width:34px;height:34px;border-radius:50%;border:0;background:#4F6BFF;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.tg-send:disabled{opacity:.35;cursor:default}
