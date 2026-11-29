@@ -52,3 +52,13 @@ export function parseTaskInput(text: string, now = Date.now()): { title: string;
   if (q) { const d = new Date(q.start); const timeGiven = /\d\s*(am|pm)|\d:\d\d/i.test(t); if (!timeGiven) d.setHours(0, 0, 0, 0); return { title: q.title, dueAt: d.getTime(), pri, tags } }
   return { title: t.replace(/\s+/g, ' ').trim(), dueAt: null, pri, tags }
 }
+
+/** Adds the events of an .ics file. Events already imported from the same file entries (same uid) are skipped, so importing twice is safe. */
+export async function importIcsText(text: string, calId: string): Promise<{ added: number; skipped: number }> {
+  const { parseIcs } = await import('./ics')
+  const evs = parseIcs(text); const have = new Set((await sharedDb.events.toArray()).filter(e => !e.deletedAt && e.gcalId?.startsWith('ics:')).map(e => e.gcalId!))
+  const now = Date.now(); const rows: CalEvent[] = []; let skipped = 0
+  for (const e of evs.slice(0, 5000)) { const k = 'ics:' + e.uid; if (have.has(k)) { skipped++; continue } have.add(k); rows.push({ id: uid(), title: e.title, start: e.start, end: Math.max(e.end, e.start), allDay: e.allDay, calId, gcalId: k, updatedAt: now, deletedAt: null }) }
+  if (rows.length) await sharedDb.events.bulkAdd(rows)
+  bump(); return { added: rows.length, skipped }
+}
