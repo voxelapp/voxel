@@ -4,7 +4,10 @@ import { CalEvent, Cal, Item } from '../shared/types'
 import { addEvent, patchEvent, deleteEvent } from '../data/events'
 import { fmtH } from '../data/time'
 
-const HOUR = 80, H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
+export const HOUR = 80
+export const evTop = (start: number, dayT: number) => ((start - dayT) / 3600000) * HOUR
+export const evHeight = (start: number, end: number) => Math.max(22, ((end - start) / 3600000) * HOUR)
+const H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '')
 const fmtDay = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString('en-US', o)
 interface Props { days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]
@@ -64,9 +67,9 @@ export function WeekGrid(p: Props) {
         <div className="cw-cols">{days.map((t, di) => { const k = p.keyOf(t); const list = events.filter(e => !e.allDay && p.keyOf(evOf(e).start) === k).map(evOf); const lay = layout(list)
           return <div key={t} className={'cw-col' + (t === today ? ' today' : '') + (over === t ? ' dropping' : '')} onPointerDown={e => startCreate(e, di)} onDragOver={e => { if (e.dataTransfer.types.includes('text/slate-task')) { e.preventDefault(); setOver(t) } }} onDragLeave={() => setOver(null)} onDrop={e => { const id = e.dataTransfer.getData('text/slate-task'); setOver(null); if (!id) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); p.dropTask(id, t + Math.max(0, Math.floor(((e.clientY - r.top) / HOUR) * 4) * 15 * 60000)) }}>
             {p.sess(k).map(e => { const top = ((e.start - t) / 3600000) * HOUR, h = Math.max(16, ((e.end - e.start) / 3600000) * HOUR); return <div key={e.id} className="blk" style={{ top, height: h, ['--c' as any]: p.color(p.wingOf(e)) }} title={'Focus · ' + e.label}><b>{e.label}</b></div> })}
-            {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = ((e.start - t) / 3600000) * HOUR, h = Math.max(20, ((e.end - e.start) / 3600000) * HOUR); const cal = calOf(e.calId)
-              return <div key={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 1, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onPointerDown={ev => startMove(ev, e, 'move')}>
-                {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 34 && <span>{hm(e.start)} – {hm(e.end)}</span>}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
+            {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = evTop(e.start, t), h = evHeight(e.start, e.end); const cal = calOf(e.calId)
+              return <div key={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 2, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onPointerDown={ev => startMove(ev, e, 'move')}>
+                {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 52 ? <span>{hm(e.start)} – {hm(e.end)}</span> : h > 30 ? <span className="one">{hm(e.start)}</span> : null}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
             {draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
             {t === today && <div className="nowline" style={{ top: nowTop }}><i /></div>}
           </div> })}</div>

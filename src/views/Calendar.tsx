@@ -15,7 +15,7 @@ const H0 = 6, H1 = 23, HH = 36
 
 export function CalendarView() {
   const { items, wings, repos, wing } = useData(); const entries = useEntries()
-  const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false)
+  const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false); const [blOpen, setBlOpen] = useState(() => { const v = localStorage.getItem('voxel-backlog'); return v ? v === '1' : window.innerWidth >= 1500 }); const togBl = () => setBlOpen(v => { localStorage.setItem('voxel-backlog', v ? '0' : '1'); return !v })
   const { events, cals } = useEvents(); const [focusNew, setFocusNew] = useState(0)
   const [mode, setMode] = useState<'month' | 'week' | 'day'>(() => (localStorage.getItem('slate-calmode') as any) || 'week')
   useEffect(() => { localStorage.setItem('slate-calmode', mode) }, [mode]); useEffect(() => { const q = window.matchMedia('(max-width:760px)'); const f = () => { if (q.matches) setMode(m => m === 'week' ? 'day' : m) }; f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, []); const [cur, setCur] = useState(() => dayStart(Date.now()))
@@ -58,7 +58,7 @@ export function CalendarView() {
   return (
     <div className="view">
       <header className="head"><div><h1>Calendar</h1><div className="sub">{title}</div></div>
-        <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>
+        <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>{mode === 'week' || mode === 'day' ? <button className={'btn' + (blOpen ? ' on' : '')} onClick={togBl} aria-pressed={blOpen}>Backlog</button> : null}
           <button className="iconbtn" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft size={16} /></button><button className="iconbtn" aria-label="Next" onClick={() => step(1)}><ChevronRight size={16} /></button>
           <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button></div></div></header>
       {mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
@@ -75,10 +75,10 @@ export function CalendarView() {
           <div><span className="eyebrow">Focus · {fmtH(sum(k))}</span>{ss.map(e => <div className="blk2" key={e.id}><i className="sdot" style={{ ['--c' as any]: color(wingOf(e)) }} /><b>{e.label}</b><span className="muted">{hm(e.start)} · {fmtH(e.end - e.start)}</span></div>)}{!ss.length && <span className="muted">No sessions</span>}</div>
           <button className="btn" onClick={() => openDaily(selDay)}><FileText size={14} />{dn ? 'Open daily note' : 'Create daily note'}</button></aside> })()}</div>
       : <div className="cal-plan"><WeekGrid days={days} today={today} events={events} cals={cals} tasks={k => idx.tasks.get(k) ?? []} sess={k => idx.sess.get(k) ?? []} daily={k => idx.daily.get(k)} keyOf={key} color={color} wingOf={wingOf} openTask={openTask} openDaily={openDaily} sum={sum} focusNew={focusNew} taskOf={taskOf} toggleTask={toggleTask} dropTask={dropTask} startFocus={startFocus} />
-        <aside className="backlog"><div className="bl-h"><b>Backlog</b><span className="muted">{backlog.length}</span><span style={{ flex: 1 }} /><button className="linkbtn" onClick={() => setAllBl(v => !v)}>{allBl ? 'This space' : 'All spaces'}</button></div>
+        {blOpen && <aside className="backlog"><div className="bl-h"><b>Backlog</b><span className="muted">{backlog.length}</span><span style={{ flex: 1 }} /><button className="linkbtn" onClick={() => setAllBl(v => !v)}>{allBl ? 'This space' : 'All spaces'}</button></div>
           <p className="muted small">Drag a task onto the grid to give it a time.</p>
           <button className="btn sm" onClick={planDay} disabled={!backlog.some(i => i.dueAt != null && i.dueAt < (mode === 'day' ? cur : today) + 2 * DAY)}><Wand2 size={13} />Fit due tasks into {mode === 'day' ? 'this day' : 'today'}</button>
-          <div className="bl-list">{backlog.map(i => <div key={i.id} className="bl-card" draggable onDragStart={e => { e.dataTransfer.setData('text/slate-task', i.id); e.dataTransfer.effectAllowed = 'copy' }}><GripVertical size={13} className="gr" /><i className="sdot" style={{ ['--c' as any]: color(i.wingId) }} /><div className="bt"><b>{i.title}</b><span className="muted">{i.dueAt != null ? dueLabel(i.dueAt) + ' · ' : ''}{estOf(i)}m</span></div><button className="iconbtn" aria-label="Schedule" title="Schedule next free slot" onClick={() => quickAdd(i)}><Plus size={14} /></button></div>)}{!backlog.length && <div className="empty small"><b>Nothing to schedule</b><span>Add tasks in Tasks, then lay them out here.</span></div>}</div></aside></div>}
+          <div className="bl-list">{backlog.map(i => <div key={i.id} className="bl-card" draggable onDragStart={e => { e.dataTransfer.setData('text/slate-task', i.id); e.dataTransfer.effectAllowed = 'copy' }}><GripVertical size={13} className="gr" /><i className="sdot" style={{ ['--c' as any]: color(i.wingId) }} /><div className="bt"><b>{i.title}</b><span className="muted">{i.dueAt != null ? dueLabel(i.dueAt) + ' · ' : ''}{estOf(i)}m</span></div><button className="iconbtn" aria-label="Schedule" title="Schedule next free slot" onClick={() => quickAdd(i)}><Plus size={14} /></button></div>)}{!backlog.length && <div className="empty small"><b>Nothing to schedule</b><span>Add tasks in Tasks, then lay them out here.</span></div>}</div></aside>}</div>}
     </div>
   )
 }
