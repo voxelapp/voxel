@@ -3,7 +3,7 @@ import { syncChrome } from './data/theme'
 import { useEffect, useMemo, useState } from 'react'
 import '@fontsource-variable/inter/index.css'
 import { createRoot } from 'react-dom/client'
-import { createRepos, seedIfEmpty } from './data/repo'
+import { createRepos, seedIfEmpty, purgeUnrequestedSample } from './data/repo'
 import { Item, Wing } from './shared/types'
 import { useUI } from './store'
 import { ALL_WING, DataCtx } from './ctx'
@@ -50,7 +50,7 @@ function App() {
   usePlayerInit(); useFocusSound(); usePomoDriver()
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
   const reloadWings = () => repos.wings.list().then(setWings)
-  useEffect(() => { seedIfEmpty(repos).then(() => repos.wings.list().then(w => { setWings(w) })) }, [repos])
+  useEffect(() => { seedIfEmpty(repos).then(() => purgeUnrequestedSample(repos)).then(() => repos.wings.list().then(w => { setWings(w) })) }, [repos])
   useEffect(() => repos.items.subscribe({}, setItems), [repos])
   useEffect(() => { if (wingId && wings.length && !wings.some(w => w.id === wingId)) setWing(null as any) }, [wings, wingId])
   useEffect(() => { const f = () => { repos.notify(); reloadWings() }; window.addEventListener('palace-synced', f); return () => window.removeEventListener('palace-synced', f) }, [repos])

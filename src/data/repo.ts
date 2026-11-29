@@ -68,11 +68,28 @@ export function createRepos(db: AppDB = sharedDb) {
 }
 export type Repos = ReturnType<typeof createRepos>
 const DAY = 86400000
+/** A fresh install starts empty: one plain space, no demo content. Sample content is opt-in from onboarding. */
 export async function seedIfEmpty(r: Repos) {
   if ((await r.wings.list()).length) return
+  await r.wings.create('General', '#5b5bd6')
+  r.notify()
+}
+/** Adds the optional sample content (explicit opt-in only). */
+export async function addSample(r: Repos) {
   const { buildDemo } = await import('./demo')
   await buildDemo(r)
+  try { localStorage.setItem(SAMPLE_OPTIN_KEY, '1') } catch { /* ignore */ }
   r.notify(); window.dispatchEvent(new Event('palace-events')); window.dispatchEvent(new Event('palace-time'))
+}
+export const SAMPLE_OPTIN_KEY = 'voxel.sampleOptIn'
+/** One-time cleanup: profiles that never opted in to sample content get it removed. */
+export async function purgeUnrequestedSample(r: Repos) {
+  try {
+    if (localStorage.getItem('voxel.sampleChecked') === '1') return
+    localStorage.setItem('voxel.sampleChecked', '1')
+    if (localStorage.getItem(SAMPLE_OPTIN_KEY) === '1') return
+  } catch { return }
+  await clearSample(r)
 }
 export const KEEP_SPACES_KEY = 'voxel.spaces'
 /** Removes sample items, events and focus history, and the sample-only spaces they lived in. Spaces picked in onboarding stay. */
@@ -92,6 +109,9 @@ export async function clearSample(r: Repos) {
   })
   if (!(await r.wings.list()).length) await r.wings.create('General', '#5b5bd6')
   r.notify(); window.dispatchEvent(new Event('palace-synced'))
-  await r.db.events.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-events'))
+  await r.db.events.where('id').startsWith('sample-').delete()
+  const usedCals = new Set((await r.db.events.toArray()).map(e => e.calId))
+  for (const c of await r.db.cals.toArray()) if (['School', 'Tuition', 'Exams', 'Personal'].includes(c.name) && !usedCals.has(c.id)) await r.db.cals.delete(c.id)
+  window.dispatchEvent(new Event('palace-events'))
   await r.db.time.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-time'))
 }
