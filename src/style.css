@@ -1903,3 +1903,8 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 @media(max-width:700px){.ring .rc b{font-size:64px!important}.fs-big b{font-size:40px}}
 .fs-pg .pc{background:color-mix(in srgb,var(--ink) calc(var(--a) * 24%),transparent)!important}
 .fs-pg .pc.sel{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.ring .rf.idle{opacity:.28}
+.tg-card{background:none;border:0;border-top:1px solid var(--hair-2);border-radius:0;padding:20px 0 6px}
+.tg-intro svg{color:var(--ink-3)}
+.tg-card .tg-btn{height:34px}
+.tg-card{border-top:0;padding-top:6px}
