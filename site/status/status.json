@@ -53,6 +53,10 @@
     "s": "done"
    },
    {
+    "t": "Checklists in notes: tick boxes sit inline with their text and can be ticked in the note view; list previews no longer show raw markers (v0.3.10)",
+    "s": "done"
+   },
+   {
     "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
     "s": "now"
    },
