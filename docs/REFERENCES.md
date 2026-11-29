@@ -61,3 +61,7 @@ Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyle
 
 ## Fonts (SIL Open Font License 1.1, self-hosted)
 - Bricolage Grotesque (display), Hanken Grotesk (text) and JetBrains Mono (labels), via the Fontsource packages. Used on the landing site and being carried into the app.
+
+## Landing scenes pass
+
+Viewed 6 real frames of a note-app marketing page (large cropped product panels with a light hand-drawn layer). Takeaway: show one readable panel at a time, never the full window. Nothing copied. Our crops are captured from the app itself with generic sample data.
