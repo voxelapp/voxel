@@ -19,7 +19,7 @@ const heroRun=async()=>{const tok=htok={v:0};const q=s=>hs.querySelector(s);
  while(!tok.v){ $('.chk li',hs).forEach(l=>l.classList.remove('ok'));q('mark.y').classList.remove('on');q('.tp').textContent='';q('.c1').style.transform='';q('.c2').style.transform=''
   await wait(500);if(tok.v)return;await typeInto(q('.tp'),34,tok);if(tok.v)return
   q('.c1').style.transform='translate(120px,34px)';await wait(900);q('mark.y').classList.add('on');await wait(900)
-  q('.c2').style.transform='translate(-120px,140px)';await wait(1000)
+  await wait(600)
   for(const l of $('.chk li',hs)){if(tok.v)return;l.classList.add('ok');await wait(1100)}
   await wait(4200)}}
 new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!hv){hv=true;heroRun()}else if(!on&&hv){hv=false;htok.v=1}},{threshold:.15}).observe(hs)
