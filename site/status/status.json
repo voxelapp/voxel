@@ -125,8 +125,8 @@
     "s": "done"
    },
    {
-    "t": "Fix link dropdown overlap, split-view layout and toolbar overflow (reference pass first)",
-    "s": "now"
+    "t": "Link dropdown, every select, split-view and toolbar layout fixed after a reference pass (v0.3.19)",
+    "s": "done"
    }
   ]
  },
