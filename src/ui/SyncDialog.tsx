@@ -10,7 +10,7 @@ export function SyncDialog() {
   const { syncOpen, setSyncOpen } = useUI(); const sy = useSync()
   const [url, setUrl] = useState(''); const [token, setToken] = useState(''); const [pass, setPass] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [busy, setBusy] = useState(false)
-  useEffect(() => { if (syncOpen) { setUrl(sy.server?.url ?? ''); setToken(sy.server?.token ?? ''); setPass(sy.server?.passphrase ?? ''); setMsg(null) } }, [syncOpen])
+  useEffect(() => { if (syncOpen) { setUrl(sy.server?.url ?? 'https://voxel-sync.cdn-sync.workers.dev'); setToken(sy.server?.token ?? ''); setPass(sy.server?.passphrase ?? ''); setMsg(null) } }, [syncOpen])
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && syncOpen) setSyncOpen(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [syncOpen])
   if (!syncOpen) return null
   const cfg = { url, token, passphrase: pass || undefined }

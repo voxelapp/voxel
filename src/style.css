@@ -1276,3 +1276,12 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .rs-row:has(>input.sw){padding:4px 0}
 .rs-s{margin-top:3px;line-height:1.35}
 .remset .rs-row>.btn{justify-self:end}
+
+/* title bar: one surface with the app, no strip */
+.titlebar{border-bottom:0;background:linear-gradient(90deg,var(--side) 0,var(--side) 244px,var(--bg) 244px);height:36px}
+html:has(.app.nosb) .titlebar{background:var(--bg)}
+.titlebar .wc button{height:36px}
+.titlebar .wc button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.has-tb .side{border-top:0}
+body,html{background:var(--bg)}
+.has-tb .boot{background:var(--bg)}
