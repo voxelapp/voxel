@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T22:42:26Z",
+ "updated": "2026-11-29T00:24:54Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Tauri prerelease 4 building",
-  "since": "2026-11-28T22:42:26Z"
+  "t": "Tauri prerelease 5 building",
+  "since": "2026-11-29T00:24:54Z"
  },
  "history": [
   {
@@ -323,6 +323,10 @@
   {
    "at": "2026-11-28T22:42:26Z",
    "t": "Calendar chips and Tests chart pushed; tauri.4 started"
+  },
+  {
+   "at": "2026-11-29T00:24:54Z",
+   "t": "Syllabus bar and tower labels fixed; audit clean at 4 widths"
   }
  ]
 }
