@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_service_desc">Voxel closes the apps you chose to block during study sessions and schedules. It only reads which app is in front. It never reads what is on screen.</string>
+    <style name="VoxelBlock" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0D0E10</item>
+        <item name="android:statusBarColor">#0D0E10</item>
+        <item name="android:navigationBarColor">#0D0E10</item>
+    </style>
+</resources>

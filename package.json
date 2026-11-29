@@ -1,6 +1,6 @@
 {
   "name": "voxel",
-  "version": "0.1.13",
+  "version": "0.2.0",
   "description": "A calm second brain for studying",
   "author": "Voxel contributors",
   "main": "electron/main.cjs",
@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win --x64"
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -23,6 +24,7 @@
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@fontsource/sora": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
+    "@types/three": "^0.187.0",
     "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
     "electron-updater": "^6.8.11",
@@ -31,6 +33,7 @@
     "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "three": "^0.187.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

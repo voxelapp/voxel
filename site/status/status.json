@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T04:00:35Z",
+ "updated": "2026-11-28T18:22:59Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Tauri v0.2.0 building (stable)",
-  "since": "2026-11-29T04:00:35Z"
+  "t": "Tauri mac build, then Android plugin + data import",
+  "since": "2026-11-28T18:22:59Z"
  },
  "history": [
   {
@@ -293,76 +293,8 @@
    "t": "Released v0.1.12 (pomodoro, phone layout, tower labels, theme-synced window buttons)"
   },
   {
-   "at": "2026-11-28T18:23:19Z",
+   "at": "2026-11-28T18:22:59Z",
    "t": "Tauri prerelease out; Android APK builds in CI; GitHub avatar and social preview set"
-  },
-  {
-   "at": "2026-11-28T18:32:25Z",
-   "t": "Android CI failed on plugin gradle config; fixed to the current template, rebuilding"
-  },
-  {
-   "at": "2026-11-28T18:32:35Z",
-   "t": "Plugin native sources were missing from the mirror; fixed, rebuilding"
-  },
-  {
-   "at": "2026-11-28T18:47:27Z",
-   "t": "Reprioritized to desktop; Android and sync paused"
-  },
-  {
-   "at": "2026-11-28T19:42:20Z",
-   "t": "WebGL towers wired into Home and Syllabus with SVG fallback, not pushed yet"
-  },
-  {
-   "at": "2026-11-28T20:41:11Z",
-   "t": "3D towers, flat tags, focus cleanup, tablet layout; audits at 768/1100/1440/1920 plus light theme"
-  },
-  {
-   "at": "2026-11-28T21:21:10Z",
-   "t": "New UI (3D towers, flat tags, tablet fix) in win+mac Tauri build"
-  },
-  {
-   "at": "2026-11-28T22:42:26Z",
-   "t": "Calendar chips and Tests chart pushed; tauri.4 started"
-  },
-  {
-   "at": "2026-11-29T00:24:54Z",
-   "t": "Syllabus bar and tower labels fixed; audit clean at 4 widths"
-  },
-  {
-   "at": "2026-11-29T01:46:34Z",
-   "t": "Sidebar overflow and Notes chips fixed"
-  },
-  {
-   "at": "2026-11-29T02:42:53Z",
-   "t": "Glossy 3D tower style confirmed as final"
-  },
-  {
-   "at": "2026-11-29T02:49:06Z",
-   "t": "Subject-colored towers"
-  },
-  {
-   "at": "2026-11-29T03:03:12Z",
-   "t": "Planned next phase: spaces and templates (Student, Work, Personal), towers for any goal, neutral onboarding and copy"
-  },
-  {
-   "at": "2026-11-29T03:03:49Z",
-   "t": "Planned: delight pass (motion, springy feedback, warmer surfaces, playful empty states, tower block placing)"
-  },
-  {
-   "at": "2026-11-29T03:22:17Z",
-   "t": "Planned: landing de-slop redesign (2 to 3 directions before replacing), then phone layout"
-  },
-  {
-   "at": "2026-11-29T03:39:55Z",
-   "t": "Planned: installer polish (branded NSIS images, finish page, launch after install)"
-  },
-  {
-   "at": "2026-11-29T03:53:21Z",
-   "t": "v0.1.13 Electron and tauri.8 building: sample content is opt-in only"
-  },
-  {
-   "at": "2026-11-29T04:00:35Z",
-   "t": "Tauri becomes the default desktop line; Electron retired after v0.1.13"
   }
  ]
 }

@@ -1,9 +1,10 @@
 import { BRAND } from '../brand'
 import { useEffect, useState } from 'react'
-import { X, Cloud, Server, Lock, Check, CircleAlert, ArrowUpRight } from 'lucide-react'
+import { X, Download, Upload, Cloud, Server, Lock, Check, CircleAlert, ArrowUpRight } from 'lucide-react'
 import { useUI } from '../store'
 import { useSync, saveServer, clearServer, testServer, syncNow, connectDrive, disconnectDrive } from '../sync/service'
 import { ago } from '../ctx'
+import { exportBackup, importBackup } from '../data/backup'
 
 export function SyncDialog() {
   const { syncOpen, setSyncOpen } = useUI(); const sy = useSync()
@@ -36,6 +37,13 @@ export function SyncDialog() {
         <div className="dlg-t"><Cloud size={15} /><b>Google Drive backup</b>{sy.drive === 'connected' && <em className="on">On</em>}</div>
         <p className="muted">{sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'Needs a Google client ID in this build. See the README.' : 'Stores a copy in a {BRAND.name} folder only this app can see.'}</p>
         {sy.drive !== 'unavailable' && sy.drive !== 'needs-setup' && <div className="dlg-a"><span style={{ flex: 1 }} />{sy.drive === 'connected' ? <button className="btn quiet sm" onClick={disconnectDrive}>Disconnect</button> : <button className="btn sm" onClick={connectDrive}>Connect Google Drive</button>}</div>}
+      </section>
+      <section className="dlg-s">
+        <div className="dlg-t"><Download size={15} /><b>Backup file</b></div>
+        <p className="muted">One JSON file with everything: notes, tasks, calendar, files, cards and settings. Use it to move to a new install, for example from the Electron build to the Tauri build. Import merges, and the newer edit of each item wins.</p>
+        <div className="dlg-a"><span style={{ flex: 1 }} />
+          <button className="btn sm" disabled={busy} onClick={async () => { setBusy(true); try { const r = await exportBackup(); setMsg({ ok: true, t: `Exported ${r.count} items.` }) } catch (e: any) { setMsg({ ok: false, t: String(e.message ?? e) }) } setBusy(false) }}><Download size={13} />Export</button>
+          <label className="btn sm"><Upload size={13} />Import<input type="file" accept="application/json,.json" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); try { const r = await importBackup(f); setMsg({ ok: true, t: `Imported: ${r.added} new, ${r.updated} updated.` }) } catch (err: any) { setMsg({ ok: false, t: String(err.message ?? err) }) } setBusy(false) }} /></label></div>
       </section>
       <div className="dlg-f"><span className="muted">{sy.phase === 'off' ? 'Not syncing' : sy.phase === 'syncing' ? 'Syncing…' : sy.phase === 'error' ? 'Error: ' + sy.error : 'Last sync ' + (sy.last ? ago(sy.last).toLowerCase() : 'pending')}</span><button className="btn quiet sm" disabled={sy.phase === 'off' || sy.phase === 'syncing'} onClick={syncNow}>Sync now</button></div>
     </div></div>

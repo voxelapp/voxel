@@ -1116,7 +1116,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .pomo-l{display:grid;justify-items:center;gap:18px;align-content:start}
 .pomo-modes button:disabled{opacity:.5;cursor:default}
 .ring{position:relative;width:240px;height:240px}.ring svg{width:100%;height:100%}
-.ring .rt{fill:none;stroke:var(--hair-2);stroke-width:8}.ring .rf{fill:none;stroke:var(--brand,#4F6BFF);stroke-width:8;stroke-linecap:butt;transition:stroke-dashoffset .35s linear}
+.ring .rt{fill:none;stroke:var(--hair-2);stroke-width:5}.ring .rf{fill:none;stroke:var(--brand,#4F6BFF);stroke-width:5;stroke-linecap:butt;transition:stroke-dashoffset .35s linear}
 .pomo.short .rf,.pomo.long .rf{stroke:var(--ink-2)}
 .ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
 .ring .rc b{font:600 54px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ring .rc span{font:500 11px var(--mono,var(--ui));letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
@@ -1183,3 +1183,40 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .titlebar .wc button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
 .titlebar .wc button.x:hover{background:#e5484d;color:#fff}
 .titlebar .wc svg{width:10px;height:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.1}
+.t3{margin:6px 0 4px}.t3-canvas{width:100%}
+.t3-labels{position:relative;height:38px;margin-top:2px}.t3-labels button{position:absolute;top:0;transform:translateX(-50%);max-width:150px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;color:var(--ink-2);min-width:0}
+.t3-labels b{font:600 12px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.t3-labels span{font:500 10px 'JetBrains Mono',monospace;color:var(--ink-3)}
+.t3-labels button:hover b{color:var(--ink)}
+/* de-slop: row chips are small flat tags, subject filters are rounded rects not pills */
+.row .chip,.up-row .chip,.sec .chip{height:20px;padding:0 7px;border:0;border-radius:var(--r-s);background:var(--raised);color:var(--ink-2);font:500 11px var(--ui);gap:4px}
+.row .chip.red,.sec .chip.red{color:var(--danger);background:var(--red-bg)}.row .chip.blue,.sec .chip.blue{color:var(--blue);background:var(--blue-bg)}.row .chip.green,.sec .chip.green{color:var(--ok);background:var(--green-bg)}
+.sf{border-radius:7px;height:28px}
+.flt button,.flt .on{border-radius:7px}
+@media(max-width:980px){.home{grid-template-columns:minmax(0,1fr)!important;gap:24px}}
+.pp-chips .chip,.chip.ro,.pbtn,.ob-pill,.pp-days{border-radius:7px}
+.cw-all .ad{min-width:0;overflow:hidden}.cw-all .ad span,.cw-all .ad{white-space:nowrap;text-overflow:ellipsis}
+.cw-all .ad>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cw-all .ad>i{flex:none}
+.pp-spark{height:auto!important;max-height:110px}
+.sybar .d{background:var(--accent)}.sybar .l{background:var(--accent);opacity:.35}
+.t3-labels{height:44px}.t3-labels button{max-width:190px}.t3-labels b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;line-height:1.2}
+.t3-labels button{width:max-content}.t3-labels b{max-width:150px}
+.t3-labels b{max-width:96px;word-break:break-word}
+.side .spaces{min-height:0;overflow-y:auto;flex:0 1 auto}.side .nav,.side .sect,.side .syncchip,.side .search-btn{flex:none}
+.prop .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prop .chips .chip{border-radius:6px}
+/* delight: shared spring and press feedback */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+.btn,.iconbtn,.nav button,.spaces button,.chip,.search-btn,.syncchip,.seg button{transition:transform .18s var(--spring),background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+.btn:active,.iconbtn:active,.nav button:active,.spaces button:active,.search-btn:active,.syncchip:active{transform:scale(.96)}
+.btn:hover:not(:disabled),.iconbtn:hover:not(:disabled){transform:translateY(-1px)}
+.lv{transition:transform .22s var(--spring),background .15s,border-color .15s}.lv:hover{transform:scale(1.15)}.lv:active{transform:scale(.88)}
+.view,main>*{animation:viewin .28s var(--spring) both}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view,main>*{animation:none}.btn:hover,.iconbtn:hover{transform:none}}
+/* clipping audit fixes */
+.pomo{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}.pomo>*{min-width:0}.pomo-r .fx-row{flex-wrap:wrap}.pomo-r .chips{flex-wrap:wrap}
+@media(max-width:1280px){.pomo{gap:24px;padding:24px}.backlog{width:224px}}
+@media(max-width:1180px){.cal-plan .backlog{display:none}}
+.fx,.fx>*,.fx-launch,.fx-launch>*{min-width:0}.fx-row{flex-wrap:wrap}.fx-row>.chips{flex:1 1 0;min-width:0}.fx-intent{width:100%;min-width:0;max-width:100%}.pomo-steps{min-width:0}
+.prop{min-width:0}.prop>*{min-width:0}.prop .chips{max-width:100%}
+@media(max-width:1000px){.pomo{grid-template-columns:minmax(0,1fr)}.pomo-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prop .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

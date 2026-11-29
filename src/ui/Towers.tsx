@@ -1,6 +1,6 @@
 import type { Section } from '../data/syllabus'
 
-export interface TowerSub { id: string; title: string; sections: Section[] }
+export interface TowerSub { id: string; title: string; sections: Section[]; color?: string }
 
 const W = 22, H = 13 // half-width of a cube, side height
 
@@ -13,7 +13,7 @@ function Cube({ x, y, s, delay = 0 }: { x: number; y: number; s: 0 | 1 | 2; dela
 }
 
 /** Short tower label: drops bracketed codes, class and paper numbers so CBSE Physics and CBSE Chemistry stay distinct. */
-export const splitName = (t: string) => { const r = cleanName(t), m = r.match(/^([A-Z]{2,6})\s+(.+)$/); const cut = (x: string) => x.length > 13 ? x.slice(0, 12).trimEnd() + '…' : x; return m ? { a: m[1], b: cut(m[2]) } : { a: '', b: cut(r) } }
+export const splitName = (t: string, max = 13) => { const r = cleanName(t), m = r.match(/^([A-Z]{2,6})\s+(.+)$/); const cut = (x: string) => x.length > max ? x.slice(0, max - 1).trimEnd() + '…' : x; return m ? { a: m[1], b: cut(m[2]) } : { a: '', b: cut(r) } }
 const cleanName = (t: string) => { const r = t.replace(/\s*\([^)]*\)/g, '').replace(/\bClass\s+(XII|XI|12|11|10)\b/i, '').replace(/\bPaper\s*\d+\b/i, '').replace(/\s+/g, ' ').trim() || t; return r }
 export const shortName = (t: string) => { const x = splitName(t); return (x.a ? x.a + ' ' : '') + x.b }
 

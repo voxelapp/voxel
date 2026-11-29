@@ -1,0 +1,3 @@
+rootProject.name = "tauri-plugin-blocker"
+include ':tauri-android'
+project(':tauri-android').projectDir = new File('./.tauri/tauri-api')

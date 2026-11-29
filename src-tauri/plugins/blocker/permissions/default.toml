@@ -1,0 +1,3 @@
+[default]
+description = "Allows the blocker commands"
+permissions = ["allow-status", "allow-settings", "allow-apps", "allow-rules", "allow-usage"]

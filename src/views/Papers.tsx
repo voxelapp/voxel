@@ -130,7 +130,7 @@ function Row({ i, wings, now, onEdit, onDel, cta, open, toggle }: { i: Item; win
 }
 
 function Spark({ pts }: { pts: number[] }) {
-  const W = 320, H = 70, P = 8, n = pts.length
+  const W = 720, H = 96, P = 10, n = pts.length
   const lo = Math.max(0, Math.floor(Math.min(...pts) / 10) * 10 - 5), hi = Math.min(100, Math.ceil(Math.max(...pts) / 10) * 10 + 5), span = Math.max(10, hi - lo)
   const x = (k: number) => n === 1 ? W / 2 : P + k * (W - 2 * P) / (n - 1), y = (v: number) => H - P - ((v - lo) / span) * (H - 2 * P)
   return <svg viewBox={`0 0 ${W} ${H}`} className="pp-spark" role="img" aria-label="Score trend">

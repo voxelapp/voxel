@@ -1,6 +1,6 @@
 [package]
 name = "voxel"
-version = "0.1.12"
+version = "0.2.0"
 description = "Voxel, study planner and tracker"
 edition = "2021"
 license = "AGPL-3.0-only"
@@ -19,9 +19,19 @@ tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+keyring = { version = "3", features = ["windows-native", "apple-native"] }
+tokio = { version = "1", features = ["time", "net", "io-util", "rt"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
 tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-blocker = { path = "plugins/blocker" }
 
 [profile.release]
 opt-level = "s"
