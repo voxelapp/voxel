@@ -1,6 +1,6 @@
 {
   "name": "voxel",
-  "version": "0.3.50",
+  "version": "0.3.35",
   "description": "A calm second brain for studying",
   "author": "Voxel contributors",
   "private": true,
@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "qa": "vite build && node scripts/qa.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

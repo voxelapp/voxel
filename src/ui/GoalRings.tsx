@@ -1,10 +1,14 @@
-import { splitName, type TowerSub } from './Towers'
+import type { Section } from '../data/syllabus'
+
+export interface RingSub { id: string; title: string; sections: Section[]; color?: string }
+const cleanName = (t: string) => { const r = t.replace(/\s*\([^)]*\)/g, '').replace(/\bClass\s+(XII|XI|12|11|10)\b/i, '').replace(/\bPaper\s*\d+\b/i, '').replace(/\s+/g, ' ').trim() || t; return r }
+export const splitName = (t: string, max = 13) => { const r = cleanName(t), m = r.match(/^([A-Z]{2,6})\s+(.+)$/); const cut = (x: string) => x.length > max ? x.slice(0, max - 1).trimEnd() + '…' : x; return m ? { a: m[1], b: cut(m[2]) } : { a: '', b: cut(r) } }
 
 const PAL = ['#4F6BFF', '#8a78d4', '#3a9d8d', '#dc7d5a', '#d4a23a', '#d0618f']
 const MAX_RINGS = 5
 
 /** Progress for every goal: nested rings (confident arc, then a lighter learning arc) with a plain list beside them. */
-export function GoalRings({ subs, onPick, size = 232 }: { subs: TowerSub[]; onPick?: (id: string) => void; size?: number }) {
+export function GoalRings({ subs, onPick, size = 232 }: { subs: RingSub[]; onPick?: (id: string) => void; size?: number }) {
   const rows = subs.map((s, i) => {
     const t = s.sections.flatMap(x => x.topics), n = t.length || 1
     const done = t.filter(x => x.s === 2).length, learn = t.filter(x => x.s === 1).length

@@ -2018,3 +2018,8 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .group.gp1{color:#e5533d}.group.gp2{color:#e8923a}.group.gp3{color:#5b8cf0}
 .row .chip.pri1,.row .chip.pri2,.row .chip.pri3{font-weight:650}
 .seg.tv{width:100%;display:flex}.seg.tv button{flex:1;justify-content:center}
+
+/* contrast fixes (qa) */
+.cw-head>div.today b{background:#d4442f}
+:root:not([data-theme=dark]) .pv.primary{background:#3F5AEE}
+:root:not([data-theme=dark]) .ut-r em,:root:not([data-theme=dark]) .ut-r.soon em{color:#b8341f}
