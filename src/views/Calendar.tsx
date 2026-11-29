@@ -1,3 +1,4 @@
+import { completeTask } from '../data/complete'
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Plus, GripVertical, Wand2 } from 'lucide-react'
 import { useData, dueLabel, inScope } from '../ctx'
@@ -13,12 +14,12 @@ const key = (t: number) => { const d = new Date(t); return d.getFullYear() + '-'
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 const H0 = 6, H1 = 23, HH = 36
 
-export function CalendarView() {
+export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
   const { items, wings, repos, wing } = useData(); const entries = useEntries()
-  const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false)
+  const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false); const [blOpen, setBlOpen] = useState(() => { const v = localStorage.getItem('voxel-backlog'); return v ? v === '1' : window.innerWidth >= 1500 }); const togBl = () => setBlOpen(v => { localStorage.setItem('voxel-backlog', v ? '0' : '1'); return !v })
   const { events, cals } = useEvents(); const [focusNew, setFocusNew] = useState(0)
-  const [mode, setMode] = useState<'month' | 'week' | 'day'>(() => (localStorage.getItem('slate-calmode') as any) || 'week')
-  useEffect(() => { localStorage.setItem('slate-calmode', mode) }, [mode]); useEffect(() => { const q = window.matchMedia('(max-width:760px)'); const f = () => { if (q.matches) setMode(m => m === 'week' ? 'day' : m) }; f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, []); const [cur, setCur] = useState(() => dayStart(Date.now()))
+  const [mode, setMode] = useState<'month' | 'week' | 'day' | 'agenda'>(() => planner ? 'day' : (localStorage.getItem('slate-calmode') as any) || 'week')
+  useEffect(() => { if (!planner) localStorage.setItem('slate-calmode', mode) }, [mode]); useEffect(() => { const q = window.matchMedia('(max-width:760px)'); const f = () => { if (q.matches) setMode(m => m === 'week' ? 'day' : m) }; f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, []); const [cur, setCur] = useState(() => dayStart(Date.now()))
   const today = dayStart(Date.now())
   const color = (wid: string | null | undefined) => wings.find(w => w.id === wid)?.color ?? 'var(--ink-3)'
   const idx = useMemo(() => {
@@ -33,9 +34,9 @@ export function CalendarView() {
   const wingOf = (e: { wingId?: string | null; itemId: string | null }) => e.wingId ?? items.find(i => i.id === e.itemId)?.wingId ?? null
   const first = new Date(cur); first.setDate(1)
   const wkStart = (t: number) => t - new Date(t).getDay() * DAY
-  const days = mode === 'month' ? Array.from({ length: 42 }, (_, n) => wkStart(dayStart(first.getTime())) + n * DAY) : mode === 'day' ? [cur] : Array.from({ length: 7 }, (_, n) => wkStart(cur) + n * DAY)
-  const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : 7) * n); setCur(dayStart(d.getTime())) }
-  const title = mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const days = mode === 'agenda' ? Array.from({ length: 30 }, (_, n) => cur + n * DAY) : mode === 'month' ? Array.from({ length: 42 }, (_, n) => wkStart(dayStart(first.getTime())) + n * DAY) : mode === 'day' ? [cur] : Array.from({ length: 7 }, (_, n) => wkStart(cur) + n * DAY)
+  const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : mode === 'agenda' ? 30 : 7) * n); setCur(dayStart(d.getTime())) }
+  const title = mode === 'agenda' ? 'Next 30 days' : mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const openTask = (i: Item) => useUI.setState({ sel: i.id, view: 'tasks' })
   const openDaily = async (t: number) => {
     const k = key(t); const ex = idx.daily.get(k)
@@ -44,7 +45,7 @@ export function CalendarView() {
   }
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'c') { e.preventDefault(); if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) } else if (e.key === 't') setCur(today); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'd') setMode('day'); else if (e.key === 'w') setMode('week'); else if (e.key === 'm') setMode('month') }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) })
   const taskOf = (id: string | null | undefined) => id ? items.find(i => i.id === id && !i.deletedAt) : undefined
-  const toggleTask = (i: Item) => repos.items.update(i.id, { status: i.status === 'done' ? 'todo' : 'done' } as any)
+  const toggleTask = (i: Item, row?: Element | null) => i.status === 'done' ? repos.items.update(i.id, { status: 'todo' } as any) : completeTask(repos, i.id, i.title, row, i.status)
   const startFocus = (e: { title: string; itemId?: string | null; wingId?: string | null }) => { const t = taskOf(e.itemId); useUI.getState().setFocusPre({ wingId: t?.wingId ?? e.wingId ?? wing.id, intent: t?.title ?? e.title }); useUI.getState().go('focus') }
   const scheduled = new Set(events.filter(e => e.itemId).map(e => e.itemId))
   const backlog = items.filter(i => !i.deletedAt && i.type === 'task' && i.status !== 'done' && !scheduled.has(i.id) && (allBl || inScope(i.wingId, wing.id))).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15))
@@ -57,11 +58,20 @@ export function CalendarView() {
   const sum = (k: string) => (idx.sess.get(k) ?? []).reduce((s, e) => s + e.end - e.start, 0)
   return (
     <div className="view">
-      <header className="head"><div><h1>Calendar</h1><div className="sub">{title}</div></div>
-        <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>
+      <header className="head"><div><h1>{planner ? 'Planner' : 'Calendar'}</h1><div className="sub">{title}</div></div>
+        <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>{!planner && (mode === 'week' || mode === 'day') ? <button className={'btn' + (blOpen ? ' on' : '')} onClick={togBl} aria-pressed={blOpen}>Backlog</button> : null}
           <button className="iconbtn" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft size={16} /></button><button className="iconbtn" aria-label="Next" onClick={() => step(1)}><ChevronRight size={16} /></button>
-          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button></div></div></header>
-      {mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
+          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg" hidden={planner}><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button><button className={mode === 'agenda' ? 'on' : ''} onClick={() => setMode('agenda')}>Agenda</button></div></div></header>
+      {planner && (() => { const k = key(cur); const mins = events.filter(e => !e.deletedAt && !e.allDay && key(e.start) === k).reduce((n, e) => n + (e.end - e.start) / 60000, 0); const cap = +(localStorage.getItem('voxel-cap') ?? 360); const free = Math.max(0, cap - mins); const f = (m: number) => `${Math.floor(m / 60)}h${Math.round(m % 60) ? ' ' + Math.round(m % 60) + 'm' : ''}`
+        return <div className="pl-cap"><div className="pl-bar"><i style={{ width: Math.min(100, (mins / cap) * 100) + '%' }} className={mins > cap ? 'over' : ''} /></div><span><b>{f(mins)}</b> planned</span><span>{mins > cap ? <b className="over">{f(mins - cap)} over</b> : <><b>{f(free)}</b> free</>} of {f(cap)}</span></div> })()}
+      {mode === 'agenda' ? <div className="agenda">{(() => { const rows = days.map(t => { const k = key(t); return { t, evs: events.filter(e => !e.deletedAt && key(e.start) === k).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start), ts: idx.tasks.get(k) ?? [] } }).filter(r => r.evs.length || r.ts.length || r.t === today)
+        if (!rows.some(r => r.evs.length || r.ts.length)) return <div className="ag-empty"><b>Nothing in the next 30 days</b><span>Events and due tasks will line up here.</span></div>
+        return rows.map(({ t, evs, ts }) => { const d = new Date(t); return <section key={t} className={'ag-day' + (t === today ? ' today' : '')}>
+          <header className="ag-h"><b>{d.toLocaleDateString('en-US', { weekday: 'long' })}</b><span>{d.getDate()} {d.toLocaleDateString('en-US', { month: 'short' })}</span>{t === today && <em>Today</em>}</header>
+          <div className="ag-list">{!evs.length && !ts.length && <div className="ag-none">Nothing planned</div>}
+            {evs.map(e => { const c = cals.find(x => x.id === e.calId)?.color ?? 'var(--ink-3)'; return <div className={'ag-card' + (e.allDay ? ' all' : '')} key={e.id} style={{ ['--c' as any]: c }}><span className="ag-t">{e.allDay ? 'All day' : hm(e.start)}</span><b>{e.title}</b><span className="ag-cal">{cals.find(x => x.id === e.calId)?.name}</span></div> })}
+            {ts.map(i => <button className={'ag-card task' + (i.status === 'done' ? ' done' : '')} key={i.id} onClick={() => openTask(i)} style={{ ['--c' as any]: color(i.wingId) }}><span className="ag-t">Due</span><b>{i.title}</b></button>)}</div></section> }) })()}</div>
+      : mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
         <div className="cal-dow">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}</div>
         <div className="cal-grid">{days.map(t => { const k = key(t), ts = idx.tasks.get(k) ?? [], f = sum(k), dn = idx.daily.get(k), out = new Date(t).getMonth() !== new Date(cur).getMonth()
           return <div key={t} className={'cd' + (selDay === t ? ' sel' : '') + (t === today ? ' today' : '') + (out ? ' out' : '')} onClick={() => setSelDay(t)} onDoubleClick={() => { setCur(t); setMode('week') }}>
@@ -74,11 +84,11 @@ export function CalendarView() {
           <div><span className="eyebrow">Due</span>{ts.map(i => <button key={i.id} className={'ev' + (i.status === 'done' ? ' done' : '')} onClick={() => openTask(i)}><i style={{ background: color(i.wingId) }} />{i.title}</button>)}{!ts.length && <span className="muted">Nothing due</span>}</div>
           <div><span className="eyebrow">Focus · {fmtH(sum(k))}</span>{ss.map(e => <div className="blk2" key={e.id}><i className="sdot" style={{ ['--c' as any]: color(wingOf(e)) }} /><b>{e.label}</b><span className="muted">{hm(e.start)} · {fmtH(e.end - e.start)}</span></div>)}{!ss.length && <span className="muted">No sessions</span>}</div>
           <button className="btn" onClick={() => openDaily(selDay)}><FileText size={14} />{dn ? 'Open daily note' : 'Create daily note'}</button></aside> })()}</div>
-      : <div className="cal-plan"><WeekGrid days={days} today={today} events={events} cals={cals} tasks={k => idx.tasks.get(k) ?? []} sess={k => idx.sess.get(k) ?? []} daily={k => idx.daily.get(k)} keyOf={key} color={color} wingOf={wingOf} openTask={openTask} openDaily={openDaily} sum={sum} focusNew={focusNew} taskOf={taskOf} toggleTask={toggleTask} dropTask={dropTask} startFocus={startFocus} />
-        <aside className="backlog"><div className="bl-h"><b>Backlog</b><span className="muted">{backlog.length}</span><span style={{ flex: 1 }} /><button className="linkbtn" onClick={() => setAllBl(v => !v)}>{allBl ? 'This space' : 'All spaces'}</button></div>
+      : <div className="cal-plan"><WeekGrid planner={planner} days={days} today={today} events={events} cals={cals} tasks={k => idx.tasks.get(k) ?? []} sess={k => idx.sess.get(k) ?? []} daily={k => idx.daily.get(k)} keyOf={key} color={color} wingOf={wingOf} openTask={openTask} openDaily={openDaily} sum={sum} focusNew={focusNew} taskOf={taskOf} toggleTask={toggleTask} dropTask={dropTask} startFocus={startFocus} />
+        {(blOpen || planner) && <aside className="backlog"><div className="bl-h"><b>Backlog</b><span className="muted">{backlog.length}</span><span style={{ flex: 1 }} /><button className="linkbtn" onClick={() => setAllBl(v => !v)}>{allBl ? 'This space' : 'All spaces'}</button></div>
           <p className="muted small">Drag a task onto the grid to give it a time.</p>
           <button className="btn sm" onClick={planDay} disabled={!backlog.some(i => i.dueAt != null && i.dueAt < (mode === 'day' ? cur : today) + 2 * DAY)}><Wand2 size={13} />Fit due tasks into {mode === 'day' ? 'this day' : 'today'}</button>
-          <div className="bl-list">{backlog.map(i => <div key={i.id} className="bl-card" draggable onDragStart={e => { e.dataTransfer.setData('text/slate-task', i.id); e.dataTransfer.effectAllowed = 'copy' }}><GripVertical size={13} className="gr" /><i className="sdot" style={{ ['--c' as any]: color(i.wingId) }} /><div className="bt"><b>{i.title}</b><span className="muted">{i.dueAt != null ? dueLabel(i.dueAt) + ' · ' : ''}{estOf(i)}m</span></div><button className="iconbtn" aria-label="Schedule" title="Schedule next free slot" onClick={() => quickAdd(i)}><Plus size={14} /></button></div>)}{!backlog.length && <div className="empty small"><b>Nothing to schedule</b><span>Add tasks in Tasks, then lay them out here.</span></div>}</div></aside></div>}
+          <div className="bl-list">{backlog.map(i => <div key={i.id} className="bl-card" draggable onDragStart={e => { e.dataTransfer.setData('text/slate-task', i.id); e.dataTransfer.effectAllowed = 'copy' }}><GripVertical size={13} className="gr" /><i className="sdot" style={{ ['--c' as any]: color(i.wingId) }} /><div className="bt"><b>{i.title}</b><span className="muted">{i.dueAt != null ? dueLabel(i.dueAt) + ' · ' : ''}{estOf(i)}m</span></div><button className="iconbtn" aria-label="Schedule" title="Schedule next free slot" onClick={() => quickAdd(i)}><Plus size={14} /></button></div>)}{!backlog.length && <div className="empty small"><b>Nothing to schedule</b><span>Add tasks in Tasks, then lay them out here.</span></div>}</div></aside>}</div>}
     </div>
   )
 }

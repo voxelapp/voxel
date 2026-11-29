@@ -6,6 +6,7 @@ import '@fontsource-variable/inter/index.css'
 import { createRoot } from 'react-dom/client'
 import { createRepos, seedIfEmpty, purgeUnrequestedSample } from './data/repo'
 import { Item, Wing } from './shared/types'
+import { Search } from 'lucide-react'
 import { useUI } from './store'
 import { ALL_WING, DataCtx } from './ctx'
 import { Sidebar } from './ui/Sidebar'
@@ -20,6 +21,7 @@ import { usePomoDriver } from './data/pomo'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
+import { AgentsDialog } from './ui/Agents'
 import { Wordmark } from './ui/Mark'
 import { SyllabusView } from './views/Syllabus'
 import { TestsView } from './views/Tests'
@@ -63,7 +65,7 @@ function App() {
       if (mod && key === 'k') { e.preventDefault(); setOv('cmd') }
       else if (mod && key === 'n') { e.preventDefault(); setOv('cap') }
       else if (mod && key === '\\') { e.preventDefault(); const u = useUI.getState(); u.setSplit(u.split ? null : { kind: 'note' }) }
-      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); { const f = getFeatures(); const vs = (['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || f[k] }); const t = vs[+key - 1]; if (t) go(t) } }
+      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); { const f = getFeatures(); const vs = (['home', 'notes', 'tasks', 'planner', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || f[k] }); const t = vs[+key - 1]; if (t) go(t) } }
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
@@ -103,16 +105,17 @@ function App() {
   return (
     <DataCtx.Provider value={data}>
       <button className="sbtoggle" title="Toggle sidebar (Ctrl+B)" onClick={toggleSb}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg></button>
-      {frameless && <div className="titlebar">{nosb && <Wordmark size={15} />}<div className="tbdrag" data-tauri-drag-region />{(window as any).slate?.tauri && <WinButtons />}</div>}
+      {frameless && <div className="titlebar"><button className="tbbrand" aria-label="About" onClick={() => useUI.getState().setAboutOpen(true)}><Wordmark size={14} /></button><div className="tbdrag" data-tauri-drag-region /><button className="tbsearch" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))}><Search size={13} />Search<kbd>Ctrl K</kbd></button>{(window as any).slate?.tauri && <WinButtons />}</div>}
       <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">
-          {['home', 'notes', 'tasks', 'calendar', 'cards', 'syllabus', 'tests'].includes(view) && <SubjectBar />}
+          {['home', 'notes', 'tasks', 'calendar', 'planner', 'cards', 'syllabus', 'tests'].includes(view) && <SubjectBar />}
           <div className="panes"><div className={"pane-a" + (split ? " has-split" : "")} style={split ? { flex: `0 0 ${splitW * 100}%` } : undefined}>
           {view === 'home' && <Home key="h" />}
           {view === 'notes' && <Lists key="n" kind="note" />}
           {view === 'tasks' && <Lists key="t" kind="task" />}
           {view === 'calendar' && <CalendarView key="c" />}
+          {view === 'planner' && <CalendarView key="p" planner />}
           {view === 'files' && <Files key="f" />}
           {view === 'cards' && ft.cards && <CardsView key="k" />}
           {view === 'syllabus' && ft.goals && <SyllabusView key="s" />}
@@ -124,7 +127,7 @@ function App() {
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}
-      <SyncDialog /><About /><UpdateBar /><AskHost />
+      <SyncDialog /><AgentsDialog /><About /><UpdateBar /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}

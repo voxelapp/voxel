@@ -1,3 +1,4 @@
+import { completeTask } from '../data/complete'
 import { useState } from 'react'
 import { Plus, Pin } from 'lucide-react'
 import { useData, ago, excerpt, dueLabel, isOverdue, inScope } from '../ctx'
@@ -52,7 +53,7 @@ export function Home() {
             {!todayEv.length && <div className="muted small" style={{ padding: '10px 2px' }}>Nothing scheduled today.</div>}</section>
           <section className="sec"><header><span className="eyebrow">Up next</span><a onClick={() => go('tasks')}>All tasks</a></header>
             {upnext.map(t => <div className="row" key={t.id} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
-              <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={() => repos.items.update(t.id, { status: 'done' })} />
+              <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={e => completeTask(repos, t.id, t.title, e.target.closest('.row'), t.status)} />
               <div className="tx"><div className="tt">{t.title}</div>{t.tags.length > 0 && <div className="meta">{t.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
               {t.dueAt && <span className={'chip ' + (isOverdue(t.dueAt, false) ? 'red' : dueLabel(t.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(t.dueAt)}</span>}</div>)}
             {!upnext.length && <Empty icon={<CheckSquare size={18} />} title="All clear" hint="No open tasks here." />}</section>

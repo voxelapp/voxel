@@ -4,15 +4,18 @@ import { CalEvent, Cal, Item } from '../shared/types'
 import { addEvent, patchEvent, deleteEvent } from '../data/events'
 import { fmtH } from '../data/time'
 
-const HOUR = 80, H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
+export const HOUR = 80
+export const evTop = (start: number, dayT: number) => ((start - dayT) / 3600000) * HOUR
+export const evHeight = (start: number, end: number) => Math.max(22, ((end - start) / 3600000) * HOUR)
+const H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '')
 const fmtDay = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString('en-US', o)
-interface Props { days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]
-  daily: (k: string) => Item | undefined; keyOf: (t: number) => string; color: (w: string | null | undefined) => string; wingOf: (e: any) => string | null; openTask: (i: Item) => void; openDaily: (t: number) => void; sum: (k: string) => number; focusNew: number; taskOf: (id: string | null | undefined) => Item | undefined; toggleTask: (i: Item) => void; dropTask: (id: string, start: number) => void; startFocus: (e: CalEvent) => void }
+interface Props { planner?: boolean; days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]
+  daily: (k: string) => Item | undefined; keyOf: (t: number) => string; color: (w: string | null | undefined) => string; wingOf: (e: any) => string | null; openTask: (i: Item) => void; openDaily: (t: number) => void; sum: (k: string) => number; focusNew: number; taskOf: (id: string | null | undefined) => Item | undefined; toggleTask: (i: Item, row?: Element | null) => void; dropTask: (id: string, start: number) => void; startFocus: (e: CalEvent) => void }
 
 export function WeekGrid(p: Props) {
   const { days, today, events, cals } = p
-  const body = useRef<HTMLDivElement>(null); const [now, setNow] = useState(Date.now()); const [pop, setPop] = useState<string | null>(null)
+  const body = useRef<HTMLDivElement>(null); const [now, setNow] = useState(Date.now()); const [pop, setPop] = useState<string | null>(null); const [moreDay, setMoreDay] = useState<number | null>(null)
   const [drag, setDrag] = useState<{ id: string; start: number; end: number } | null>(null)
   const [draft, setDraft] = useState<{ day: number; a: number; b: number } | null>(null); const [over, setOver] = useState<number | null>(null)
   const calOf = (id: string) => cals.find(c => c.id === id)
@@ -56,17 +59,20 @@ export function WeekGrid(p: Props) {
     <div className="cal-w">
       <div className="cw-head" style={{ ['--n' as any]: days.length }}><span />{days.map(t => <div key={t} className={t === today ? 'today' : ''}><span>{fmtDay(t, { weekday: 'short' })}</span><b>{new Date(t).getDate()}</b>{p.sum(p.keyOf(t)) > 0 && <em>{fmtH(p.sum(p.keyOf(t)))}</em>}</div>)}</div>
       <div className="cw-all" style={{ ['--n' as any]: days.length }}><span>All day</span>{days.map(t => { const k = p.keyOf(t); const ad = events.filter(e => e.allDay && p.keyOf(e.start) === k)
-        return <div key={t}>{ad.map(e => <button key={e.id} className="ad" style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button>)}
-          {p.tasks(k).map(i => <button key={i.id} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button>)}
+        type Chip = { id: string; node: JSX.Element }
+        const chips: Chip[] = [...ad.map(e => ({ id: e.id, node: <button key={e.id} className="ad" title={e.title} style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button> })), ...(p.planner ? [] : p.tasks(k)).map(i => ({ id: i.id, node: <button key={i.id} title={i.title} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button> }))]
+        const open = moreDay === t; const shown = open ? chips : chips.slice(0, 2)
+        return <div key={t}>{shown.map(c => c.node)}
+          {chips.length > 2 && <button className="ad-more" onClick={() => setMoreDay(open ? null : t)}>{open ? 'Show less' : `+${chips.length - 2} more`}</button>}
           <button className={'cd-n wide' + (p.daily(k) ? ' has' : '')} onClick={() => p.openDaily(t)}>{p.daily(k) ? <><FileText size={12} />Note</> : <><Plus size={12} />Note</>}</button></div> })}</div>
       <div className="cw-body" ref={body}><div className="cw-inner" style={{ ['--n' as any]: days.length, height: (H1 - H0) * HOUR }}>
         <div className="cw-hours">{Array.from({ length: H1 - H0 }, (_, n) => <span key={n} style={{ height: HOUR }}>{n === 0 ? '' : new Date(2000, 0, 1, H0 + n).toLocaleTimeString('en-US', { hour: 'numeric' })}</span>)}</div>
         <div className="cw-cols">{days.map((t, di) => { const k = p.keyOf(t); const list = events.filter(e => !e.allDay && p.keyOf(evOf(e).start) === k).map(evOf); const lay = layout(list)
           return <div key={t} className={'cw-col' + (t === today ? ' today' : '') + (over === t ? ' dropping' : '')} onPointerDown={e => startCreate(e, di)} onDragOver={e => { if (e.dataTransfer.types.includes('text/slate-task')) { e.preventDefault(); setOver(t) } }} onDragLeave={() => setOver(null)} onDrop={e => { const id = e.dataTransfer.getData('text/slate-task'); setOver(null); if (!id) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); p.dropTask(id, t + Math.max(0, Math.floor(((e.clientY - r.top) / HOUR) * 4) * 15 * 60000)) }}>
             {p.sess(k).map(e => { const top = ((e.start - t) / 3600000) * HOUR, h = Math.max(16, ((e.end - e.start) / 3600000) * HOUR); return <div key={e.id} className="blk" style={{ top, height: h, ['--c' as any]: p.color(p.wingOf(e)) }} title={'Focus · ' + e.label}><b>{e.label}</b></div> })}
-            {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = ((e.start - t) / 3600000) * HOUR, h = Math.max(20, ((e.end - e.start) / 3600000) * HOUR); const cal = calOf(e.calId)
-              return <div key={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 1, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onPointerDown={ev => startMove(ev, e, 'move')}>
-                {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 34 && <span>{hm(e.start)} – {hm(e.end)}</span>}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
+            {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = evTop(e.start, t), h = evHeight(e.start, e.end); const cal = calOf(e.calId)
+              return <div key={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 2, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onPointerDown={ev => startMove(ev, e, 'move')}>
+                {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk, (ev.currentTarget as HTMLElement).closest('.ev-b')) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 52 ? <span>{hm(e.start)} – {hm(e.end)}</span> : h > 30 ? <span className="one">{hm(e.start)}</span> : null}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
             {draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
             {t === today && <div className="nowline" style={{ top: nowTop }}><i /></div>}
           </div> })}</div>
