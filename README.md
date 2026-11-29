@@ -39,7 +39,7 @@
 
 Voxel keeps your notes, tasks, calendar and goals in one quiet, fast desktop app. It is free, it has no account, and your data lives in one file on your computer.
 
-It is built for anyone who plans their days: students, people at work, people running a household. The study parts (goals, tests, flashcards, focus timer) are optional. Pick Student, Work or Personal when you first open it and Voxel only shows what that setup needs. Everything can be switched on or off later in About.
+It is built for anyone who plans their days: work, projects, home or study. Keep each in its own space, and switch off the parts you don't use (goals, tests, flashcards, the focus timer) in About.
 
 ## What is inside
 
@@ -80,7 +80,7 @@ A timer that knows which task it is timing. Rounds, breaks, ambient sound, strea
 <td valign="top">
 
 ### Tests and cards
-Track marks per subject with a mistakes-to-fix field, and review spaced-repetition decks ten minutes a day. Both optional.
+Track scores per topic with a mistakes-to-fix field, and review flashcard decks ten minutes a day. Both optional.
 
 </td>
 </tr>
@@ -168,12 +168,12 @@ No dates, only order. The working list is in [docs/ROADMAP.md](docs/ROADMAP.md) 
 
 **In progress**
 - A design pass on the app: shared type, motion and ring animations across every screen
-- Syllabus presets for Indian and international exams from official sources, each labelled with its source and date
+- Ready-made presets for common goals, each labelled with its source and date
 - Landing site art pass
 - Deploying the optional end to end encrypted sync server
 
 **Next ideas**
-- More exam and course presets, and a way to share your own
+- More presets, and a way to share your own
 - Code signing for Windows and macOS
 - A graph view and resurfacing of old notes
 - Android
