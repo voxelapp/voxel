@@ -41,6 +41,7 @@ import { addFiles } from './data/files'
 import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
 import { ContextMenuHost } from './ui/ContextMenu'
+import { installKeyGuard } from './ui/keyguard'
 import { installFlush } from './data/flush'
 import { startAutoBackup } from './data/autobackup'
 import './style.css'
@@ -156,6 +157,7 @@ function App() {
   )
 }
 installFlush(); startAutoBackup()
+installKeyGuard()
 createRoot(document.getElementById('root')!).render(<App />)
 
 applyPrefs()

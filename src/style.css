@@ -1469,3 +1469,4 @@ body,html{background:var(--bg)}
 .ctxm hr{border:0;border-top:1px solid var(--hair);margin:4px 2px}.ctxm button span{flex:1}.ctxm kbd{font:500 11px var(--mono,monospace);color:var(--ink-3)}.ctxm button.danger{color:var(--red,#d84a3a)}.ctxm-h{padding:6px 10px 2px;font:600 10.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .ctxm button svg{color:var(--ink-3);flex:none}
 .ctxm{background:var(--surface)!important;backdrop-filter:none}
+html,body{overscroll-behavior:none}
