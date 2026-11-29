@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T08:17:01Z",
+ "updated": "2026-11-29T08:23:39Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app that also works as a study planner. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page, day rings and test categories. Current work: the remaining rings, then Drive sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -147,8 +147,8 @@
   "Mobile audit"
  ],
  "now": {
-  "t": "Drive sync (0.3.17 Settings row)",
-  "since": "2026-11-29T08:17:01Z"
+  "t": "Dropdown overlap + split layout (reference pass)",
+  "since": "2026-11-29T08:23:39Z"
  },
  "history": [
   {
@@ -506,6 +506,10 @@
   {
    "at": "2026-11-29T08:17:01Z",
    "t": "0.3.17 dispatched: Settings Drive row now live"
+  },
+  {
+   "at": "2026-11-29T08:23:39Z",
+   "t": "0.3.18 dispatched: reader, search-open fix, diagnostics, empty states"
   }
  ]
 }
