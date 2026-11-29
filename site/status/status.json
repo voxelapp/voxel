@@ -159,7 +159,8 @@
   "Mobile audit",
   "Later: free Windows code signing, web app and store decisions (after the app is polished)",
   "Landing redesign after a wide reference pass (40+ real landing pages studied), real product shots, trust section",
-  "Android tablet app, stylus first (side track)"
+  "Android tablet app, stylus first (side track)",
+  "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
   "t": "0.3.23 release build",
