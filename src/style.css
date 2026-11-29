@@ -2023,3 +2023,10 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .cw-head>div.today b{background:#d4442f}
 :root:not([data-theme=dark]) .pv.primary{background:#3F5AEE}
 :root:not([data-theme=dark]) .ut-r em,:root:not([data-theme=dark]) .ut-r.soon em{color:#b8341f}
+/* focus charts: solid bars, no striping, no green or orange outside the palette */
+.fs-bars .c i{-webkit-mask-image:none;mask-image:none;border-radius:4px 4px 0 0;filter:none}
+.fs-bars .c.hit i{background:none}
+.fs-bars u{border-top-color:var(--ink-3);opacity:.6}
+.fs-key i{border-top-color:var(--ink-3)}
+.fs-goal .gb i,.fs-goal .gb i.ok{background:var(--accent,#4F6BFF)}
+.fs-key .fs-g,.fs-key b.fs-g{background:var(--accent,#4F6BFF)}

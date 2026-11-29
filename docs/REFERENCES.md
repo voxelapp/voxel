@@ -201,13 +201,10 @@ What the useful screens showed:
 Why ours read cheap: every section was the same boxed card, so nothing led; a thick bright ring; heavy digits; saturated primary subject colours at full strength; an orange goal line outside the palette; centred small numbers with no scale contrast.
 Second pass (0.3.44): live pages rendered in a browser and viewed: Pomofocus app (pomofocus.io), Tide landing, Linear Insights landing, Vercel observability landing, Forest landing. Four 404 or consent pages (Pomofocus report, Stripe, Toggl) were discarded. Running total of images viewed for this rebuild: 52, of which 16 real app or product screens. Takeaways: Pomofocus keeps one high-contrast Start and tasks directly under the timer; Vercel charts use a single thin line, one marker and a tooltip, with lots of space.
 
-## Task priority ordering (0.3.49)
-Honest count: 2 help pages read in full as text (Todoist "Default sorting order", TickTick "Manage Tasks with Group & Sort"). 0 product screenshots viewed this pass. Linear display-options and Things were not read.
-Sources: todoist.com/help/todoist/features/default-sorting-order-in-todoist-mqmgerY7, help.ticktick.com/articles/7056594711640801280.
-What they showed: Todoist smart sort is date and time, then priority, then deadline, then manual, then created; label views sort priority first. TickTick separates Group by (time, priority, created) from Sort within a group.
-What we took: Voxel sorted by exact due time, so a P1 due 11 PM sat under a P3 due 8 AM and ties never happened; the ordering is now calendar day, then priority, then time. A By priority grouping like TickTick's Group by Priority. Number keys to set priority. We did not copy any layout.
-
-## Landing page pass 1 (before the rebuild)
-Images actually viewed: 12 live-page frames at 1351 wide (first 2700 px of notion.com, affine.pro, linear.app, obsidian.md, three frames each). Not seen: lower sections of each page, mobile layouts.
-What they showed: Notion leads with one plain sentence, two buttons and a large product window on a rich image; sections are a heading plus three short columns. AFFiNE leads with a big headline with inline marks, a real product frame with depth, a trust line, then a feature grid of product cards. Linear is dark with a headline, a real app frame, a logo row, and numbered "fig" wireframe illustrations. Obsidian leads with the download button, an app frame, and large text blocks with alternating visuals.
-What we take (never a layout copy): a real product frame in the hero, short three-column benefit rows, a feature grid with live-looking mini visuals drawn from our own voxel block, a quiet trust and privacy section, download and pricing-style block, full footer. What we avoid: group study on the landing, glow, gradient blobs.
+## Focus analytics pass (30 Nov)
+Viewed on real pages at 1351 px: plausible.io live demo dashboard (full), rize.io (hero and dashboard crop), clockify.me/reporting (product frames, partly behind a cookie banner), toggl.com/track (hero only, cookie banner blocked the rest), forestapp.cc (one screen only). Useful: 3 of 5. Weak: 2 of 5.
+Takeaways, data and behaviour only:
+- Plausible: one row of key numbers each with a small change vs the last period, one large area line, ranked lists with a quiet tint bar behind each row and tabs to switch the list.
+- Rize: a week table with people by day where cell shade shows hours, stacked bars split by label, client or project.
+- Clockify: stacked bars per day and a donut with the total in its centre.
+Not taken: any layout, colour or icon from these. The Voxel version uses neutral fills, a single cobalt mark, no blocks or towers.
