@@ -120,3 +120,24 @@ Studied for the reader layout. 7 apps, 18 pages read (docs and help pages; no sc
 - Okular, navigation panel with contents and thumbnails: https://docs.kde.org/stable_kf6/en/okular/okular/navigating.html
 - Notability, users ask for a full screen mode that hides chrome: https://www.reddit.com/r/notabilityapp/comments/nwnhq0/feature_request_full_screen_mode/
 Took: left panel with Pages and Outline tabs, fit width and fit page buttons, last page remembered per file, header that hides in full screen and returns when the pointer reaches the top edge, Esc to leave.
+
+## Dropdowns, selects, comboboxes with long labels (0.3.19)
+17 pages read (docs and design guidance; headless shots are of Voxel only).
+- https://m3.material.io/components/menus/guidelines , https://m3.material.io/foundations/writing/text-truncation , https://github.com/material-components/material-web/discussions/5176
+- https://www.radix-ui.com/primitives/docs/components/select , https://github.com/radix-ui/primitives/issues/1363
+- https://ui.shadcn.com/docs/components/base/combobox , https://v3.shadcn.com/docs/components/combobox , https://ui.shadcn.com/docs/components/radix/command , https://github.com/dip/cmdk , https://www.shadcn.io/combobox-examples
+- https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons , https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons
+- https://linear.app/docs/display-options , https://hairlineui.com/ui/filter-bar
+- https://www.notion.com/help/guides/database-properties-help-organize-your-teams-information , https://www.notion.com/help/views-filters-and-sorts
+Took: one line per option with ellipsis and the full text as tooltip, a search field once the list passes 8 options, group headers (Notes, Tasks), popover width capped, popover rendered at the page root so no parent can offset it, active row scrolled into view.
+
+## Split views, narrow layouts, toolbar overflow (0.3.19)
+16 pages read.
+- https://developer.apple.com/design/human-interface-guidelines/split-views , https://appguidelines.com/human-interface-guidelines/version/29/split-views/ , https://developer.apple.com/documentation/swiftui/navigationsplitview.md
+- https://m3.material.io/foundations/layout/canonical-layouts , https://m3.material.io/components/navigation-rail/guidelines
+- https://learn.microsoft.com/en-us/windows/apps/develop/ui/layouts-with-xaml , https://fluent2.microsoft.design/layout/ , https://github.com/MicrosoftDocs/windows-dev-docs/blob/docs/hub/apps/design/layout/responsive-design.md
+- https://fluent2.microsoft.design/components/web/react/core/toolbar/usage/ , https://www.honestui.com/docs/product/overflow-toolbar , https://developer.apple.com/documentation/swiftui/toolbaroverflowmenu
+- https://github.com/microsoft/vscode/issues/67210 , https://stackoverflow.com/questions/76757843/how-can-i-adjust-the-minimal-width-height-of-an-editor-group-in-vs-code
+- https://culturedcode.com/things/support/articles/3238254/ , https://www.todoist.com/help/todoist/features/customize-the-sidebar-and-navigation-menu-in-todoist-S9JLTYqZV
+- https://helpx.adobe.com/acrobat/desktop/get-started/preferences-and-settings/customize-toolbar.html
+Took: in a split the file list collapses behind a toggle instead of squeezing, header buttons turn into icons, the annotation toolbar wraps instead of clipping, split limited to 30 to 70 percent, page title stays on one line.

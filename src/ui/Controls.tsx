@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, CalendarDays } from 'lucide-react'
 
 /** Popover anchored under a trigger, closes on outside click or Escape. */
@@ -8,7 +9,7 @@ function usePop(open: boolean, close: () => void, anchor: React.RefObject<HTMLEl
     if (!open || !anchor.current) return
     const r = anchor.current.getBoundingClientRect()
     const up = window.innerHeight - r.bottom < 280 && r.top > 280
-    setPos({ left: Math.min(r.left, window.innerWidth - 292), top: up ? r.top - 6 : r.bottom + 6, minWidth: r.width, up })
+    setPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - Math.max(r.width, 360) - 12)), top: up ? r.top - 6 : r.bottom + 6, minWidth: r.width, up })
   }, [open, anchor])
   useEffect(() => {
     if (!open) return
@@ -21,32 +22,45 @@ function usePop(open: boolean, close: () => void, anchor: React.RefObject<HTMLEl
   return pos
 }
 
-export type Opt = { value: string; label: ReactNode }
+export type Opt = { value: string; label: ReactNode; text?: string; group?: string }
+const optText = (o: Opt) => o.text ?? (typeof o.label === 'string' ? o.label : String(o.value))
 
 export function Select({ value, onChange, options, label, className }: { value: string; onChange: (v: string) => void; options: Opt[]; label?: string; className?: string }) {
   const [open, setOpen] = useState(false)
   const [hi, setHi] = useState(0)
+  const [q, setQ] = useState('')
   const btn = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const pos = usePop(open, () => setOpen(false), btn)
   const cur = options.find(o => o.value === value) ?? options[0]
-  const idx = Math.max(0, options.findIndex(o => o.value === value))
+  const searchable = options.length > 8
+  const shown = q.trim() ? options.filter(o => optText(o).toLowerCase().includes(q.trim().toLowerCase())) : options
   const pick = (v: string) => { onChange(v); setOpen(false); btn.current?.focus() }
+  const openIt = () => { setQ(''); setHi(Math.max(0, options.findIndex(o => o.value === value))); setOpen(true) }
+  useEffect(() => { if (open) listRef.current?.querySelector('.hi')?.scrollIntoView({ block: 'nearest' }) }, [hi, open])
   const key = (e: React.KeyboardEvent) => {
-    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setHi(idx); setOpen(true); return }
+    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openIt(); return }
     if (!open) return
-    if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(options.length - 1, h + 1)) }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(shown.length - 1, h + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(0, h - 1)) }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(options[hi].value) }
+    else if (e.key === 'Enter' || (e.key === ' ' && !searchable)) { e.preventDefault(); if (shown[hi]) pick(shown[hi].value) }
     else if (e.key === 'Tab') setOpen(false)
   }
+  let last: string | undefined
   return <>
-    <button ref={btn} type="button" className={'ctl-sel ' + (className || '')} aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => { setHi(idx); setOpen(o => !o) }} onKeyDown={key}>
+    <button ref={btn} type="button" className={'ctl-sel ' + (className || '')} aria-haspopup="listbox" aria-expanded={open} aria-label={label} title={cur ? optText(cur) : undefined} onClick={() => open ? setOpen(false) : openIt()} onKeyDown={key}>
       <span className="ctl-v">{cur?.label}</span><ChevronDown size={14} className="ctl-chev" />
     </button>
-    {open && pos && <div className="ctl-pop ctl-list" role="listbox" style={{ left: pos.left, minWidth: Math.max(pos.minWidth, 160), ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}>
-      {options.map((o, i) => <button type="button" role="option" aria-selected={o.value === value} key={o.value} className={'ctl-opt' + (i === hi ? ' hi' : '') + (o.value === value ? ' sel' : '')} onMouseEnter={() => setHi(i)} onClick={() => pick(o.value)}>
-        <span>{o.label}</span>{o.value === value && <Check size={14} />}</button>)}
-    </div>}
+    {open && pos && createPortal(<div className="ctl-pop ctl-lw" style={{ left: pos.left, minWidth: Math.max(pos.minWidth, 160), ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}>
+      {searchable && <input className="ctl-q" ref={el => { el?.focus({ preventScroll: true }) }} placeholder="Search" aria-label="Search options" value={q} onChange={e => { setQ(e.target.value); setHi(0) }} onKeyDown={key} />}
+      <div className="ctl-list" role="listbox" ref={listRef}>
+        {shown.map((o, i) => { const g = o.group !== last ? o.group : undefined; last = o.group
+          return <Fragment key={o.value}>{g && <div className="ctl-grp">{g}</div>}
+            <button type="button" role="option" aria-selected={o.value === value} title={optText(o)} className={'ctl-opt' + (i === hi ? ' hi' : '') + (o.value === value ? ' sel' : '')} onMouseEnter={() => setHi(i)} onClick={() => pick(o.value)}>
+              <span className="ctl-ot">{o.label}</span>{o.value === value && <Check size={14} />}</button></Fragment> })}
+        {!shown.length && <div className="ctl-none">No matches</div>}
+      </div>
+    </div>, document.body)}
   </>
 }
 

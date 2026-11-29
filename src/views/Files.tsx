@@ -1,7 +1,7 @@
 import { annText } from '../data/ann'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select } from '../ui/Controls'
-import { Columns2, Folder, FolderPlus, FolderUp, ChevronRight, Paperclip, Search, Upload, Trash2, Download, Link2, Music2, LayoutGrid, List as ListIc, X, Maximize2 } from 'lucide-react'
+import { Columns2, Folder, FolderPlus, FolderUp, ChevronRight, Paperclip, Search, Upload, Trash2, Download, Link2, Music2, LayoutGrid, List as ListIc, X, Maximize2, PanelLeft, ExternalLink } from 'lucide-react'
 import { FileThumb } from './FileThumb'
 import { addFiles, removeFile, linkFile, useFiles, useFolders, makeDir, renameDir, removeDir, moveTo, join, kind, size } from '../data/files'
 import { FileRec as FR } from '../shared/types'
@@ -39,7 +39,7 @@ async function readDrop(dt: DataTransfer, dir: string) {
 
 export function Files() {
   const files = useFiles(); const { items } = useData(); const { fileSel } = useUI()
-  const [cm, setCm] = useState<{ x: number; y: number; id: string } | null>(null)
+  const [cm, setCm] = useState<{ x: number; y: number; id: string } | null>(null); const [listOpen, setListOpen] = useState(false)
   const [q, setQ] = useState(''); const [f, setF] = useState<'all' | 'pdf' | 'image' | 'other'>('all'); const input = useRef<HTMLInputElement>(null)
   const folders = useFolders(); const [dir, setDir] = useState(''); const [nameEd, setNameEd] = useState<{ id: string | null; v: string } | null>(null); const [over, setOver] = useState<string | null>(null); const dirInput = useRef<HTMLInputElement>(null)
   const searching = !!q || f !== 'all'
@@ -68,10 +68,10 @@ export function Files() {
   return (
     <div className="view">
       <header className="head"><div><h1>Files</h1><div className="sub">{files.length} file{files.length === 1 ? '' : 's'}{folders.length ? ` · ${folders.length} folder${folders.length === 1 ? '' : 's'}` : ''} · stored on this device</div></div>
-        <div className="act"><div className="seg vw"><button className={view === 'list' ? 'on' : ''} aria-label="List view" title="List" onClick={() => setV('list')}><ListIc size={14} /></button><button className={view === 'grid' ? 'on' : ''} aria-label="Grid view" title="Grid" onClick={() => setV('grid')}><LayoutGrid size={14} /></button></div><button className="btn" onClick={() => setNameEd({ id: null, v: '' })}><FolderPlus size={16} />New folder</button><button className="btn" onClick={() => dirInput.current?.click()}><FolderUp size={16} />Import folder</button><button className="btn primary" onClick={() => input.current?.click()}><Upload size={16} />Add files</button>
+        <div className="act"><div className="seg vw"><button className={view === 'list' ? 'on' : ''} aria-label="List view" title="List" onClick={() => setV('list')}><ListIc size={14} /></button><button className={view === 'grid' ? 'on' : ''} aria-label="Grid view" title="Grid" onClick={() => setV('grid')}><LayoutGrid size={14} /></button></div><button className="btn" title="New folder" onClick={() => setNameEd({ id: null, v: '' })}><FolderPlus size={16} /><span className="lbl">New folder</span></button><button className="btn" title="Import folder" onClick={() => dirInput.current?.click()}><FolderUp size={16} /><span className="lbl">Import folder</span></button><button className="btn primary" title="Add files" onClick={() => input.current?.click()}><Upload size={16} /><span className="lbl">Add files</span></button>
           <input ref={dirInput} type="file" hidden {...({ webkitdirectory: '', directory: '' } as any)} onChange={async e => { await addFiles([...(e.target.files ?? [])], null, dir); e.target.value = '' }} />
           <input ref={input} type="file" multiple hidden onChange={async e => { const r = await addFiles([...(e.target.files ?? [])], null, dir); if (r[0]) useUI.setState({ fileSel: r[0].id }); e.target.value = '' }} /></div></header>
-      <div className={'split' + (view === 'grid' ? ' gridmode' : '')} onKeyDown={e => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return; if (e.key === ' ' && cur) { e.preventDefault(); setLook(l => !l) } else if (e.key === 'Escape') setLook(false) }}>
+      <div className={'split' + (view === 'grid' ? ' gridmode' : '') + (listOpen ? ' lo' : '')} onKeyDown={e => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return; if (e.key === ' ' && cur) { e.preventDefault(); setLook(l => !l) } else if (e.key === 'Escape') setLook(false) }}>
         <section className="pane glass" aria-label="File list">
           <div className="pane-h">
             <div style={{ position: 'relative' }}><Search size={14} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--ink-3)' }} /><input className="field" style={{ paddingLeft: 34 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search files" aria-label="Search files" /></div>
@@ -89,10 +89,10 @@ export function Files() {
         </section>
         <section className="pane glass vwr" aria-label="Viewer">
           {cur ? <>
-            <div className="viewer-h"><div className="tx" style={{ minWidth: 0 }}><b className="vt">{cur.name}</b><span className="meta-s">{size(cur.size)} · added {ago(cur.createdAt)}</span></div>
+            <div className="viewer-h"><button className="iconbtn vh-list" aria-label="Show file list" title="File list" aria-pressed={listOpen} onClick={() => setListOpen(o => !o)}><PanelLeft size={16} /></button><div className="tx" style={{ minWidth: 0 }}><b className="vt">{cur.name}</b><span className="meta-s">{size(cur.size)} · added {ago(cur.createdAt)}</span></div>
               <span className="sp" style={{ flex: 1 }} />
-              <label className="link-pick"><Link2 size={14} /><Select value={cur.itemId ?? ''} onChange={v => linkFile(cur.id, v || null)} options={[{ value: '', label: 'Not linked' }, ...notes.map(n => ({ value: n.id, label: (n.type === 'task' ? 'Task: ' : 'Note: ') + (n.title || 'Untitled') }))]} label="Linked to" /></label>
-              {linked && <button className="btn sm" onClick={() => useUI.getState().open(linked.id)}>Open {linked.type}</button>}
+              <label className="link-pick"><Link2 size={14} /><Select value={cur.itemId ?? ''} onChange={v => linkFile(cur.id, v || null)} options={[{ value: '', label: 'Not linked' }, ...[...notes].sort((a, b) => a.type === b.type ? 0 : a.type === 'note' ? -1 : 1).map(n => ({ value: n.id, label: n.title || 'Untitled', group: n.type === 'task' ? 'Tasks' : 'Notes' }))]} label="Linked to" /></label>
+              {linked && <button className="btn sm" onClick={() => useUI.getState().open(linked.id)} title={"Open " + linked.type}><ExternalLink size={14} /><span className="lbl">Open {linked.type}</span></button>}
               <button className="iconbtn" aria-label="Open in split view" title="Open in split view" onClick={() => useUI.getState().setSplit({ kind: 'note' })}><Columns2 size={16} /></button>
               <button className="iconbtn" aria-label="Save a copy" title="Save a copy" onClick={save}><Download size={16} /></button>
               <button className="iconbtn" aria-label="Delete file" title="Delete" onClick={() => removeFile(cur.id)}><Trash2 size={16} /></button></div>

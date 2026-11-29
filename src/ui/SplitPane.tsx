@@ -20,7 +20,7 @@ export function SplitPane() {
   const note = notes.find(n => n.id === split.id) ?? notes[0]; const file = files.find(f => f.id === split.id) ?? files[files.length > 1 ? 1 : 0]
   const drag = (e: React.PointerEvent) => {
     const host = ref.current!.parentElement!, r = host.getBoundingClientRect(); (e.target as HTMLElement).setPointerCapture(e.pointerId)
-    const mv = (ev: PointerEvent) => setSplitW(Math.min(.75, Math.max(.25, (ev.clientX - r.left) / r.width)))
+    const mv = (ev: PointerEvent) => setSplitW(Math.min(.7, Math.max(.3, (ev.clientX - r.left) / r.width)))
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up) }
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up)
   }
