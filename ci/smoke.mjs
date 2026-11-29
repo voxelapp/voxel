@@ -69,4 +69,17 @@ const a0=await pg();await p.click('.navbtns button[aria-label="Back"]');await wa
 await key('ArrowLeft','Alt');await wait(900);const a2=await pg();await key('ArrowRight','Alt');await wait(900);const a3=await pg()
 await p.click('.navbtns button[aria-label="Forward"]');await wait(900);const a4=await pg();os('11_navbtns')
 console.log('NAV', JSON.stringify([a0,a1,a2,a3,a4]),'back disabled',await p.evaluate(()=>document.querySelector('.navbtns button[aria-label="Back"]').disabled))
+// Clear data: add two tasks, clear them with the typed confirmation
+try {
+  await key('1','Control');await wait(900)
+  for (const t of ['alpha task','beta task']) { await p.type('input[placeholder^="Add a task"]', t); await p.keyboard.press('Enter'); await wait(500) }
+  await p.click('.tbbrand');await wait(900)
+  await p.evaluate(()=>[...document.querySelectorAll('button,div')].find(e=>e.textContent.trim()==='Data'&&e.children.length<3)?.click());await wait(800)
+  await p.evaluate(()=>{const r=[...document.querySelectorAll('.row,.sx-row')].find(e=>e.textContent.startsWith('Tasks'));r?.querySelector('input')?.click()});await wait(400)
+  await p.evaluate(()=>[...document.querySelectorAll('.btn')].find(e=>e.textContent==='Clear data')?.scrollIntoView());await wait(300);os('12_clear_ticked')
+  await p.evaluate(()=>[...document.querySelectorAll('.btn')].find(e=>e.textContent==='Clear data')?.click());await wait(600)
+  await p.evaluate(()=>[...document.querySelectorAll('button')].find(e=>e.textContent==='Cancel')?.click());await wait(500)
+  await p.keyboard.type('CLEAR');await wait(300);os('13_clear_confirm');await p.keyboard.press('Enter');await wait(900);os('14_clear_done')
+  console.log('clear result', await p.evaluate(()=>document.body.innerText.match(/Removed[^\n]*/)?.[0]))
+} catch (e) { console.log('clear step failed', String(e).slice(0,200)) }
 console.log('errors', errs.slice(0, 5)); await b.disconnect()
