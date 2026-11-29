@@ -16,7 +16,7 @@ em{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.08em;letter-
 @keyframes blink{50%{opacity:.25}}
 /* top */
 .top{position:fixed;top:0;left:0;right:0;height:64px;display:flex;justify-content:space-between;align-items:center;padding:0 32px 0 28px;z-index:6;background:linear-gradient(var(--paper) 55%,transparent)}
-.brand{display:flex;gap:9px;align-items:center;font:700 18px "Inter Tight";letter-spacing:-.02em;text-decoration:none}.brand .wm{height:30px;width:auto;color:#15151a}
+.brand{display:flex;gap:9px;align-items:center;font:700 18px "Inter Tight";letter-spacing:-.02em;text-decoration:none}.brand .wm{height:30px;width:auto;color:#4F6BFF}
 .top nav{display:flex;gap:26px;font-size:14px;color:var(--ink2)}.top nav a{text-decoration:none;transition:color .2s}.top nav a:hover{color:var(--ink)}
 main{margin-left:var(--rail)}
 /* hero */
