@@ -1538,3 +1538,15 @@ html:has(.app.nosb) .navbtns{left:40px}
 .has-tb .navbtns{top:4px;left:238px}
 .has-tb:has(.app.nosb) .navbtns{top:4px;left:136px}
 html:has(.app.zen) .navbtns,body:has(.rd.fs) .navbtns{display:none!important}
+
+.pen-hover{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid var(--accent,#4F6BFF);pointer-events:none;opacity:.8;z-index:5}
+@media (pointer:coarse){
+.iconbtn,.navbtns button,.sbtoggle{min-width:40px;min-height:40px}
+.navbtns{gap:4px}.navbtns button{width:40px;height:40px}
+.has-tb .sbtoggle,.sbtoggle{width:40px;height:40px}
+.row,.nav-i,.side a,.side button{min-height:44px}
+.titlebar .tbsearch{height:34px}
+html:not(.has-tb) .navbtns{left:254px;top:10px}html:not(.has-tb) .sbtoggle{top:10px}html:not(.has-tb):has(.app.nosb) .navbtns{left:58px}
+.cmd li{min-height:44px}
+.tlayer ::selection{background:rgba(79,107,255,.35)}
+}

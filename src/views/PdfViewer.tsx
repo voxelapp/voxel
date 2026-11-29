@@ -185,14 +185,15 @@ function Shape({ o, sel, hidden }: { o: Obj; sel: boolean; hidden: boolean }) {
 function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; ed: Ed; mine: Obj[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState<Obj | null>(null); const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
-  const drag = useRef<any>(null)
+  const drag = useRef<any>(null); const [hov, setHov] = useState<{ x: number; y: number; up: boolean } | null>(null)
   const pt = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(); const k = pw / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k] as const }
   const wid = () => { const t = ed.tool; return t === 'hl' ? WIDTHS[ed.sw].hl : WIDTHS[ed.sw].k }
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'pen') ed.penSeen.current = Date.now()
     if (e.pointerType === 'touch' && palmReject() && Date.now() - ed.penSeen.current < 8000) return // palm rejection
-    if (e.button > 0) return
-    ;try { (e.target as HTMLElement).setPointerCapture(e.pointerId) } catch { /* synthetic or lost pointer */ }; const [x, y] = pt(e); const t = ed.tool
+    const penErase = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0) // S Pen button or Apple Pencil-style eraser end
+    if (e.button > 0 && !penErase) return
+    ;try { (e.target as HTMLElement).setPointerCapture(e.pointerId) } catch { /* synthetic or lost pointer */ }; const [x, y] = pt(e); const t = penErase ? 'erase' : ed.tool
     if (t === 'text') {
       const hitT = [...mine].reverse().find(o => o.t === 'text' && hit(o, x, y, 2))
       if (hitT) ed.setEditing({ id: hitT.id, p: n, x: hitT.x!, y: hitT.y!, text: hitT.text ?? '', c: hitT.c, size: hitT.size ?? 14 }); else ed.setEditing({ p: n, x, y, text: '', c: ed.color, size: 14 + ed.sw * 2 })
@@ -211,6 +212,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
   }
   const sweep = (x: number, y: number) => { const r = 5; const keep = ed.objs.filter(o => o.p !== n || !hit(o, x, y, r)); if (keep.length !== ed.objs.length) ed.live(keep) }
   const mv = (e: React.PointerEvent) => {
+    if (e.pointerType === 'pen' && !drag.current) { const r = ref.current!.getBoundingClientRect(); setHov({ x: e.clientX - r.left, y: e.clientY - r.top, up: e.pressure === 0 }) }
     const d = drag.current; if (!d) return; const [x, y] = pt(e)
     if (d.t === 'erase') { sweep(x, y); return }
     if (d.t === 'move') { const dx = x - d.px, dy = y - d.py; d.px = x; d.py = y; ed.live(ed.objs.map(o => ed.sel.includes(o.id) ? move(o, dx, dy) : o)); return }
@@ -230,7 +232,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
     if (o.t === 'arrow' && Math.hypot(o.x2! - o.x!, o.y2! - o.y!) < 4) return
     ed.add(o)
   }
-  return <div ref={ref} className={'pcap t-' + ed.tool} onPointerDown={down} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} style={{ touchAction: 'none' }}>
+  return <div ref={ref} className={'pcap t-' + ed.tool} onPointerDown={down} onPointerMove={mv} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onPointerLeave={() => setHov(null)} style={{ touchAction: 'none' }}>{hov && hov.up && <i className="pen-hover" style={{ left: hov.x, top: hov.y }} />}
     <svg viewBox={`0 0 ${pw} ${ph}`} className="pann live" aria-hidden="true">{draft && <Shape o={draft} sel={false} hidden={false} />}{box && <rect x={box.x} y={box.y} width={box.w} height={box.h} className="pmarq" />}</svg>
   </div>
 }
