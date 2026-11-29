@@ -17,13 +17,13 @@ export async function heartbeat(store, code, body, now = Date.now()) {
   if (!rows.some(r => r.id === id) && rows.filter(r => now - r.seen < KEEP_MS).length >= MAX_MEMBERS) return { code: 409, body: { error: 'full' } }
   const st = ['studying', 'break', 'idle'].includes(body.status) ? body.status : 'idle'
   const el = int(body.el, 0, 6 * 3600_000)
-  await store.upsert(code, { id, nick, status: st, since: now - el, label: clean(body.label, 40), today: int(body.today, 0, 24 * 3600_000), week: int(body.week, 0, 7 * 24 * 3600_000), streak: int(body.streak, 0, 9999), seen: now })
+  await store.upsert(code, { id, nick, status: st, since: now - el, label: clean(body.label, 40), today: int(body.today, 0, 24 * 3600_000), week: int(body.week, 0, 7 * 24 * 3600_000), streak: int(body.streak, 0, 9999), goal: int(body.goal, 0, 1440), seen: now })
   if (Math.random() < 0.02) await store.purge(now - KEEP_MS)
   return { code: 200, body: await view(store, code, now) }
 }
 export async function view(store, code, now = Date.now()) {
   const rows = (await store.list(code)).filter(r => now - r.seen < KEEP_MS)
-  return { now, members: rows.map(r => ({ id: r.id, nick: r.nick, status: r.status, el: r.status === 'idle' ? 0 : Math.max(0, now - r.since), label: r.label, today: r.today, week: r.week, streak: r.streak, online: now - r.seen < ONLINE_MS })) }
+  return { now, members: rows.map(r => ({ id: r.id, nick: r.nick, status: r.status, el: r.status === 'idle' ? 0 : Math.max(0, now - r.since), label: r.label, today: r.today, week: r.week, streak: r.streak, goal: r.goal || 0, online: now - r.seen < ONLINE_MS })) }
 }
 export async function leave(store, code, id) { if (!CODE.test(code) || !ID.test(String(id))) return { code: 400, body: { error: 'bad-request' } }; await store.remove(code, id); return { code: 200, body: { ok: true } } }
 
@@ -39,18 +39,18 @@ export const memoryStore = () => { const m = new Map(); return {
   async list(c) { return [...(m.get(c)?.values() ?? [])] },
   async remove(c, id) { m.get(c)?.delete(id) },
   async purge(b) { for (const [c, g] of m) { for (const [i, r] of g) if (r.seen < b) g.delete(i); if (!g.size) m.delete(c) } } } }
-export const ROOMS_SQL = 'CREATE TABLE IF NOT EXISTS room_members(code TEXT NOT NULL, id TEXT NOT NULL, nick TEXT NOT NULL, status TEXT NOT NULL, since INTEGER NOT NULL, label TEXT NOT NULL DEFAULT \'\', today INTEGER NOT NULL DEFAULT 0, week INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL, PRIMARY KEY(code,id));'
-const UP = 'INSERT INTO room_members(code,id,nick,status,since,label,today,week,streak,seen) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(code,id) DO UPDATE SET nick=excluded.nick,status=excluded.status,since=excluded.since,label=excluded.label,today=excluded.today,week=excluded.week,streak=excluded.streak,seen=excluded.seen'
-const A = r => [r.id, r.nick, r.status, r.since, r.label, r.today, r.week, r.streak, r.seen]
+export const ROOMS_SQL = 'CREATE TABLE IF NOT EXISTS room_members(code TEXT NOT NULL, id TEXT NOT NULL, nick TEXT NOT NULL, status TEXT NOT NULL, since INTEGER NOT NULL, label TEXT NOT NULL DEFAULT \'\', today INTEGER NOT NULL DEFAULT 0, week INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0, goal INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL, PRIMARY KEY(code,id));'
+const UP = 'INSERT INTO room_members(code,id,nick,status,since,label,today,week,streak,goal,seen) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(code,id) DO UPDATE SET nick=excluded.nick,status=excluded.status,since=excluded.since,label=excluded.label,today=excluded.today,week=excluded.week,streak=excluded.streak,goal=excluded.goal,seen=excluded.seen'
+const A = r => [r.id, r.nick, r.status, r.since, r.label, r.today, r.week, r.streak, r.goal, r.seen]
 /** D1 store (Workers). */
 export const d1Store = db => ({
   async upsert(c, r) { await db.prepare(UP).bind(c, ...A(r)).run() },
-  async list(c) { return (await db.prepare('SELECT id,nick,status,since,label,today,week,streak,seen FROM room_members WHERE code=?').bind(c).all()).results },
+  async list(c) { return (await db.prepare('SELECT id,nick,status,since,label,today,week,streak,goal,seen FROM room_members WHERE code=?').bind(c).all()).results },
   async remove(c, id) { await db.prepare('DELETE FROM room_members WHERE code=? AND id=?').bind(c, id).run() },
   async purge(b) { await db.prepare('DELETE FROM room_members WHERE seen<?').bind(b).run() } })
 /** node:sqlite store (self-host). */
 export const sqliteStore = db => { db.exec(ROOMS_SQL); return {
   async upsert(c, r) { db.prepare(UP).run(c, ...A(r)) },
-  async list(c) { return db.prepare('SELECT id,nick,status,since,label,today,week,streak,seen FROM room_members WHERE code=?').all(c) },
+  async list(c) { return db.prepare('SELECT id,nick,status,since,label,today,week,streak,goal,seen FROM room_members WHERE code=?').all(c) },
   async remove(c, id) { db.prepare('DELETE FROM room_members WHERE code=? AND id=?').run(c, id) },
   async purge(b) { db.prepare('DELETE FROM room_members WHERE seen<?').run(b) } } }
