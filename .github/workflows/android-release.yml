@@ -35,6 +35,9 @@ jobs:
           MA=$(find src-tauri/gen/android -name MainActivity.kt | head -1)
           echo "MainActivity: $MA"
           cp ci/MainActivity.kt "$MA"
+          RES=src-tauri/gen/android/app/src/main/res
+          cp -r src-tauri/icons/android/. "$RES/"
+          rm -f "$RES"/mipmap-*/ic_launcher_foreground.webp "$RES"/mipmap-*/ic_launcher.webp "$RES"/mipmap-*/ic_launcher_round.webp
           M=src-tauri/gen/android/app/src/main/AndroidManifest.xml
           grep -n 'android:icon\|android:roundIcon\|android:label\|android:theme' "$M" || true
           find src-tauri/gen/android/app/src/main/res -name 'ic_launcher*' | sort | head -30
