@@ -9,6 +9,7 @@ function loadStatus(){fetch('status.json?'+Date.now()).then(function(r){return r
  $('steps').innerHTML=st.map(function(x){return'<li class="'+x.s+'">'+esc(x.t)+'</li>'}).join('');
  $('prog').innerHTML=s.inProgress.map(function(x){return'<li>'+esc(x.t)+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</li>'}).join('');
  $('next').innerHTML=s.next.map(function(x){return'<li>'+esc(x)+'</li>'}).join('');
+ if($('rules'))$('rules').innerHTML=(s.rules||[]).map(function(x){return'<li>'+esc(x)+'</li>'}).join('');
  $('upd').textContent='Updated '+ago(s.updated);
  var H=(s.history||[]).slice().sort(function(a,b){return new Date(b.at)-new Date(a.at)});
  $('hist').innerHTML=H.map(function(x){var d=new Date(x.at);return'<li><time>'+d.toLocaleDateString([], {month:'short',day:'numeric'})+', '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</time><span>'+esc(x.t)+'</span></li>'}).join('');

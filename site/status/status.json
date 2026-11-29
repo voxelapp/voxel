@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T17:19:37Z",
+ "updated": "2026-11-29T17:22:49Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Current work: the remaining rings, then Drive sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -144,15 +144,30 @@
  },
  "inProgress": [
   {
-   "t": "Rings",
-   "d": "Focus screen, planner capacity and a completion pulse, built on one shared component"
+   "t": "Focus full-page timer and long-history statistics (v0.3.38)",
+   "d": "No card around the timer; Day, Week, Month, Year and All time with forever local history, calendar-style picker, compare to last period, stacked subject bars, start and finish times, heatmap, day timeline, goal vs actual, trends. Rebuilt from real YPT, Toggl, Clockify and Forest screenshots."
   },
   {
-   "t": "Test categories",
-   "d": "Built-in and custom categories with their own upcoming lists"
+   "t": "One dark theme surface scale",
+   "d": "Title bar, sidebar, toolbars and viewers (PDF reader included) share one set of base, chrome, raised and overlay surfaces; every page audited in Dark and Black."
+  },
+  {
+   "t": "Rooms solid for the first real use tomorrow",
+   "d": "Worker with goal bars deployed and tested; two-person checks, reconnect and server-down behaviour being hardened."
   }
  ],
  "next": [
+  "In-app export and backup, obvious and one tap, before first real use",
+  "Accounts, optional: recovery-phrase sign-in, no email, no name, no paid service; everything keeps working without one",
+  "Proper sync and server storage: per-record sync, session history kept forever, previous versions kept 30 days, honest free-tier limits (D1 500 MB per database, 100k row writes a day)",
+  "Study rooms, stage 4: chat first (7-day retention), then image and PDF sharing with size and quota limits",
+  "Study rooms, stage 5: shared daily goal",
+  "Study rooms, stage 2: per-subject timer",
+  "Study rooms, stage 6: optional 'friend started studying' nudges, off by default",
+  "Study rooms, stage 7: streaks (basic streak already in)",
+  "Group study stays nickname-only with no accounts required; video, camera and public rooms are skipped on purpose",
+  "Dark theme consistency: one surface scale across every page, then audit all pages at several widths and zoom levels",
+  "Audit the UI between milestones: several widths, 125% and 150% zoom, 390 px phone layouts",
   "Semantic recall XL tier for 8 GB+ GPUs: Qwen3-Embedding-4B with optional reranker",
   "Semantic recall: model picked by detected RAM/CPU/GPU (off on weak machines, opt-in free download); Android reads an index synced from the PC",
   "Semantic recall across PDFs: meaning-based, page snippets, opens the reader at the match with highlight; Ask Voxel cites pages",
@@ -626,5 +641,19 @@
    "at": "2026-11-29T17:19:37Z",
    "t": "Redid the reference pass with real screenshots (17 viewed); rebuilt Focus statistics; v0.3.38 release dispatched"
   }
+ ],
+ "rules": [
+  "Windows first. Android and Mac work is paused; the site shows Windows and Mac only.",
+  "Universal product, not study-only. Landing and docs describe only features that exist in the app.",
+  "No AI-slop UI: every new screen starts with a reference pass on real screenshots that were actually viewed, logged with honest counts in docs/REFERENCES.md.",
+  "Timer is a full page with no card around it. Analytics cover all history, no cap, with Day, Week, Month, Year and All time.",
+  "Text sits centred in every chip, pill and button; audit alignment at desktop and 390 px, dark and light.",
+  "One dark surface scale across the whole app; no mixed blacks.",
+  "Privacy: nothing personal about the owner or testers on any public surface or in git. Demo and sample data is generic. Real data lives only in the owner's own sync space. Study rooms use nicknames only.",
+  "Free tier only, no purchases. Anything that would cost money is parked and listed, not bought.",
+  "Neutral commit identity, short human commit titles, no chat text in code, docs or the site.",
+  "Free or CC0 assets only, logged in docs/REFERENCES.md.",
+  "Every release: tested with real inspection, release notes and README updated, status page updated, tagged and verified as Latest.",
+  "Parked, not started: code signing, Play Store, web app, monetization and growth plan."
  ]
 }
