@@ -173,8 +173,16 @@
     "s": "doing"
    },
    {
-    "t": "Goals rebuilt around whole exams (one exam, many subjects, overview)",
+    "t": "Goals rebuilt around whole exams: one exam, subjects inside, migration of old syllabi (v0.3.48)",
+    "s": "done"
+   },
+   {
+    "t": "Tasks priority ordering, from a reference pass",
     "s": "doing"
+   },
+   {
+    "t": "Goals reference pass and polish, dialog audit",
+    "s": "todo"
    }
   ]
  },
