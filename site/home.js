@@ -1,0 +1,6 @@
+(()=>{const $=(s,r=document)=>[...r.querySelectorAll(s)]
+const top=document.querySelector('.top');const sc=()=>top.classList.toggle('s',scrollY>8);sc();addEventListener('scroll',sc,{passive:true})
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});$('.rv').forEach(e=>io.observe(e))
+const pair=document.querySelector('.pair');$('.tg button').forEach(b=>b.onclick=()=>{pair.classList.toggle('dark',b.dataset.t==='dark');$('.tg button').forEach(x=>x.classList.toggle('on',x===b))})
+const mac=/Mac/i.test(navigator.platform||navigator.userAgent);const primary=document.querySelector('[data-dl-primary]');if(primary&&mac)primary.dataset.dl='mac',primary.querySelector('span').textContent='Download for Mac'
+fetch('https://api.github.com/repos/voxelapp/voxel/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=j.assets||[],v=(j.tag_name||'').replace(/^v/,'');const set=(k,re)=>{const x=a.find(y=>re.test(y.name));if(!x)return;$('[data-dl='+k+']').forEach(e=>e.href=x.browser_download_url)};set('win',/setup\.exe$/);set('mac',/\.dmg$/);$('[data-v]').forEach(e=>e.textContent='Version '+v)}).catch(()=>{})})()
