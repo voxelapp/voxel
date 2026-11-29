@@ -200,6 +200,7 @@
   "Study rooms: image and PDF sharing with size and quota limits (after chat is live)",
   "Accounts, optional: recovery-phrase sign-in, no email, no name, no paid service; everything keeps working without one",
   "Proper sync and server storage: per-record sync, session history kept forever, previous versions kept 30 days, honest free-tier limits (D1 500 MB per database, 100k row writes a day)",
+  "Semantic recall: on-device embeddings over notes, tasks and PDFs, only on capable PCs, Android uses the index synced from the PC (spec in docs/ROADMAP.md)",
   "Study rooms, stage 5: shared daily goal",
   "Study rooms, stage 2: per-subject timer",
   "Study rooms, stage 6: optional 'friend started studying' nudges, off by default",
