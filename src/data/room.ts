@@ -41,9 +41,11 @@ export function useRoomBeat() {
         if (res.ok) useRoom.getState().set({ members: j.members, at: Date.now(), error: '' })
         else useRoom.getState().set({ error: j.error === 'full' ? 'This room is full (12 people).' : res.status === 404 || res.status === 401 ? 'This server does not have study rooms yet. Update it, or paste another server address under Server.' : 'Could not reach the room.' })
       } catch { useRoom.getState().set({ error: 'Offline. Trying again.' }) }
-      if (!stop) timer = setTimeout(beat, document.visibilityState === 'hidden' ? 45000 : 8000)
+      if (!stop) timer = setTimeout(beat, document.visibilityState === 'hidden' ? 20000 : 8000)
     }
     void beat()
-    return () => { stop = true; clearTimeout(timer) }
+    const wake = () => { if (document.visibilityState === 'visible') { clearTimeout(timer); void beat() } }
+    document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake)
+    return () => { stop = true; clearTimeout(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake) }
   }, [code, po.status, po.mode])
 }
