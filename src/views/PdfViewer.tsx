@@ -124,7 +124,12 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
           if (!done && !dead) {
             done = true; const dpr = window.devicePixelRatio || 1, v = pg.getViewport({ scale: scale * dpr }); const c = cv.current!; c.width = v.width; c.height = v.height
             task = pg.render({ canvas: c, viewport: v }); task.promise.catch(() => {})
-            const el = tl.current; if (el) { el.replaceChildren(); el.style.setProperty('--total-scale-factor', String(scale)); const layer = new pdfjs.TextLayer({ textContentSource: pg.streamTextContent(), container: el, viewport: pg.getViewport({ scale }) }); layer.render().then(() => diag('pdf', 'text layer ' + el.childElementCount + ' nodes')).catch(e => diag('error', 'text layer failed: ' + String(e))) }
+            const el = tl.current; if (el) { el.replaceChildren(); el.style.setProperty('--total-scale-factor', String(scale)); pg.getTextContent().then(tc => { if (dead) return; const layer = new pdfjs.TextLayer({ textContentSource: tc, container: el, viewport: pg.getViewport({ scale }) }); return layer.render().then(() => {
+              // the browser's font metrics differ from the PDF's, so fit every run to the width the PDF gives it
+              const items = tc.items.filter((it: any) => 'str' in it) as any[]; const divs = layer.textDivs as HTMLElement[]; let fixed = 0
+              if (items.length === divs.length) divs.forEach((d, i) => { const it = items[i]; if (!it.str.trim() || Math.abs(it.transform[1]) > 0.01) return; const want = it.width * scale, got = d.getBoundingClientRect().width; if (got > 1 && Math.abs(want / got - 1) > 0.004) { d.style.setProperty('--scale-x', String((parseFloat(d.style.getPropertyValue('--scale-x')) || 1) * want / got)); fixed++ } })
+              diag('pdf', 'text layer ' + el.childElementCount + ' nodes, refit ' + fixed)
+            }) }).catch(e => diag('error', 'text layer failed: ' + String(e))) }
           }
         }
       }, { root: root.current, rootMargin: '600px 0px', threshold: [0, .3] })
@@ -140,7 +145,15 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
   const onTextUp = () => {
     if (!textTool) return; const s = window.getSelection(); if (!s || s.isCollapsed || !ref.current) return
     const pr = ref.current.getBoundingClientRect(); const k = pw / pr.width; const rects: number[][] = []
-    for (const r of Array.from(s.getRangeAt(0).getClientRects())) { if (r.width < 2 || r.height < 2) continue; rects.push([(r.left - pr.left) * k, (r.top - pr.top) * k, r.width * k, r.height * k]) }
+    const rg = s.getRangeAt(0)
+    // spans fully inside the selection use their own box (it is fitted to the page glyph widths); the two end spans use the range box
+    for (const sp of Array.from(tl.current?.querySelectorAll('span') ?? [])) {
+      if (!rg.intersectsNode(sp)) continue
+      const tn = sp.firstChild; let full = false
+      if (tn && tn.nodeType === 3) { try { full = rg.comparePoint(tn, 0) === 0 && rg.comparePoint(tn, (tn.textContent ?? '').length) === 0 } catch { full = false } }
+      const rs = full ? [sp.getBoundingClientRect()] : Array.from(rg.getClientRects()).filter(r => { const b = sp.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 2 && r.bottom <= b.bottom + 2 })
+      for (const r of rs) { if (r.width < 2 || r.height < 2) continue; rects.push([(r.left - pr.left) * k, (r.top - pr.top) * k, r.width * k, r.height * k]) }
+    }
     s.removeAllRanges(); const merged = mergeLines(rects as R[]); if (merged.length) ed.add({ id: nid(), t: ed.tool as 'hlt' | 'ul', p: n, c: ed.color, w: 1, rects: merged })
   }
   return <div ref={ref} data-pg={n} className={'pdf-page' + (ed.tool !== 'pan' && !textTool ? ' drawing' : '')} style={{ width: w, height: h }}>
