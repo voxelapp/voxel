@@ -153,6 +153,7 @@
   }
  ],
  "next": [
+  "Semantic recall XL tier for 8 GB+ GPUs: Qwen3-Embedding-4B with optional reranker",
   "Semantic recall: model picked by detected RAM/CPU/GPU (off on weak machines, opt-in free download); Android reads an index synced from the PC",
   "Semantic recall across PDFs: meaning-based, page snippets, opens the reader at the match with highlight; Ask Voxel cites pages",
   "Android tablet: first signed APK is out (0.3.27); next is device feedback, tablet-specific layout polish, Android back button and S Pen testing",
