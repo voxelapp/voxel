@@ -155,6 +155,18 @@
    {
     "t": "Room chat (v0.3.41), calmer centred Focus page and shared room goal (v0.3.42)",
     "s": "done"
+   },
+   {
+    "t": "Focus split into Timer, Rooms and Analytics tabs (v0.3.46)",
+    "s": "done"
+   },
+   {
+    "t": "Calendar fixes: faded other-month chips, cut titles, missing multi-day and date-only events, week view long-event block (v0.3.46)",
+    "s": "done"
+   },
+   {
+    "t": "Full QA pass: every page, every state, with automated layout checks",
+    "s": "doing"
    }
   ]
  },
@@ -679,6 +691,7 @@
   "Parked, not started: code signing, Play Store, web app, monetization and growth plan.",
   "Design: neutral fills, with the brand blue only in small marks. No glow. Content columns are centred at every window width.",
   "Design: our own look. References show which data matters, never how it should look. Charts use the square voxel block.",
-  "Check every page for centring and alignment at the real window size and at 390 px before shipping."
+  "Check every page for centring and alignment at the real window size and at 390 px before shipping.",
+  "QA first: no new features until a full pass over every page and state is done and automated layout checks exist."
  ]
 }
