@@ -5,7 +5,10 @@ const ev = (title: string, d: number, extra: object = {}) => ({ id: title, title
 describe('upcoming tests', () => {
   it('finds entrance and school exams by title', () => {
     const r = upcomingExams([ev('Mock test 3', 2), ev('Half-yearly examination schedule week 1', 5), ev('JEE Main session 2', 9), ev('CLAT UG 2027', 12)], now)
-    expect(r.map(x => x.cat)).toEqual(['other', 'school', 'entrance', 'entrance'])
+    expect(r.map(x => x.cat)).toEqual(['coaching', 'school', 'entrance', 'entrance'])
+  })
+  it('coaching tests are not entrance exams', () => {
+    expect(catOf(ev('DMT-8 | Sample Institute JEE Test', 1))).toBe('coaching'); expect(catOf(ev('Weekly test, Physics', 1))).toBe('coaching'); expect(catOf(ev('JEE Main session 1', 1))).toBe('entrance')
   })
   it('ignores admin events about an exam', () => { expect(isTestEvent(ev('JEE Main: check form correction', 1))).toBe(false); expect(isTestEvent(ev('College interview', 1))).toBe(false) })
   it('an explicit category wins, and "none" opts out', () => {

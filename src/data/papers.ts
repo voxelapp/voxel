@@ -41,3 +41,10 @@ export function insights(items: { title: string; p: PaperData }[]): Insights {
   const h = Math.floor(series.length / 2), delta = series.length >= 2 ? Math.round((mean(series.slice(-Math.max(1, Math.min(3, h))).map(s => s.pct)) - mean(series.slice(0, series.length - Math.max(1, Math.min(3, h))).map(s => s.pct))) * 10) / 10 : 0
   return { count: done.length, avg: mean(series.map(s => s.pct)), best: best && { title: best.title, pct: best.pct }, series, subjects, weakest: subjects.length > 1 ? subjects[0] : null, delta }
 }
+
+/** Older timed runs saved two records (a run and a paper) for one sitting. Deleting either one has to remove both. */
+export function pairedIds(items: Item[], it: Item): string[] {
+  const d = it.data as any, start = d?.kind === 'test' ? d.startedAt : d?.kind === 'paper' && d.fromTimed ? d.date : null
+  if (!start) return []
+  return items.filter(x => x.id !== it.id && !x.deletedAt && x.title === it.title && ((x.data as any)?.kind === 'test' ? (x.data as any).startedAt : (x.data as any)?.kind === 'paper' && (x.data as any).fromTimed ? (x.data as any).date : null) === start).map(x => x.id)
+}

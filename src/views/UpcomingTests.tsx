@@ -33,4 +33,4 @@ export function UpcomingTests() {
         {rows.length ? rows.map(x => <button key={x.id} className={'ut-r' + (x.days <= 3 ? ' soon' : '')} onClick={() => useUI.getState().go('calendar')}><i style={{ background: c.color }} /><b>{x.title}</b><span>{new Date(x.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><em>{daysText(x.days)}</em></button>) : <div className="ut-none">Nothing upcoming in this category.</div>}</div>)}
   </section>
 }
-const BUILTIN_NOTE = <p className="muted small ut-note">College entrance and School exam are built in. Add your own; assign an event to one from its popover in Calendar.</p>
+const BUILTIN_NOTE = <p className="muted small ut-note">College entrance, Coaching tests and School exam are built in. Add your own; assign an event to one from its popover in Calendar.</p>

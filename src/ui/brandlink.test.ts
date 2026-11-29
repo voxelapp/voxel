@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from 'fs'
 import { describe, it, expect } from 'vitest'
 describe('logo links', () => {

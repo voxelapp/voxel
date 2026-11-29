@@ -7,7 +7,7 @@ import { Select, NumberField, DateField } from '../ui/Controls'
 import { UpcomingTests } from './UpcomingTests'
 import { Attachments } from './Attachments'
 import { addFiles } from '../data/files'
-import { PAPER_TYPES, PaperData, SubjectMark, isPaper, dataOf, phase, daysUntil, totalOf, paperPct, hasMarks, insights, pct } from '../data/papers'
+import { pairedIds, PAPER_TYPES, PaperData, SubjectMark, isPaper, dataOf, phase, daysUntil, totalOf, paperPct, hasMarks, insights, pct } from '../data/papers'
 import { isTest, score, TestRun } from '../data/tests'
 import type { Item } from '../shared/types'
 
@@ -48,7 +48,7 @@ export function Papers() {
     if (files.length && id) await addFiles(files, id)
     setDraft(null); setFiles([])
   }
-  const del = async (i: Item) => { if (await askConfirm('Delete this test and its marks?', 'Delete')) { await repos.items.remove(i.id); if (draft?.id === i.id) setDraft(null) } }
+  const del = async (i: Item) => { if (await askConfirm('Delete this test and its marks?', 'Delete')) { await repos.items.remove(i.id); for (const id of pairedIds(items, i)) await repos.items.remove(id); if (draft?.id === i.id) setDraft(null) } }
   const set = (p: Partial<Draft>) => setDraft(d => d && { ...d, ...p })
   const setSub = (k: number, p: Partial<Draft['subjects'][0]>) => setDraft(d => d && { ...d, subjects: d.subjects.map((s, j) => j === k ? { ...s, ...p } : s) })
   const fileIn = useRef<HTMLInputElement>(null)
@@ -104,7 +104,7 @@ export function Papers() {
         {past.map(i => <Row key={i.id} i={i} wings={wings} now={now} onEdit={() => edit(i)} onDel={() => del(i)} open={open === i.id} toggle={() => setOpen(open === i.id ? null : i.id)} />)}
         {timed.sort((a, b) => (b.data as TestRun).startedAt - (a.data as TestRun).startedAt).map(i => { const r = i.data as TestRun, s = score(r); return <div className="th" key={i.id}>
           <div><b>{i.title}</b><div className="muted small">{fmt(r.startedAt)} · Timed practice · {s.attempted} of {r.total} attempted · {s.accuracy}% accuracy</div></div>
-          <div className="thr"><b>{s.marks}</b><span className="muted small">of {s.max}</span><button className="iconbtn" aria-label="Delete" onClick={async () => { if (await askConfirm('Delete this result?', 'Delete')) repos.items.remove(i.id) }}><Trash2 size={14} /></button></div></div> })}
+          <div className="thr"><b>{s.marks}</b><span className="muted small">of {s.max}</span><button className="iconbtn" aria-label="Delete" onClick={async () => { if (await askConfirm('Delete this result?', 'Delete')) { repos.items.remove(i.id); pairedIds(items, i).forEach(id => repos.items.remove(id)) } }}><Trash2 size={14} /></button></div></div> })}
         {!past.length && !timed.length && <Empty icon={<ClipboardCheck size={18} />} title="No scored tests yet" hint="Enter marks for a test, or run a timed practice paper." />}</section>
     </div></div>
   )

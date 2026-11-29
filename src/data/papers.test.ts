@@ -30,3 +30,12 @@ describe('papers', () => {
     expect(one.delta).toBe(0); expect(one.subjects[0].trend).toBe(0)
   })
 })
+
+import { pairedIds } from './papers'
+describe('paired timed records', () => {
+  it('finds the run and the paper of one sitting', () => {
+    const mk = (id: string, data: any) => ({ id, title: 'Mock', type: 'goal', data, deletedAt: null }) as any
+    const a = mk('a', { kind: 'test', startedAt: 5 }), b = mk('b', { kind: 'paper', fromTimed: true, date: 5 }), c = mk('c', { kind: 'paper', date: 5 })
+    expect(pairedIds([a, b, c], a)).toEqual(['b']); expect(pairedIds([a, b, c], b)).toEqual(['a']); expect(pairedIds([a, b, c], c)).toEqual([])
+  })
+})

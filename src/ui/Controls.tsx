@@ -92,3 +92,32 @@ export function DateField({ value, onChange, label, clearable }: { value: string
     </div>}
   </>
 }
+
+/** Text field with a real suggestion list: type to filter, arrows and Enter to pick, free text allowed. */
+export function Combo({ value, onChange, options, placeholder, label, className }: { value: string; onChange: (v: string) => void; options: string[]; placeholder?: string; label?: string; className?: string }) {
+  const [open, setOpen] = useState(false)
+  const [hi, setHi] = useState(0)
+  const [typed, setTyped] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const pos = usePop(open, () => setOpen(false), box)
+  const q = typed ? value.trim().toLowerCase() : ''
+  const list = options.filter(o => !q || o.toLowerCase().includes(q))
+  const fresh = value.trim() && !options.some(o => o.toLowerCase() === value.trim().toLowerCase())
+  const rows = [...list.map(o => ({ v: o, add: false })), ...(fresh ? [{ v: value.trim(), add: true }] : [])]
+  const pick = (v: string) => { onChange(v); setOpen(false); setTyped(false) }
+  const key = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { setOpen(true); setHi(0) } else setHi(h => Math.min(rows.length - 1, h + 1)) }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); setHi(h => Math.max(0, h - 1)) }
+    else if (e.key === 'Enter' && open && rows[hi]) { e.preventDefault(); pick(rows[hi].v) }
+    else if (e.key === 'Tab') setOpen(false)
+  }
+  return <div ref={box} className={'ctl-combo ' + (className || '')}>
+    <input className="sy-in" value={value} placeholder={placeholder} aria-label={label} role="combobox" aria-expanded={open} autoComplete="off"
+      onChange={e => { onChange(e.target.value); setTyped(true); setHi(0); setOpen(true) }} onFocus={() => { setTyped(false); setHi(0); setOpen(true) }} onKeyDown={key} />
+    <button type="button" tabIndex={-1} className="ctl-chev-b" aria-label="Show options" onMouseDown={e => e.preventDefault()} onClick={() => { setTyped(false); setHi(0); setOpen(o => !o) }}><ChevronDown size={14} /></button>
+    {open && pos && rows.length > 0 && <div className="ctl-pop ctl-list" role="listbox" style={{ left: pos.left, minWidth: Math.max(pos.minWidth, 160), ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}>
+      {rows.map((r, i) => <button type="button" role="option" key={r.v + r.add} className={'ctl-opt' + (i === hi ? ' hi' : '')} onMouseDown={e => e.preventDefault()} onMouseEnter={() => setHi(i)} onClick={() => pick(r.v)}>
+        <span>{r.add ? `Add "${r.v}"` : r.v}</span>{!r.add && r.v === value && <Check size={14} />}</button>)}
+    </div>}
+  </div>
+}
