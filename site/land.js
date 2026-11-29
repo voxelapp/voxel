@@ -61,3 +61,4 @@ fetch('https://api.github.com/repos/voxelapp/voxel/releases/latest').then(r=>r.j
  document.querySelectorAll('.dls .dl').forEach(e=>{const t=isWin(e)?win:dmg;if(t)e.href=t.browser_download_url});
  document.querySelectorAll('.f').forEach(e=>{const t=/exe/.test(e.textContent)?win:dmg;if(t){e.href=t.browser_download_url;e.querySelector('.n').textContent=t.name}})}).catch(()=>{});
 })();
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault()}));
