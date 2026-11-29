@@ -44,3 +44,10 @@ const w=$('#wipe'),dk=$('.swap .dk'),bar=$('#bar');w.oninput=()=>{dk.style.clipP
 // no copy / context menu / drag on the page (inputs excepted)
 ['contextmenu','copy','cut','dragstart','selectstart'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault()}));
 })();
+// scroll-linked drift (transform only, rAF throttled, off for reduced motion)
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const items=[...document.querySelectorAll('.ch')].map(c=>({c,n:c.querySelector('.num'),s:c.querySelector('.shot'),d:c.classList.contains('c2')||c.classList.contains('c4')?-1:1}));
+let tk=false;const run=()=>{tk=false;const vh=innerHeight;items.forEach(it=>{const r=it.c.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;const p=(r.top+r.height/2-vh/2)/vh;it.n.style.transform=`translateX(${p*it.d*-5}vw)`;it.s.style.transform=`translateY(${p*-34}px)`})};
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(run)}},{passive:true});run()})();
+// blocks rise in one by one on load
+document.querySelectorAll('.blk').forEach((b,i)=>{b.animate([{opacity:0,filter:'blur(4px)'},{opacity:1,filter:'blur(0)'}],{duration:700,delay:250+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
