@@ -17,8 +17,8 @@ await key('k', 'Control'); await wait(500); await p.keyboard.type('determ'); awa
 const li = await p.$('.cmd li:not(.cg)'); const bb = await li.boundingBox(); await p.mouse.click(bb.x + 40, bb.y + 8); await wait(2500)
 console.log('reader open after search click:', !!(await p.$('.rd'))); os('03_reader')
 // highlight text
-await p.click('[aria-label="Highlight text"]'); await wait(300)
-await p.waitForSelector('.tlayer span',{timeout:20000}).catch(()=>console.log('no text layer'));await wait(1000);const t = await p.$('.tlayer span'); const tb = await t.boundingBox(); console.log('first span', JSON.stringify(tb))
+console.log('tlayers',await p.evaluate(()=>[...document.querySelectorAll('.tlayer')].map(t=>t.childElementCount)),'diag',await p.evaluate(()=>localStorage.getItem('voxel-diag')));await p.click('[aria-label="Highlight text"]'); await wait(300)
+await p.waitForSelector('.tlayer span',{timeout:20000}).catch(()=>console.log('no text layer'));await wait(1000);const t = await p.$('.tlayer span'); if (!t) { console.log('NO SPANS', await p.evaluate(()=>localStorage.getItem('voxel-diag'))); os('04_nospans'); process.exit(1) } const tb = await t.boundingBox(); console.log('first span', JSON.stringify(tb))
 await p.mouse.move(tb.x + 2, tb.y + tb.height / 2); await p.mouse.down(); await p.mouse.move(tb.x + 400, tb.y + 90, { steps: 12 }); await p.mouse.up(); await wait(800)
 console.log('highlight rects', await p.evaluate(() => document.querySelectorAll('.phl rect').length)); os('04_highlight')
 await p.screenshot({ path: 'shots/04b_highlight_page.png' })
@@ -31,4 +31,9 @@ await p.mouse.move(500, 400); await wait(500); os('06_fs_move'); await p.mouse.m
 await p.keyboard.press('Escape'); await wait(1200); os('08_after_esc')
 console.log('after esc', await p.evaluate(() => document.querySelector('.rd')?.className ?? 'closed'))
 await key('F11'); await wait(1200); os('09_f11'); console.log('f11 class', await p.evaluate(() => document.querySelector('.rd')?.className ?? 'none'))
+// navigation while the reader is open must close it
+await p.evaluate(() => { if (!document.querySelector('.rd')) document.querySelector('.pdf-expand,[aria-label="Open in full screen reader"]')?.click() })
+await key('k','Control');await wait(400);await p.keyboard.type('determ');await wait(400);await p.keyboard.press('Enter');await wait(1500)
+console.log('reader open before logo', !!(await p.$('.rd')))
+await p.click('.tbbrand');await wait(1200);console.log('after logo click reader:', !!(await p.$('.rd')),'view html has settings:',(await p.evaluate(()=>document.body.innerText)).includes('Appearance'));os('10_logo_click')
 console.log('errors', errs.slice(0, 5)); await b.disconnect()
