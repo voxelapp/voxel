@@ -1,3 +1,5 @@
+import { showMenu } from '../ui/ContextMenu'
+import { deleteWithUndo } from '../data/trash'
 import { completeTask } from '../data/complete'
 import { useEffect, useMemo, useState } from 'react'
 import { FileText, CheckSquare, Plus, Search } from 'lucide-react'
@@ -25,7 +27,14 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const groups = ['Overdue', 'Today', 'Upcoming', 'No date'].map(g => [g, live.filter(i => bucket(i) === g).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15) || (a.data?.pri ?? 4) - (b.data?.pri ?? 4))] as const).filter(([, l]) => l.length)
   const open = live
   const Row = ({ i }: { i: Item }) => (
-    <div className={'row' + (cur?.id === i.id ? ' on' : '')} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
+    <div className={'row' + (cur?.id === i.id ? ' on' : '')} onContextMenu={e => { useUI.setState({ sel: i.id }); showMenu(e, [
+      { label: 'Open', run: () => { useUI.setState({ sel: i.id }); setDet(true) } },
+      ...(isTask ? [{ label: i.status === 'done' ? 'Mark not done' : 'Mark done', run: () => i.status === 'done' ? repos.items.update(i.id, { status: 'open' }) : completeTask(repos, i.id, i.title, null as any, i.status) }] : []),
+      { label: i.pinned ? 'Unpin' : 'Pin', run: () => repos.items.update(i.id, { pinned: !i.pinned }) },
+      { label: 'Copy title', run: () => { void navigator.clipboard?.writeText(i.title || '') } },
+      { label: '', sep: true }, { label: 'Move to space', head: true },
+      ...wings.filter(w => w.id !== i.wingId).map(w => ({ label: w.name, run: () => repos.items.update(i.id, { wingId: w.id }) })),
+      { label: '', sep: true }, { label: 'Delete', danger: true, run: () => deleteWithUndo(i.id) }]) }} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
       {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => e.target.checked ? completeTask(repos, i.id, i.title, e.target.closest('.row'), i.status) : repos.items.update(i.id, { status: 'open' })} />}
       <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}

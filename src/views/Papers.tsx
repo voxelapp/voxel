@@ -7,6 +7,7 @@ import { Select, NumberField, DateField } from '../ui/Controls'
 import { UpcomingTests } from './UpcomingTests'
 import { Attachments } from './Attachments'
 import { addFiles } from '../data/files'
+import { showMenu } from '../ui/ContextMenu'
 import { pairedIds, PAPER_TYPES, PaperData, SubjectMark, isPaper, dataOf, phase, daysUntil, totalOf, paperPct, hasMarks, insights, pct } from '../data/papers'
 import { isTest, score, TestRun } from '../data/tests'
 import type { Item } from '../shared/types'
@@ -112,7 +113,7 @@ export function Papers() {
 
 function Row({ i, wings, now, onEdit, onDel, cta, open, toggle }: { i: Item; wings: { id: string; name: string }[]; now: number; onEdit: () => void; onDel: () => void; cta?: string; open: boolean; toggle: () => void }) {
   const p = dataOf(i), ph = phase(p, now), d = daysUntil(p, now), t = totalOf(p), done = hasMarks(p)
-  return <div className="pp-item">
+  return <div className="pp-item" onContextMenu={e => showMenu(e, [{ label: open ? 'Collapse' : 'Open', run: toggle }, { label: cta || 'Edit', run: onEdit }, { label: '', sep: true }, { label: 'Delete', danger: true, run: onDel }])}>
     <div className="th pp-head" role="button" tabIndex={0} onClick={toggle} onKeyDown={e => e.key === 'Enter' && toggle()}>
       <div><b>{i.title}</b><div className="muted small">{fmt(p.date)} · {p.type} · {wings.find(w => w.id === i.wingId)?.name ?? 'General'}{p.rank ? ` · Rank ${p.rank}` : ''}</div>
         {done && <div className="pp-chips ro">{p.subjects.map(s => <span key={s.name} className="chip ro">{s.name} <b>{s.score}</b>/{s.max}</span>)}</div>}</div>

@@ -1,3 +1,5 @@
+import { showMenu } from '../ui/ContextMenu'
+import { deleteWithUndo } from '../data/trash'
 import { completeTask } from '../data/complete'
 import { useState } from 'react'
 import { Plus, Pin } from 'lucide-react'
@@ -61,13 +63,13 @@ export function Home() {
             {todayEv.map(e => <button className="row evrow" key={e.id} onClick={() => go('calendar')}><i className="evdot" style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><div className="tx"><div className="tt">{e.title}</div></div><span className="when">{hm(e.start)} to {hm(e.end)}</span></button>)}
             {!todayEv.length && <div className="muted small" style={{ padding: '10px 2px' }}>Nothing scheduled today.</div>}</section>
           <section className="sec"><header><span className="eyebrow">Up next</span><a onClick={() => go('tasks')}>All tasks</a></header>
-            {upnext.map(t => <div className="row" key={t.id} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
+            {upnext.map(t => <div className="row" key={t.id} onContextMenu={e => showMenu(e, [{ label: 'Open', run: () => useUI.setState({ sel: t.id, view: 'tasks' }) }, { label: 'Delete', danger: true, run: () => deleteWithUndo(t.id) }])} onClick={() => useUI.setState({ sel: t.id, view: 'tasks' })}>
               <input type="checkbox" aria-label="Complete" onClick={e => e.stopPropagation()} onChange={e => completeTask(repos, t.id, t.title, e.target.closest('.row'), t.status)} />
               <div className="tx"><div className="tt">{t.title}</div>{t.tags.length > 0 && <div className="meta">{t.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
               {t.dueAt && <span className={'chip ' + (isOverdue(t.dueAt, false) ? 'red' : dueLabel(t.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(t.dueAt)}</span>}</div>)}
             {!upnext.length && <Empty icon={<CheckSquare size={18} />} title="All clear" hint="No open tasks here." />}</section>
           <section className="sec"><header><span className="eyebrow">Recently edited</span><a onClick={() => go('notes')}>All notes</a></header>
-            {notes.slice(0, 5).map(n => <div className="row" key={n.id} onClick={() => useUI.getState().open(n.id)}>
+            {notes.slice(0, 5).map(n => <div className="row" key={n.id} onContextMenu={e => showMenu(e, [{ label: 'Open', run: () => useUI.getState().open(n.id) }, { label: 'Delete', danger: true, run: () => deleteWithUndo(n.id) }])} onClick={() => useUI.getState().open(n.id)}>
               <div className="tx"><div className="tt">{n.title || 'Untitled'}</div><div className="ex">{excerpt(n.body) || 'Empty note'}</div>{n.tags.length > 0 && <div className="meta">{n.tags.map(x => <span className="chip" key={x}>{x}</span>)}</div>}</div>
               <span className="when">{ago(n.updatedAt)}</span></div>)}
             {!notes.length && <Empty icon={<FileText size={18} />} title="No notes yet" hint="Capture a thought with Ctrl N." />}</section>

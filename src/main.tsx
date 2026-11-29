@@ -40,6 +40,7 @@ import { PlayerBar } from './ui/MiniPlayer'
 import { addFiles } from './data/files'
 import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
+import { ContextMenuHost } from './ui/ContextMenu'
 import { installFlush } from './data/flush'
 import { startAutoBackup } from './data/autobackup'
 import './style.css'
@@ -108,6 +109,7 @@ function App() {
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   const [welcome, setWelcome] = useState(needsWelcome), [tour, setTour] = useState(false)
   useEffect(() => { if (!welcome && needsTour()) setTour(true) }, [welcome])
+  useEffect(() => { const f = (e: Event) => setOv((e as CustomEvent).detail); window.addEventListener('vx-ov', f); return () => window.removeEventListener('vx-ov', f) }, [])
   useEffect(() => { const w = () => setWelcome(true), t = () => setTour(true); window.addEventListener('vx-welcome', w); window.addEventListener('vx-tour', t); return () => { window.removeEventListener('vx-welcome', w); window.removeEventListener('vx-tour', t) } }, [])
   const frameless = !!(window as any).slate?.frameless
   useEffect(() => { document.documentElement.classList.toggle('has-tb', frameless) }, [frameless])
@@ -147,6 +149,7 @@ function App() {
       {toast && <div className="toast" key={toast.n} style={toast.undo ? { animationDuration: '6s', pointerEvents: 'auto' } : undefined}>{toast.t}{toast.undo && <button className="toast-undo" onClick={() => { toast.undo!(); setToast(null) }}>Undo</button>}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}
       {tour && !welcome && <Tour repos={repos} hasSample={items.some(i => !i.deletedAt && i.data?.sample)} onClose={() => setTour(false)} />}
+      <ContextMenuHost />
       {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id || null} onClose={() => setOv(null)} />}
       {ov === 'cap' && <QuickCapture repos={repos} wingId={wing.id || null} onClose={() => setOv(null)} />}
     </DataCtx.Provider>
