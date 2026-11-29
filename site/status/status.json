@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T03:03:49Z",
+ "updated": "2026-11-29T03:22:17Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -69,7 +69,7 @@
  ],
  "now": {
   "t": "Desktop polish, then delight pass",
-  "since": "2026-11-29T03:03:49Z"
+  "since": "2026-11-29T03:22:17Z"
  },
  "history": [
   {
@@ -347,6 +347,10 @@
   {
    "at": "2026-11-29T03:03:49Z",
    "t": "Planned: delight pass (motion, springy feedback, warmer surfaces, playful empty states, tower block placing)"
+  },
+  {
+   "at": "2026-11-29T03:22:17Z",
+   "t": "Planned: landing de-slop redesign (2 to 3 directions before replacing), then phone layout"
   }
  ]
 }
