@@ -70,3 +70,15 @@ function draw(){const r=br.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,M
  br.classList.toggle('done',p>.82)}
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){const o=rs.length;rs.forEach(x=>x.e.remove());rings.forEach((c,k)=>{c.setAttribute('stroke-dashoffset',2*Math.PI*R[k]*(1-F[k]));bg[k].style.opacity=1});br.classList.add('done');return}
 let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;draw()})}},{passive:true});addEventListener('resize',draw);draw()})();
+
+// stage 1: teleprinter headline, painted statement, cell cursor
+(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const h1=document.querySelector('h1');if(h1&&!rm){const words=h1.textContent.trim().split(/\s+/);h1.setAttribute('aria-label',h1.textContent.trim());h1.innerHTML=words.map(w=>'<span class="hw" aria-hidden="true"><i>'+w+'</i></span>').join(' ');h1.style.animation='none';[...h1.querySelectorAll('.hw')].forEach((s,i)=>setTimeout(()=>s.classList.add('on'),200+i*140))}
+ const pt=document.getElementById('paint');if(pt&&!rm){const ws=pt.textContent.trim().split(/\s+/);pt.setAttribute('aria-label',pt.textContent.trim());pt.innerHTML=ws.map(w=>'<span class="w" aria-hidden="true">'+w+'</span>').join(' ');const sp=[...pt.querySelectorAll('.w')];let t=false;const run=()=>{t=false;const r=pt.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.35)));const n=Math.round(p*sp.length*1.05);sp.forEach((s,i)=>s.classList.toggle('on',i<n))};addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(run)}},{passive:true});run()}
+ const cur=document.getElementById('cur');if(cur&&!rm&&matchMedia('(pointer:fine)').matches){const lab=cur.firstElementChild;let x=-50,y=-50,tx=x,ty=y,on=false;
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;if(!on){on=true;x=tx;y=ty;document.body.classList.add('hc')}});document.addEventListener('mouseleave',()=>{on=false;document.body.classList.remove('hc')});
+  const L=(sel,txt)=>document.addEventListener('pointerover',e=>{const t=e.target.closest(sel);if(t){cur.classList.add('big');lab.textContent=txt}else if(!e.target.closest('a,button,.blk,.swap,.f,.cell,input')){cur.classList.remove('big');lab.textContent=''}});
+  document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-dl],.dl');const b=e.target.closest('.blk');const s=e.target.closest('.swap');const f=e.target.closest('.f');const a=e.target.closest('a');const r=e.target.closest('#rst');
+   const txt=s?'Drag':b?(b.classList.contains('on')?'Undo':'Tick'):(t||f)?'Get':r?'Reset':a?'Go':'';if(txt){cur.classList.add('big');lab.textContent=txt}else{cur.classList.remove('big');lab.textContent=''}});
+  const tick=()=>{x+=(tx-x)*.22;y+=(ty-y)*.22;cur.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(tick)};tick()}
+})();
