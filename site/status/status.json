@@ -115,6 +115,18 @@
    {
     "t": "Second brain: linked knowledge view",
     "s": "todo"
+   },
+   {
+    "t": "Full-page PDF reader with thumbnails, outline, fit modes, full screen (v0.3.18)",
+    "s": "done"
+   },
+   {
+    "t": "Search opens files reliably, error messages and diagnostics (v0.3.18)",
+    "s": "done"
+   },
+   {
+    "t": "Fix link dropdown overlap, split-view layout and toolbar overflow (reference pass first)",
+    "s": "now"
    }
   ]
  },
