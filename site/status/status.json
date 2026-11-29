@@ -135,6 +135,10 @@
    {
     "t": "Reader no longer covers Settings/sidebar clicks, cleaner text highlights, Windows smoke run in CI (v0.3.21)",
     "s": "done"
+   },
+   {
+    "t": "Reader full screen is in-app only, title bar drag area removed (v0.3.22)",
+    "s": "done"
    }
   ]
  },
