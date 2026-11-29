@@ -1908,3 +1908,9 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .tg-intro svg{color:var(--ink-3)}
 .tg-card .tg-btn{height:34px}
 .tg-card{border-top:0;padding-top:6px}
+/* title bar: clear gap between sidebar edge, collapse button and back/forward */
+.has-tb .sbtoggle{left:206px}
+.has-tb .navbtns{left:264px;gap:4px}
+.has-tb:has(.app.nosb) .sbtoggle{left:112px}
+.has-tb:has(.app.nosb) .navbtns{left:152px}
+.titlebar{background:linear-gradient(90deg,var(--s-chrome) 0,var(--s-chrome) 244px,var(--s-base) 244px)!important}
