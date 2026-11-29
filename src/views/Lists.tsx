@@ -1,3 +1,4 @@
+import { completeTask } from '../data/complete'
 import { useEffect, useMemo, useState } from 'react'
 import { FileText, CheckSquare, Plus, Search } from 'lucide-react'
 import { useData, ago, excerpt, dueLabel, isOverdue, inScope } from '../ctx'
@@ -25,7 +26,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const open = live
   const Row = ({ i }: { i: Item }) => (
     <div className={'row' + (cur?.id === i.id ? ' on' : '')} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
-      {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => repos.items.update(i.id, { status: e.target.checked ? 'done' : 'open' })} />}
+      {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => e.target.checked ? completeTask(repos, i.id, i.title, e.target.closest('.row'), i.status) : repos.items.update(i.id, { status: 'open' })} />}
       <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}
         {(i.tags.length > 0 || (isTask && i.dueAt)) && <div className="meta">{isTask && i.dueAt && <span className={'chip ' + (isOverdue(i.dueAt, i.status === 'done') ? 'red' : dueLabel(i.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(i.dueAt)}</span>}{i.tags.slice(0, 3).map(t => <span className="chip" key={t}>{t}</span>)}</div>}</div>

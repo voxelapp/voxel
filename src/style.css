@@ -1327,3 +1327,17 @@ body,html{background:var(--bg)}
 .agenda{flex:1;overflow:auto;padding:4px 2px 24px;max-width:760px}.ag-day{padding:10px 0;border-bottom:1px solid var(--hair)}.ag-day h4{margin:0 0 6px;font:650 13px var(--ui);display:flex;gap:8px;align-items:center}.ag-day h4 em{font:600 10px var(--ui);color:var(--accent);text-transform:uppercase;letter-spacing:.06em;font-style:normal}
 .ag-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;border:0;background:none;width:100%;text-align:left;font:500 13px var(--ui);color:var(--ink)}button.ag-row:hover{background:var(--tint)}.ag-row i{width:8px;height:8px;border-radius:50%;flex:none}.ag-row b{font-weight:550;min-width:0;overflow-wrap:anywhere}.ag-t{width:64px;flex:none;color:var(--ink-3);font-size:12px}.ag-row.done b{text-decoration:line-through;color:var(--ink-3)}
 .agenda{padding-left:36px}
+/* task complete */
+.completing{transition:height .28s cubic-bezier(.3,0,.2,1),opacity .28s,margin .28s,padding .28s;overflow:hidden}
+.completing input[type=checkbox]{background:var(--accent);border-color:var(--accent);animation:ckpop .32s cubic-bezier(.3,1.6,.5,1)}
+.completing input[type=checkbox]::after{content:'';width:4px;height:8px;border:solid var(--on-accent,#fff);border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-.5px,-.5px);animation:ckdraw .3s .08s both}
+.completing .tt,.completing.ev-b b,.completing .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-3);transition:color .3s}
+.completing.leaving{height:0!important;opacity:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}
+.completing.ev-b .tk-c{background:var(--c)}
+@keyframes ckpop{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes ckdraw{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:var(--ink);color:var(--surface);border-radius:12px;font:500 13px var(--ui);box-shadow:0 8px 28px rgba(15,20,35,.25);z-index:9999;animation:tin .22s ease-out}
+.undo-toast button{border:0;background:rgba(255,255,255,.14);color:inherit;font:600 12.5px var(--ui);padding:5px 12px;border-radius:8px;cursor:pointer}.undo-toast button:hover{background:rgba(255,255,255,.24)}
+.undo-toast.out{opacity:0;transition:opacity .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+@media(prefers-reduced-motion:reduce){.completing,.completing *{animation:none!important;transition:none!important}.undo-toast{animation:none}}

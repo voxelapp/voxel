@@ -1,3 +1,4 @@
+import { completeTask } from '../data/complete'
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Plus, GripVertical, Wand2 } from 'lucide-react'
 import { useData, dueLabel, inScope } from '../ctx'
@@ -44,7 +45,7 @@ export function CalendarView() {
   }
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'c') { e.preventDefault(); if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) } else if (e.key === 't') setCur(today); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'd') setMode('day'); else if (e.key === 'w') setMode('week'); else if (e.key === 'm') setMode('month') }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) })
   const taskOf = (id: string | null | undefined) => id ? items.find(i => i.id === id && !i.deletedAt) : undefined
-  const toggleTask = (i: Item) => repos.items.update(i.id, { status: i.status === 'done' ? 'todo' : 'done' } as any)
+  const toggleTask = (i: Item, row?: Element | null) => i.status === 'done' ? repos.items.update(i.id, { status: 'todo' } as any) : completeTask(repos, i.id, i.title, row, i.status)
   const startFocus = (e: { title: string; itemId?: string | null; wingId?: string | null }) => { const t = taskOf(e.itemId); useUI.getState().setFocusPre({ wingId: t?.wingId ?? e.wingId ?? wing.id, intent: t?.title ?? e.title }); useUI.getState().go('focus') }
   const scheduled = new Set(events.filter(e => e.itemId).map(e => e.itemId))
   const backlog = items.filter(i => !i.deletedAt && i.type === 'task' && i.status !== 'done' && !scheduled.has(i.id) && (allBl || inScope(i.wingId, wing.id))).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15))
