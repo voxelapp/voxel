@@ -123,7 +123,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .paint .w{opacity:.16;transition:opacity .25s linear}.paint .w.on{opacity:1}
 .cur{position:fixed;left:0;top:0;z-index:100;pointer-events:none;width:0;height:0;display:none}
 .cur span{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:var(--blue);display:flex;align-items:center;justify-content:center;font:400 10px/1 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;overflow:hidden;white-space:nowrap;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1)}
-.cur.big span{width:64px;height:64px;left:-32px;top:-32px}
-body.hc,body.hc *{cursor:none!important}body.hc .cur{display:block}
+.cur.big span{width:46px;height:20px;left:16px;top:18px}
+body.hc,body.hc *{cursor:none!important}body.hc a,body.hc a *,body.hc button,body.hc button *,body.hc .blk,body.hc .blk *,body.hc .f,body.hc .cell{cursor:pointer!important}body.hc .swap,body.hc .swap input{cursor:ew-resize!important}body.hc input[type=text]{cursor:text!important}body.hc .cur{display:block}
 .hw{display:inline-block;overflow:hidden;vertical-align:top}.hw>i{display:inline-block;font-style:normal;transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}.hw.on>i{transform:none}
 @media(prefers-reduced-motion:reduce){.paint .w{opacity:1}.hw>i{transform:none;transition:none}}
