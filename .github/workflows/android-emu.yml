@@ -1,0 +1,59 @@
+name: Android emulator
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: debug or release
+        default: debug
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null; "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "platforms;android-35" "build-tools;35.0.0"
+      - run: echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+      - run: npx tauri android init --ci
+      - run: |
+          if [ "${{ inputs.profile }}" = release ]; then npx tauri android build --apk --target x86_64; else npx tauri android build --apk --debug --target x86_64; fi
+      - name: Find APK
+        run: |
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1); echo "APK=$APK" >> $GITHUB_ENV; echo "$APK"
+          if echo "$APK" | grep -q unsigned; then
+            BT="$ANDROID_HOME/build-tools/35.0.0"; keytool -genkeypair -keystore /tmp/t.jks -alias t -keyalg RSA -keysize 2048 -validity 100 -storepass testtest -keypass testtest -dname "CN=t" >/dev/null 2>&1
+            "$BT/zipalign" -f -p 4 "$APK" /tmp/a.apk && "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:testtest --key-pass pass:testtest --out /tmp/signed.apk /tmp/a.apk; echo "APK=/tmp/signed.apk" >> $GITHUB_ENV
+          fi
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_tablet
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/emu.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emu
+          path: emu-out/
