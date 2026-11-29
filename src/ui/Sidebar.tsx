@@ -1,3 +1,4 @@
+import { SideNow } from './MiniPlayer'
 import { BRAND } from '../brand'
 import { askText } from './Ask'
 import { Wordmark } from './Mark'
@@ -26,6 +27,7 @@ export function Sidebar() {
       <div className="sect">Spaces<button className="iconbtn" style={{ width: 24, height: 24 }} title="New space" aria-label="New space" onClick={async () => { const n = await askText('Name the space', '', 'Create'); if (n?.trim()) repos.wings.create(n.trim(), ['#5b5bd6', '#2f9e8f', '#d9822b', '#c74b8b', '#6b7280'][wings.length % 5]).then(w => { reloadWings(); setWing(w.id) }) }}><Plus size={14} /></button></div>
       <div className="spaces"><button className={!wingId ? 'on' : ''} onClick={() => setWing(null as any)}><i className="sdot" style={{ background: 'var(--ink-3)' }} />All spaces</button>{wings.map(w => <button key={w.id} className={w.id === wingId ? 'on' : ''} style={{ ['--c' as any]: w.color }} onClick={() => setWing(wingId === w.id ? null as any : w.id)}><i className="sdot" />{w.name}</button>)}</div>
       <div className="sp" />
+      {ft.focus && <SideNow />}
       <button className={'syncchip ' + sy.phase} onClick={() => useUI.getState().setSyncOpen(true)} title={sy.error ?? 'Sync settings'}><Cloud size={14} />{sy.phase === 'syncing' ? 'Syncing…' : sy.phase === 'off' ? 'Sync: off' : sy.phase === 'error' ? 'Sync failed' : 'Synced ' + (sy.last ? ago(sy.last).toLowerCase() : '')}</button>
     </aside>
   )

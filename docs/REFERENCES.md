@@ -165,3 +165,11 @@ Taken: keep the desktop split layout on a 12.4in landscape tablet (list-detail),
 - pdf.js legacy build for browsers without recent JavaScript features: https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions#which-browsers-are-supported
 - Wheel events with ctrlKey carry touchpad pinch in Chromium: https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event
 - Iterator helpers shipped in Chromium 122, Promise.withResolvers in 119 (compat tables): https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator , https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers
+
+## Sidebar sound player (0.3.32)
+- Spotify desktop: Your Library and Now Playing anchored in the app frame, not floating over content: https://newsroom.spotify.com/2023-06-20/spotify-desktop-experience-redesign-your-library-now-playing-views-customize/
+- Apple Music MiniPlayer: controls appear on hover, tiny footprint, volume in the control row: https://support.apple.com/guide/music/use-music-miniplayer-mus71d7dcfce/mac
+- Arc: a small media controller appears at the bottom of the sidebar while audio plays: https://start.arc.net/master-multitasking
+- Arc Spotify integration (same bottom-of-sidebar mini player): https://arc.net/integrations/spotify
+- Obsidian Soundscapes plugin: ambient player lives in the status bar, volume remembered: https://community.obsidian.md/plugins/soundscapes
+Took: bottom-of-sidebar placement (Arc, Spotify), play button first then title and time, volume and stop revealed on hover (Apple Music), a small icon with play state when the sidebar is collapsed.
