@@ -69,3 +69,6 @@ Focus opens as a calm card: mode, ring, task name, Start. Cycle, durations, roun
 
 ## Title bar and folders (0.2.6)
 The custom title bar is 32px: brand on the left, a search pill in the centre, window controls on the right. The sidebar starts directly under it. Files gain nested folders. A folder is a file record with a directory type, so folders sync, move and rename with the same rules as files.
+
+## Study rooms use polling and D1, not WebSockets (0.3.36)
+Heartbeat every 8 s while visible (45 s hidden), one upsert row per person, 12 people per room, rows expire after 12 h. Fits the Workers and D1 free tiers for small friend groups (100k requests a day shared with sync). No accounts: a random device id and a nickname. Only status, elapsed time and three totals are sent.

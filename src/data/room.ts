@@ -1,0 +1,49 @@
+import { create } from 'zustand'
+import { useEffect, useRef } from 'react'
+import { usePomo, minutesOf } from './pomo'
+import { useWeek } from './time'
+
+/* Study rooms: join by a 6 character code, no account. Only a nickname, a status, the session clock and
+   three totals leave the device. Nothing about notes, tasks or titles is ever sent. */
+export interface Member { id: string; nick: string; status: 'studying' | 'break' | 'idle'; el: number; label: string; today: number; week: number; streak: number; online: boolean }
+interface R { code: string; nick: string; id: string; url: string; members: Member[]; at: number; error: string; shareLabel: boolean
+  setNick(n: string): void; setUrl(u: string): void; setShareLabel(v: boolean): void; join(code: string): void; leave(): void; set(p: Partial<R>): void }
+const K = 'voxel.room'
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')
+export const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => ALPHA[b % ALPHA.length]).join('')
+export const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z2-9]/g, '').replace(/[IO01]/g, '').slice(0, 6)
+export const DEFAULT_URL = 'https://voxel-sync.cdn-sync.workers.dev'
+const saved = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}') } catch { return {} } })()
+const persist = () => { const s = useRoom.getState(); localStorage.setItem(K, JSON.stringify({ code: s.code, nick: s.nick, id: s.id, url: s.url, shareLabel: s.shareLabel })) }
+export const useRoom = create<R>((set, get) => ({
+  code: saved.code || '', nick: saved.nick || '', id: saved.id || rid(), url: saved.url || DEFAULT_URL, shareLabel: !!saved.shareLabel, members: [], at: 0, error: '',
+  setNick(nick) { set({ nick: nick.slice(0, 20) }); persist() }, setUrl(url) { set({ url: url.trim().replace(/\/+$/, '') }); persist() }, setShareLabel(shareLabel) { set({ shareLabel }); persist() },
+  join(code) { set({ code, members: [], error: '' }); persist() },
+  leave() { const s = get(); if (s.code) void fetch(`${s.url}/v1/room/${s.code}/leave`, { method: 'POST', body: JSON.stringify({ id: s.id }) }).catch(() => {}); set({ code: '', members: [], error: '' }); persist() },
+  set(p) { set(p) },
+}))
+
+/** Sends a heartbeat every few seconds while a room is joined and keeps the member list fresh. */
+export function useRoomBeat() {
+  const code = useRoom(s => s.code); const w = useWeek(); const po = usePomo()
+  const ref = useRef({ w, po }); ref.current = { w, po }
+  useEffect(() => {
+    if (!code) return
+    let stop = false, timer: ReturnType<typeof setTimeout>
+    const beat = async () => {
+      const { w, po } = ref.current, r = useRoom.getState()
+      const running = po.status === 'running', status = running ? (po.mode === 'focus' ? 'studying' : 'break') : 'idle'
+      const el = running ? Math.max(0, minutesOf(po.cfg, po.mode) * 60000 - (po.endAt - Date.now())) : 0
+      try {
+        const res = await fetch(`${r.url}/v1/room/${code}/hb`, { method: 'POST', body: JSON.stringify({ id: r.id, nick: r.nick || 'Guest', status, el, label: r.shareLabel && status === 'studying' ? po.label : '', today: w.today, week: w.week, streak: w.streak }) })
+        const j = await res.json().catch(() => ({}))
+        if (res.ok) useRoom.getState().set({ members: j.members, at: Date.now(), error: '' })
+        else useRoom.getState().set({ error: j.error === 'full' ? 'This room is full (12 people).' : res.status === 404 || res.status === 401 ? 'This server does not have study rooms yet. Update it, or paste another server address under Server.' : 'Could not reach the room.' })
+      } catch { useRoom.getState().set({ error: 'Offline. Trying again.' }) }
+      if (!stop) timer = setTimeout(beat, document.visibilityState === 'hidden' ? 45000 : 8000)
+    }
+    void beat()
+    return () => { stop = true; clearTimeout(timer) }
+  }, [code, po.status, po.mode])
+}

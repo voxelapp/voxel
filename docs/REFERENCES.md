@@ -190,3 +190,8 @@ Took:
 Pages opened: https://affine.pro/ (read, plus headless scroll captures at four depths). Search results pointed to gallery pages (landingpagegallery.com, screenrove.com, narrowlabs.design) that returned no readable content, so they are not counted.
 Seen on affine.pro: staged hero entrance with the product card rising under the headline, scroll-linked product visuals that settle into place, floating tool chips converging on one mark, hover cards on feature tiles, a Rive/Lottie animated hero.
 Took: staged hero entrance, hero shot that tilts flat as you scroll, shots that lift into place, section reveals with stagger, an animated Ctrl+K palette that types and fills in, hover lift on cards and buttons. Left out: logo walls, Rive/Lottie weight, anything that runs without reduced-motion support.
+
+## Study together (0.3.36), reference pass
+Pages opened (2): Google Play listing for YPT, https://play.google.com/store/apps/details?hl=en_US&id=com.pallo.passiontimerscoped (store text and screenshots list only, app not installed) and https://www.focusmate.com/ (home page).
+Took: a shared timer wall with a live count per person and a status dot (YPT "study together"), a body-doubling mindset with no chat required to feel accompanied (Focusmate), join by code with no stranger rooms. Not taken: video or camera, public rooms, ads.
+Scope: v1 is rooms, live timers, today and week totals, in-room ranking, streaks. Chat, uploads and a shared daily goal are later stages.

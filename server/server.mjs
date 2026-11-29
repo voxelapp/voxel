@@ -5,6 +5,7 @@
 import http from 'node:http'
 import crypto from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { route as roomRoute, sqliteStore } from './rooms.js'
 
 const PORT = +(process.env.PORT || 8787)
 const DB_PATH = process.env.SLATE_DB || './data/slate.db'
@@ -30,6 +31,7 @@ if (!db.prepare('SELECT 1 FROM tokens LIMIT 1').get()) {
   console.log('\n  First start. Your sync token (shown once, copy it now):\n\n    ' + tok + '\n')
 }
 
+const rooms = sqliteStore(db)
 const q = {
   list: db.prepare('SELECT name,u FROM blobs WHERE ns=?'),
   get: db.prepare('SELECT data,u FROM blobs WHERE ns=? AND name=?'),
@@ -40,11 +42,16 @@ const q = {
 const NAME = /^[A-Za-z0-9._-]{1,200}$/
 
 export const server = http.createServer(async (req, res) => {
-  const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Slate-Version', 'Access-Control-Max-Age': '86400' }
+  const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,PUT,DELETE,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Slate-Version', 'Access-Control-Max-Age': '86400' }
   const send = (code, body, type = 'application/json') => { res.writeHead(code, { ...cors, 'Content-Type': type }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)) }
   if (req.method === 'OPTIONS') return send(204, '')
   const url = new URL(req.url, 'http://x')
   if (url.pathname === '/' || url.pathname === '/health') return send(200, { ok: true, service: 'slate-sync', version: 1 })
+  if (url.pathname.startsWith('/v1/room/')) {
+    let raw = ''; for await (const c of req) { raw += c; if (raw.length > 4096) return send(413, { error: 'too-large' }) }
+    let b = {}; try { b = raw ? JSON.parse(raw) : {} } catch { return send(400, { error: 'bad-json' }) }
+    const r = await roomRoute(rooms, req.method, url.pathname, b); if (r) return send(r.code, r.body)
+  }
   const m = /^\/v1\/(?:(list)|blob\/([^/]+))$/.exec(url.pathname)
   if (!m) return send(404, { error: 'not-found' })
   const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')

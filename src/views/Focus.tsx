@@ -1,4 +1,5 @@
 import { Rings } from '../ui/Rings'
+import { Together } from './Together'
 import { askText } from '../ui/Ask'
 import { useState, useRef, useEffect } from 'react'
 import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff, ChevronDown } from 'lucide-react'
@@ -71,6 +72,7 @@ export function Focus() {
               <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={async e => { await pl.addTracks([...(e.target.files ?? [])]); e.target.value = '' }} /></div></div>
           </div>}</div>
         </section>
+        <Together />
         <section className="fx-top">
           <div className="fx-stat fx-ringstat"><Rings size={84} rings={[{ f: pct / 100, color: '#4F6BFF', label: 'Today' }, { f: w.week / 60000 / (goal * 7), color: '#8FA0FF', label: 'Week' }]} center={<b>{Math.round(pct)}</b>} /><div><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b><button className="linkbtn" onClick={setG}>of {fmtH(goal * 60000)} goal</button></div></div>
           <div className="fx-stat"><span className="eyebrow">This week</span><b>{fmtH(w.week)}</b><span className="muted">{fmtH(avg)} a day on average</span></div>

@@ -1,0 +1,51 @@
+import { useState } from 'react'
+import { Users, Copy, LogOut, Plus, LogIn, Crown } from 'lucide-react'
+import { useRoom, makeCode, cleanCode, type Member } from '../data/room'
+import { useNow, fmt, fmtH } from '../data/time'
+
+const COLORS = ['#4F6BFF', '#E5534B', '#2FA37A', '#E39B2B', '#8A5CF6', '#1F9CB5']
+const hue = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]
+const LABEL = { studying: 'Focusing', break: 'On a break', idle: 'Not studying' } as const
+
+export function Together() {
+  const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false)
+  const now = useNow(!!r.code)
+  const nickOk = r.nick.trim().length > 0
+  const go = (c: string) => { if (nickOk) r.join(c) }
+  if (!r.code) return (
+    <section className="tg">
+      <header className="sh"><span className="eyebrow">Study together</span></header>
+      <div className="tg-card">
+        <div className="tg-intro"><Users size={18} /><div><b>Study with friends</b><span className="muted">Share a code. Everyone sees who is studying and for how long. No accounts. Only your nickname, status and time are shared.</span></div></div>
+        <div className="tg-form">
+          <input className="tg-in" value={r.nick} maxLength={20} placeholder="Your nickname" aria-label="Nickname" onChange={e => r.setNick(e.target.value)} />
+          <button className="tg-btn" disabled={!nickOk} onClick={() => go(makeCode())}><Plus size={14} />Create room</button>
+          <input className="tg-in tg-code" value={codeIn} placeholder="Room code" aria-label="Room code" onChange={e => setCodeIn(cleanCode(e.target.value))} onKeyDown={e => { if (e.key === 'Enter' && codeIn.length === 6) go(codeIn) }} />
+          <button className="tg-btn ghost" disabled={!nickOk || codeIn.length !== 6} onClick={() => go(codeIn)}><LogIn size={14} />Join</button>
+        </div>
+        <button className="tg-more" onClick={() => setOpen(v => !v)}>{open ? 'Hide server' : 'Server'}</button>
+        {open && <div className="tg-srv"><span className="muted">Rooms run on your Voxel server (the same Worker as sync). Self-hosting? Paste its address.</span><input className="tg-in" value={r.url} aria-label="Server address" onChange={e => r.setUrl(e.target.value)} /></div>}
+      </div>
+    </section>)
+  const since = (m: Member) => m.el + (now - r.at > 0 && m.status !== 'idle' && m.online ? now - r.at : 0)
+  const list = [...r.members].sort((a, b) => b.today - a.today)
+  const top = list[0]?.today >= 60000 ? list[0].id : ''
+  const studying = list.filter(m => m.status === 'studying' && m.online).length
+  return (
+    <section className="tg">
+      <header className="sh"><span className="eyebrow">Study together · {studying} focusing now</span>
+        <span className="tg-act"><button className="tg-code-b" title="Copy room code" onClick={() => { void navigator.clipboard?.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 1400) }}><b>{r.code}</b><Copy size={12} />{copied ? 'Copied' : ''}</button>
+          <button className="iconbtn" aria-label="Leave room" title="Leave room" onClick={() => r.leave()}><LogOut size={15} /></button></span></header>
+      {r.error && <div className="tg-err">{r.error}</div>}
+      <div className="tg-list">{list.map(m => {
+        const on = m.online, st = on ? m.status : 'idle'
+        return <div key={m.id} className={'tg-row ' + st + (m.id === r.id ? ' me' : '')}>
+          <span className="tg-av" style={{ background: hue(m.id) }}>{m.nick.slice(0, 1).toUpperCase()}<i className="tg-dot" /></span>
+          <span className="tg-n"><b>{m.nick}{m.id === r.id ? ' (you)' : ''}</b><small>{on ? (st === 'studying' && m.label ? m.label : LABEL[st]) : 'Offline'}</small></span>
+          <span className="tg-t">{st !== 'idle' ? fmt(since(m)) : ''}</span>
+          <span className="tg-s"><b>{top === m.id && <Crown size={12} />}{fmtH(m.today)}</b><small>today{m.streak > 1 ? ` · ${m.streak} day streak` : ''}</small></span>
+        </div>
+      })}{!list.length && <div className="muted" style={{ padding: '14px 0' }}>Connecting...</div>}</div>
+      <div className="tg-foot"><label className="tg-chk"><input type="checkbox" checked={r.shareLabel} onChange={e => r.setShareLabel(e.target.checked)} />Show what I am working on</label><span className="muted">Share the code <b>{r.code}</b> with friends.</span></div>
+    </section>)
+}

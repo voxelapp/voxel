@@ -41,6 +41,7 @@ import { About } from './ui/About'
 import { UpdateBar } from './ui/UpdateBar'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
+import { useRoomBeat } from './data/room'
 import { addFiles } from './data/files'
 import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
@@ -59,6 +60,7 @@ function WinButtons() {
 }
 installDiag()
 function App() {
+  useRoomBeat()
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
   const { view, wingId, setWing, go, split, splitW, reader } = useUI(); const ft = useFeatures()
