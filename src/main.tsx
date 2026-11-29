@@ -15,6 +15,8 @@ import { Sidebar } from './ui/Sidebar'
 import { MobileNav } from './ui/MobileNav'
 import { Home } from './views/Home'
 import { Lists } from './views/Lists'
+import { installDiag } from './data/diag'
+import { Reader } from './views/Reader'
 import { Files } from './views/Files'
 import { CalendarView } from './views/Calendar'
 import { Focus } from './views/Focus'
@@ -53,10 +55,11 @@ function WinButtons() {
     <button aria-label={mx ? 'Restore' : 'Maximize'} onClick={c.max}>{mx ? <svg viewBox="0 0 10 10"><path d="M2.5 3.5h4.5v4.5H2.5zM4 3.5V2h4v4H7" /></svg> : <svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" /></svg>}</button>
     <button className="x" aria-label="Close" onClick={c.close}><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg></button></div>
 }
+installDiag()
 function App() {
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
-  const { view, wingId, setWing, go, split, splitW } = useUI(); const ft = useFeatures()
+  const { view, wingId, setWing, go, split, splitW, reader } = useUI(); const ft = useFeatures()
   usePlayerInit(); useFocusSound(); usePomoDriver()
   useEffect(() => { const off = (view === 'cards' && !ft.cards) || (view === 'syllabus' && !ft.goals) || (view === 'tests' && !ft.tests) || (view === 'focus' && !ft.focus); if (off) go('home') }, [view, ft, go])
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
@@ -142,6 +145,7 @@ function App() {
           </div>{split && <SplitPane />}</div>
           {ft.focus && <PlayerBar />}
         </main>
+        {reader && <Reader />}
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}

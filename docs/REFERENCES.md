@@ -109,3 +109,14 @@ Took: short menus, most used action first, destructive action last and red, a di
 ## Browser shortcuts in a desktop webview (v0.3.15)
 WebView2 AreBrowserAcceleratorKeysEnabled spec https://raw.githubusercontent.com/MicrosoftEdge/WebView2Feedback/master/specs/AreBrowserAcceleratorKeysEnabled.md ; WebView2 browser features https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/browser-features ; ICoreWebView2Settings3 https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2settings3?view=webview2-1.0.4314.35 ; Tauri request to expose it https://github.com/tauri-apps/tauri/issues/16306 and the merged change https://github.com/tauri-apps/tauri/pull/16397 .
 Took: swallow Ctrl+J/U/S/P/F/L/D/G/H/O/E, Alt+Left/Right, mouse back/forward and (release builds only) reload and devtools keys, in a capture-phase handler that leaves Voxel's own keys alone. The native switch is tried separately once a build confirms the installed Tauri accepts it.
+
+## Full-page PDF reader (0.3.18)
+Studied for the reader layout. 7 apps, 18 pages read (docs and help pages; no screenshots taken of the apps themselves).
+- Apple Preview, sidebar with thumbnails and table of contents, one tap to toggle: https://support.apple.com/guide/preview/view-pdfs-and-images-prvw11470/mac , https://tidbits.com/2016/03/13/the-power-of-preview-viewing-images-and-pdfs/
+- Adobe Acrobat, navigation pane with page thumbnails and bookmarks, full screen mode: https://helpx.adobe.com/acrobat/using/page-thumbnails-bookmarks-pdfs.html , https://helpx.adobe.com/acrobat/using/viewing-pdfs-viewing-preferences.html
+- Zotero reader, left sidebar with thumbnails, outline and annotations tabs: https://www.zotero.org/support/pdf_reader , https://libguides.lib.hku.hk/zotero/pdfs
+- Obsidian, PDFs open in their own tab, back to the vault: https://obsidian.md/help/pdf , https://obsidian.md/help/pop-out-windows
+- SumatraPDF, fit page and fit width modes, per-file position remembered: https://www.sumatrapdfreader.org/docs/Viewing-modes , https://www.sumatrapdfreader.org/docs/How-we-store-settings
+- Okular, navigation panel with contents and thumbnails: https://docs.kde.org/stable_kf6/en/okular/okular/navigating.html
+- Notability, users ask for a full screen mode that hides chrome: https://www.reddit.com/r/notabilityapp/comments/nwnhq0/feature_request_full_screen_mode/
+Took: left panel with Pages and Outline tabs, fit width and fit page buttons, last page remembered per file, header that hides in full screen and returns when the pointer reaches the top edge, Esc to leave.

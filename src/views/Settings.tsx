@@ -5,6 +5,7 @@ import type { Item } from '../shared/types'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
 import { DriveImport } from '../ui/DriveImport'
+import { diagRows, diagClear } from '../data/diag'
 import { BRAND } from '../brand'
 import { useUI } from '../store'
 import { Mark } from '../ui/Mark'
@@ -119,11 +120,21 @@ export function SettingsView() {
     about: <Group><div className="sx-about"><Mark size={40} /><div><b>{BRAND.name}</b><span>Version {VERSION}</span></div></div>
       <Row label="Tour" hint="A quick walk through the app"><button className="btn sm" onClick={() => { useUI.getState().go('home'); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button></Row>
       <Row label="Source code" hint="Free software under the GNU AGPLv3"><a className="lnk" href={`https://github.com/${BRAND.repo}`} target="_blank" rel="noreferrer">GitHub</a></Row>
-      <Row label="Privacy" hint="Your data stays on this device unless you turn on sync."><span /></Row></Group>,
+      <Row label="Privacy" hint="Your data stays on this device unless you turn on sync."><span /></Row>
+      <Diagnostics /></Group>,
   }
   const cur = SECTIONS.find(s => s.id === sec) ?? SECTIONS[0]
   return <div className="view settings">
     <nav className="sx-nav" aria-label="Settings sections"><h1>Settings</h1>{SECTIONS.map(s => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => go(s.id)}><s.icon size={15} />{s.label}</button>)}</nav>
     <div className="sx-body"><div className="sx-in"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
   </div>
+}
+
+function Diagnostics() {
+  const [rows, setRows] = useState(diagRows())
+  useEffect(() => { const f = () => setRows(diagRows()); window.addEventListener('vx-diag', f); return () => window.removeEventListener('vx-diag', f) }, [])
+  const text = rows.map(r => new Date(r.t).toLocaleTimeString() + ' ' + r.k + ' ' + r.m).reverse().join('\n')
+  return <>
+    <Row label="Diagnostics" hint="Errors and file opens are logged here, on this device only."><span style={{ display: 'flex', gap: 6 }}><button className="btn sm" disabled={!rows.length} onClick={() => navigator.clipboard?.writeText(text)}>Copy</button><button className="btn quiet sm" disabled={!rows.length} onClick={diagClear}>Clear</button></span></Row>
+    <div className="sx-diag">{rows.length ? text : 'Nothing logged.'}</div></>
 }

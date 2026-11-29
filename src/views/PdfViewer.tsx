@@ -1,4 +1,8 @@
 import { setPending } from '../data/flush'
+import { useUI } from '../store'
+import { diag } from '../data/diag'
+import { PdfSide } from './PdfSide'
+import { PanelLeft, Maximize2 as FitIc, StretchHorizontal } from 'lucide-react'
 import { palmReject } from '../data/prefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as pdfjs from 'pdfjs-dist'
@@ -17,17 +21,18 @@ type Ed = {
 const DRAW: Tool[] = ['pen', 'hl', 'text', 'rect', 'ellipse', 'arrow', 'erase', 'select']
 const WIDTHS = [{ k: 1.2, hl: 10 }, { k: 2.2, hl: 16 }, { k: 4, hl: 24 }]
 
-export function PdfViewer({ file }: { file: FileRec }) {
+export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   const blob = file.blob
   const host = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null)
-  const [err, setErr] = useState(''); const [zoom, setZoom] = useState(1); const [page, setPage] = useState(1); const [width, setWidth] = useState(640)
+  const [err, setErr] = useState(''); const [zoom, setZoom] = useState(1); const [page, setPage] = useState(1); const [width, setWidth] = useState(640); const [fitMode, setFit] = useState<'w' | 'p' | null>(null)
   const [pdfDark, setPdfDark] = useState(() => { const v = localStorage.getItem('slate-pdf'); return v ? v === 'dark' : document.documentElement.dataset.theme === 'dark' })
   const flip = () => setPdfDark(d => { localStorage.setItem('slate-pdf', d ? 'light' : 'dark'); return !d })
   const [tool, setTool] = useState<Tool>('pan'); const [color, setColor] = useState(COLORS[0]); const [wi, setWi] = useState(1)
   const [objs, setObjs] = useState<Obj[]>(file.ann?.objs ?? []); const [sel, setSel] = useState<string[]>([])
   const undo = useRef<Obj[][]>([]); const redo = useRef<Obj[][]>([]); const base = useRef<Obj[] | null>(null); const [, tick] = useState(0)
   const penSeen = useRef(0); const [editing, setEditing] = useState<Ed['editing']>(null); const [jump, setJump] = useState('')
+  const [side, setSide] = useState(() => localStorage.getItem('voxel-pdfside') !== '0'); const [aspect, setAspect] = useState(1.294)
   const saved = useRef<AnnDoc | undefined>(file.ann); const objsRef = useRef(objs); objsRef.current = objs
   // take in annotations that arrive from sync
   useEffect(() => { if (file.ann && file.ann !== saved.current) { saved.current = file.ann; setObjs(file.ann.objs); undo.current = []; redo.current = [] } }, [file.ann])
@@ -59,22 +64,33 @@ export function PdfViewer({ file }: { file: FileRec }) {
   useEffect(() => {
     let dead = false, lt: any = null
     setDoc(null); setErr('')
-    blob.arrayBuffer().then(buf => { lt = pdfjs.getDocument({ data: new Uint8Array(buf) }); return lt.promise }).then((x: pdfjs.PDFDocumentProxy) => { if (!dead) setDoc(x) }).catch(e => !dead && setErr(String(e?.message || e)))
+    blob.arrayBuffer().then(buf => { lt = pdfjs.getDocument({ data: new Uint8Array(buf) }); return lt.promise }).then((x: pdfjs.PDFDocumentProxy) => { if (!dead) setDoc(x) }).catch(e => { if (!dead) { setErr(String(e?.message || e)); diag('pdf', 'open failed: ' + String(e?.message || e)) } })
     return () => { dead = true; lt?.destroy?.() }
   }, [blob])
+  useEffect(() => {
+    if (!doc || !full) return
+    doc.getPage(1).then(p => { const v = p.getViewport({ scale: 1 }); setAspect(v.height / v.width) }).catch(() => {})
+    const n = +(localStorage.getItem('voxel-pg:' + file.id) || 1); if (n > 1) { const ts = [200, 700, 1500].map(ms => setTimeout(() => host.current?.querySelector(`[data-pg="${Math.min(n, doc.numPages)}"]`)?.scrollIntoView({ block: 'start' }), ms)); return () => ts.forEach(clearTimeout) }
+  }, [doc, full, file.id])
+  useEffect(() => { if (full && doc) localStorage.setItem('voxel-pg:' + file.id, String(page)) }, [page, full, doc, file.id])
   useEffect(() => { const el = host.current; if (!el) return; const ro = new ResizeObserver(() => setWidth(el.clientWidth - 40)); ro.observe(el); return () => ro.disconnect() }, [])
+  const fit = (m: 'w' | 'p') => { const el = host.current; if (!el) return; setFit(m); const bw = el.clientWidth - 40; setZoom(m === 'w' ? 1 : Math.max(.3, Math.min(3, +((el.clientHeight - 40) / (aspect * bw)).toFixed(3)))) }
+  useEffect(() => { if (fitMode) fit(fitMode) }, [width, side])
   const goto = (n: number) => { if (!doc) return; const p = Math.max(1, Math.min(doc.numPages, n)); host.current?.querySelector(`[data-pg="${p}"]`)?.scrollIntoView({ block: 'start' }); setPage(p) }
   const exportPdf = async () => { const out = await exportAnnotated(blob, { v: 1, objs }); const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = file.name.replace(/\.pdf$/i, '') + ' (annotated).pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
   const T = (t: Tool, icon: React.ReactNode, label: string) => <button className={'ptool' + (tool === t ? ' on' : '')} aria-label={label} title={label} aria-pressed={tool === t} onClick={() => { setTool(t); setSel([]); setEditing(null) }}>{icon}</button>
   if (err) return <div className="empty"><b>Can't open this PDF</b><span>{err}</span></div>
   return (
-    <div className={'pdf' + (pdfDark ? ' inv' : '')} tabIndex={-1}>
-      <div className="pdf-bar"><span className="pg">{doc ? <><span className="pg-l">Page </span><input className="pg-in" aria-label="Go to page" value={jump || page} onFocus={e => e.target.select()} onChange={e => setJump(e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'Enter') { goto(+jump || page); setJump(''); (e.target as HTMLInputElement).blur() } }} onBlur={() => setJump('')} /><span className="pg-l"> of </span><span className="pg-s">/</span>{doc.numPages}</> : 'Loading…'}</span>
+    <div className={'pdf' + (pdfDark ? ' inv' : '') + (full ? ' full' : '')} tabIndex={-1}>
+      {full && side && <PdfSide doc={doc} page={page} go={goto} />}
+      <div className="pmain">
+      <div className="pdf-bar">{!full && <button className="iconbtn pdf-expand" aria-label="Open in full screen reader" title="Open in full screen reader" onClick={() => useUI.getState().openReader(file.id)}><FitIc size={16} /></button>}{full && <button className={'iconbtn' + (side ? ' on' : '')} aria-label="Pages and outline" title="Pages and outline" onClick={() => setSide(v => { localStorage.setItem('voxel-pdfside', v ? '0' : '1'); return !v })}><PanelLeft size={16} /></button>}<span className="pg">{doc ? <><span className="pg-l">Page </span><input className="pg-in" aria-label="Go to page" value={jump || page} onFocus={e => e.target.select()} onChange={e => setJump(e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'Enter') { goto(+jump || page); setJump(''); (e.target as HTMLInputElement).blur() } }} onBlur={() => setJump('')} /><span className="pg-l"> of </span><span className="pg-s">/</span>{doc.numPages}</> : 'Loading…'}</span>
         <span className="sp" />
         <button className="btn quiet sm" onClick={flip} title="Switch page colour" aria-label={pdfDark ? 'Use white pages' : 'Use dark pages'}>{pdfDark ? <Sun size={14} /> : <Moon size={14} />}</button>
-        <button className="iconbtn" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(.5, +(z - .15).toFixed(2)))}><ZoomOut size={16} /></button>
-        <button className="btn quiet sm" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
-        <button className="iconbtn" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(3, +(z + .15).toFixed(2)))}><ZoomIn size={16} /></button></div>
+        <button className="iconbtn" aria-label="Zoom out" onClick={() => { setFit(null); setZoom(z => Math.max(.3, +(z - .15).toFixed(2))) }}><ZoomOut size={16} /></button>
+        {full && <><button className={'iconbtn' + (fitMode === 'w' ? ' on' : '')} aria-label="Fit width" title="Fit width" onClick={() => fit('w')}><StretchHorizontal size={16} /></button><button className={'iconbtn' + (fitMode === 'p' ? ' on' : '')} aria-label="Fit page" title="Fit page" onClick={() => fit('p')}><FitIc size={16} /></button></>}
+        <button className="btn quiet sm" onClick={() => { setFit(null); setZoom(1) }}>{Math.round(zoom * 100)}%</button>
+        <button className="iconbtn" aria-label="Zoom in" onClick={() => { setFit(null); setZoom(z => Math.min(3, +(z + .15).toFixed(2))) }}><ZoomIn size={16} /></button></div>
       <div className="ptools" role="toolbar" aria-label="Annotate">
         {T('pan', <Hand size={16} />, 'Read and scroll')}{T('select', <MousePointer2 size={16} />, 'Select area')}<i className="pdiv" />
         {T('pen', <Pen size={16} />, 'Pen')}{T('hl', <Highlighter size={16} />, 'Highlighter')}{T('hlt', <TextSelect size={16} />, 'Highlight text')}{T('ul', <Underline size={16} />, 'Underline text')}<i className="pdiv" />
@@ -88,6 +104,7 @@ export function PdfViewer({ file }: { file: FileRec }) {
       <div className="pdf-scroll" ref={host}>
         {!doc && <div className="pdf-load"><Loader2 className="spin" size={22} /></div>}
         {doc && Array.from({ length: doc.numPages }, (_, i) => <Page key={i + ':' + Math.round(width * zoom)} doc={doc} n={i + 1} w={Math.max(240, width * zoom)} onSee={setPage} root={host} ed={ed} />)}
+      </div>
       </div>
     </div>
   )

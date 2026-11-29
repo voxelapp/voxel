@@ -1,3 +1,5 @@
+import { planOpen } from '../data/openfile'
+import { fail, diag } from '../data/diag'
 import { getFeatures, viewFeature } from '../data/features'
 import { fuzzy } from '../data/fuzzy'
 import { openDailyNote } from '../data/daily'
@@ -69,7 +71,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     if (t) {
       for (const d of decks) { add({ id: 'dk-' + d.id, group: 'Cards', label: d.name, hint: 'Deck', icon: Layers, run: done(() => useUI.getState().openDeck(d.id)) }, fuzzy(t, d.name) * 1.4); add({ id: 'st-' + d.id, group: 'Actions', label: 'Study: ' + d.name, icon: Layers, run: done(() => useUI.getState().openDeck(d.id, true)) }, fuzzy(t, 'study ' + d.name)) }
       const seen = new Set<string>(); for (const c of fcards) { if (seen.has(c.noteId)) continue; seen.add(c.noteId); const txt = c.front.replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/g, '$1'); add({ id: 'cd-' + c.noteId, group: 'Cards', label: txt.slice(0, 80), hint: decks.find(d => d.id === c.deckId)?.name, icon: Layers, run: done(() => useUI.getState().openDeck(c.deckId)) }, fuzzy(t, txt + ' ' + c.back)) }
-      for (const f of files) add({ id: f.id, group: 'Files', label: f.name, hint: size(f.size), icon: Paperclip, run: done(() => useUI.getState().openFile(f.id)) }, fuzzy(t, f.name) * 1.5)
+      for (const f of files) add({ id: f.id, group: 'Files', label: f.name, hint: size(f.size), icon: Paperclip, run: done(() => openFromSearch(f.id)) }, fuzzy(t, f.name) * 1.5)
       out.push(...ask.map((x, n) => ({ ...x, score: n === 0 ? 0.5 : fuzzy(t, x.label) })).filter(x => x.score > 0) as Entry[])
       const qe = parseQuick(t); if (qe) out.unshift({ id: 'c-event', group: 'Actions', label: `Add event: ${qe.title}`, hint: new Date(qe.start).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + Math.round((qe.end - qe.start) / 60000) + 'm', icon: CalendarPlus, score: 2, run: done(async () => { const c = (await sharedDb.cals.toArray()).find(x => !x.deletedAt); await addEvent({ ...qe, calId: c?.id ?? '' }); useUI.getState().go('calendar') }) })
       out.push({ id: 'c-note', group: 'Actions', label: `Create note "${t}"`, icon: FilePlus, score: 0.4, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t, wingId }))) })
@@ -96,7 +98,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
         <ul ref={listRef}>
           {results.map((r, n) => { const I = r.icon; return <Fragment key={r.group + r.id + n}>
             {(n === 0 || results[n - 1].group !== r.group) && <li className="cg">{r.group}</li>}
-            <li className={(n === sel ? 'sel ' : '') + (r.soon ? 'soon' : '')} onMouseMove={() => sel !== n && setSel(n)} onClick={() => !r.soon && r.run()}>
+            <li className={(n === sel ? 'sel ' : '') + (r.soon ? 'soon' : '')} onMouseMove={() => sel !== n && setSel(n)} onMouseDown={e => e.preventDefault()} onClick={() => !r.soon && r.run()}>
               <span className="ci"><I size={14} /></span><span className="cl">{r.label}</span>{r.hint && <span className="ch">{r.hint}</span>}<span className="ct">{KIND[r.group] ?? r.group}</span></li></Fragment> })}
           {!results.length && <li className="hintline">No matches</li>}
         </ul>
@@ -128,4 +130,14 @@ export function QuickCapture({ repos, wingId, onClose }: { repos: Repos; wingId:
       </div>
     </div>
   )
+}
+
+async function openFromSearch(id: string) {
+  try {
+    const f = await sharedDb.files.get(id); const p = planOpen(f)
+    if (!p.ok) { fail(p.why); return }
+    diag('open', (p.how === 'reader' ? 'reader ' : 'peek ') + (f!.path ? 'in folder' : 'top level'))
+    const ui = useUI.getState()
+    if (p.how === 'reader') ui.openReader(id); else { ui.openFile(id); useUI.setState({ lookFor: id }) }
+  } catch (e) { fail("Couldn't open that file", e) }
 }
