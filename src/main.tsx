@@ -24,6 +24,7 @@ import { CalendarView } from './views/Calendar'
 import { Focus } from './views/Focus'
 import { usePlayerInit, useFocusSound } from './data/player'
 import { usePomoDriver } from './data/pomo'
+import { usePassageIndex } from './data/passages'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
@@ -64,7 +65,7 @@ function App() {
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
   const { view, wingId, setWing, go, split, splitW, reader } = useUI(); const ft = useFeatures()
-  usePlayerInit(); useFocusSound(); usePomoDriver()
+  usePlayerInit(); useFocusSound(); usePomoDriver(); usePassageIndex()
   useEffect(() => { const off = (view === 'cards' && !ft.cards) || (view === 'syllabus' && !ft.goals) || (view === 'tests' && !ft.tests) || (view === 'focus' && !ft.focus); if (off) go('home') }, [view, ft, go])
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
   const reloadWings = () => repos.wings.list().then(setWings)

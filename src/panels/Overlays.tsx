@@ -2,6 +2,7 @@ import { planOpen } from '../data/openfile'
 import { fail, diag } from '../data/diag'
 import { getFeatures, viewFeature } from '../data/features'
 import { fuzzy } from '../data/fuzzy'
+import { searchPassages, snippet, type Hit } from '../data/passages'
 import { openDailyNote } from '../data/daily'
 import { notesHtml, exportPdf } from '../data/pdf'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
@@ -28,11 +29,13 @@ const openItem = (i: Item) => { useUI.setState({ sel: i.id, view: i.type === 'ta
 type Entry = { id: string; group: string; label: string; hint?: string; icon: any; run: () => void | Promise<void>; score: number; soon?: boolean }
 import { BRAND } from '../brand'
 const ASK = 'Ask ' + BRAND.name
-const KIND: Record<string, string> = { Actions: 'Command', Notes: 'Note', Tasks: 'Task', Files: 'File', [ASK]: 'Ask' }
-const GROUPS = ['Actions', 'Notes', 'Tasks', 'Cards', 'Files', ASK]
+const INF = 'In files'
+const KIND: Record<string, string> = { Actions: 'Command', Notes: 'Note', Tasks: 'Task', Files: 'File', [INF]: 'Page', [ASK]: 'Ask' }
+const GROUPS = ['Actions', 'Notes', 'Tasks', 'Cards', 'Files', INF, ASK]
 
 export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[]; repos: Repos; wingId: string | null; onClose: () => void }) {
-  const [q, setQ] = useState(''); const [sel, setSel] = useState(0)
+  const [q, setQ] = useState(''); const [sel, setSel] = useState(0); const [hits, setHits] = useState<{ q: string; h: Hit[] }>({ q: '', h: [] })
+  useEffect(() => { const t = q.trim(); if (t.length < 3) { setHits({ q: '', h: [] }); return } let dead = false; const id = setTimeout(() => { void searchPassages(t, 5).then(h => { if (!dead) setHits({ q: t, h }) }).catch(() => {}) }, 160); return () => { dead = true; clearTimeout(id) } }, [q])
   const ref = useRef<HTMLInputElement>(null); const listRef = useRef<HTMLUListElement>(null)
   const decks = useDecks(); const fcards = useCards(); const files = useFiles(); const pl = usePlayer(); const timer = useTimer()
   useEffect(() => { ref.current?.focus() }, [])
@@ -77,13 +80,14 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
       out.push({ id: 'c-note', group: 'Actions', label: `Create note "${t}"`, icon: FilePlus, score: 0.4, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t, wingId }))) })
       out.push({ id: 'c-task', group: 'Actions', label: `Create task "${t}"`, icon: CheckSquare, score: 0.4, run: done(async () => openItem(await repos.items.create({ type: 'task', title: t, wingId }))) })
     }
-    const lim: Record<string, number> = { Actions: t ? 5 : 6, Notes: 5, Tasks: 4, Files: 3, [ASK]: 3 }
+    if (t && hits.q === t) for (const h of hits.h) add({ id: 'pg-' + h.fileId + h.page, group: INF, label: snippet(h.text, t), hint: h.name.replace(/\.pdf$/i, '') + ' · p.' + h.page, icon: Paperclip, run: done(() => { localStorage.setItem('voxel-pg:' + h.fileId, String(h.page)); void openFromSearch(h.fileId) }) }, h.score * 3)
+    const lim: Record<string, number> = { Actions: t ? 5 : 6, Notes: 5, Tasks: 4, Files: 3, [INF]: 4, [ASK]: 3 }
     const grouped: Entry[] = []
     const best = (g: string) => Math.max(0, ...out.filter(e => e.group === g && e.id !== 'c-note' && e.id !== 'c-task').map(e => e.score))
     const order = t ? [...GROUPS.filter(g => g !== ASK)].sort((x, y) => best(y) - best(x)).concat(ASK) : GROUPS
     for (const g of order) grouped.push(...out.filter(e => e.group === g).sort((a, b) => b.score - a.score).slice(0, lim[g]))
     return grouped
-  }, [q, items, files, pl.tracks, pl.playing, pl.cur, timer.active])
+  }, [q, items, files, hits, pl.tracks, pl.playing, pl.cur, timer.active])
   useEffect(() => { listRef.current?.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }) }, [sel])
   return (
     <div className="scrim" onClick={onClose}>
