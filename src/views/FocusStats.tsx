@@ -65,6 +65,9 @@ export function FocusStats({ goal, onGoal }: { goal: number; onGoal: () => void 
   const longest = entries.reduce((m, e) => e.start >= a && e.start < b ? Math.max(m, e.end - e.start) : m, 0)
   let prev: number | null = null
   if (range !== 'all') { const [pa, pb] = bounds(range, step(range, anchor, -1), first); prev = pieces.filter(x => inP(x, pa, pb)).reduce((s, x) => s + x.ms, 0) }
+  let prevSess: number | null = null, prevAct: number | null = null, prevElapsed = 1
+  if (range !== 'all') { const [pa, pb] = bounds(range, step(range, anchor, -1), first); prevSess = entries.filter(e => e.end > e.start && e.start >= pa && e.start < pb).length; prevAct = new Set(pieces.filter(x => inP(x, pa, pb) && x.ms > 0).map(x => x.t)).size; prevElapsed = Math.max(1, Math.round((pb - pa) / 86400000)) }
+  const pct = (cur: number, old: number | null) => old == null || old === 0 ? null : Math.round(((cur - old) / old) * 100)
   const delta = prev == null || prev === 0 ? null : Math.round(((total - prev) / prev) * 100)
   const isNow = range === 'all' || (anchor >= a && Date.now() >= a && Date.now() < b)
   const canNext = range !== 'all' && b <= Date.now()
@@ -164,6 +167,9 @@ export function FocusStats({ goal, onGoal }: { goal: number; onGoal: () => void 
   return (
     <section className="fstats" aria-label="Study statistics">
       <div className="fs-pills" role="tablist">{RANGES.map(r => <button key={r.id} role="tab" aria-selected={range === r.id} className={range === r.id ? 'on' : ''} onClick={() => { setRange(r.id); setAnchor(Date.now()) }}>{r.label}</button>)}</div>
+      <div className="fs-rib" role="list">
+        {[{ k: 'Focus time', v: dur(total), d: delta }, { k: range === 'day' ? 'Sessions' : 'Daily average', v: range === 'day' ? String(nSess) : dur(total / elapsed), d: range === 'day' ? pct(nSess, prevSess) : prev == null ? null : pct(total / elapsed, prev / prevElapsed) }, { k: 'Sessions', v: String(nSess), d: pct(nSess, prevSess), hide: range === 'day' }, { k: 'Active days', v: String(activeDays), d: pct(activeDays, prevAct), hide: range === 'day' }, { k: 'Longest session', v: longest ? dur(longest) : '-', d: null }, { k: 'Streak', v: String(hm.cur), d: null, sub: 'best ' + hm.longest }].filter(x => !x.hide).map(x => <div key={x.k} role="listitem"><span>{x.k}</span><b>{x.v}</b>{x.d != null ? <em className={x.d >= 0 ? 'up' : 'dn'}>{x.d >= 0 ? '+' : ''}{x.d}%</em> : <em className="nil">{x.sub ?? (range === 'all' ? 'all history' : '')}</em>}</div>)}
+      </div>
       <div className="fs-top">
         {range !== 'all' && <div className="fs-pick">
           <div className="fs-pc"><button aria-label="Earlier" disabled={range === 'year'} onClick={() => setAnchor(addMonths(anchor, -pstep))}><ChevronLeft size={15} /></button><b>{picker.cap}</b><button aria-label="Later" disabled={range === 'year' || addMonths(a, pstep) > Date.now()} onClick={() => setAnchor(addMonths(anchor, pstep))}><ChevronRight size={15} /></button></div>
@@ -172,11 +178,11 @@ export function FocusStats({ goal, onGoal }: { goal: number; onGoal: () => void 
         </div>}
         <div className="fs-sum">
           <div className="fs-rng"><span>{title(range, a, b, today)}</span>{range !== 'all' && <div className="fs-n sm"><button aria-label="Previous" onClick={() => setAnchor(step(range, anchor, -1))}><ChevronLeft size={15} /></button><button className="fs-t" disabled={isNow} onClick={() => setAnchor(Date.now())}>Today</button><button aria-label="Next" disabled={!canNext} onClick={() => setAnchor(step(range, anchor, 1))}><ChevronRight size={15} /></button></div>}</div>
-          <div className="fs-big"><div><span>Total time</span><b>{dur(total)}</b><em>{delta == null ? (range === 'all' ? 'all history' : 'no earlier data') : (delta >= 0 ? '+' : '') + delta + '% vs last ' + range}</em></div><div><span>{range === 'day' ? 'Sessions' : 'Daily avg'}</span><b>{range === 'day' ? nSess : dur(total / elapsed)}</b><em>{range === 'day' ? (longest ? 'longest ' + dur(longest) : 'none yet') : 'over ' + elapsed + (elapsed === 1 ? ' day' : ' days')}</em></div></div>
+
           {cum && (cum.cur.some(v => v > 0) || cum.old.some(v => v > 0)) && <div className="fs-cmp"><div className="cl"><span>Compared to last {range}{cum.idx < cum.n - 1 ? ' at this point' : ''}</span><b className={cum.diff >= 0 ? 'up' : 'dn'}>{cum.diff >= 0 ? '+' : '-'}{dur(Math.abs(cum.diff))}</b>
             <div className="lg"><i className="o" />This {range}<i className="g" />Last {range}</div></div>
             <svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path className="old" d={`M0,70 ${cum.old.map((v, i) => `L${(i / cum.n) * 200},${68 - (v / cum.mx) * 64} L${((i + 1) / cum.n) * 200},${68 - (v / cum.mx) * 64}`).join(' ')} L200,70 Z`} /><polyline className="cur" vectorEffect="non-scaling-stroke" points={cum.cur.map((v, i) => `${(i / cum.n) * 200},${68 - (v / cum.mx) * 64} ${((i + 1) / cum.n) * 200},${68 - (v / cum.mx) * 64}`).join(' ')} /></svg></div>}
-          <dl className="fs-facts"><div><dt>Best day</dt><dd>{dur(bestDay[1])}{bestDay[1] ? <small>{fd(bestDay[0], { month: 'short', day: 'numeric' })}</small> : null}</dd></div><div><dt>Active days</dt><dd>{range === 'day' ? (total ? 'Yes' : 'No') : activeDays}<small>of {elapsed}</small></dd></div><div><dt>Goal days</dt><dd>{goalDays}<small>hit {dur(goalMs)}</small></dd></div><div><dt>Streak</dt><dd>{hm.cur}<small>best {hm.longest}</small></dd></div></dl>
+
         </div>
       </div>
 
