@@ -36,7 +36,7 @@ const measure=async(tag)=>{
    const lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;bg=lum(0);
    for(let y=0;y<(y1-y0);y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(Math.abs(lum(i)-bg)>60){if(x>right)right=x;if(x<left)left=x}}
    return {boxL:+((r.left-pr.left)).toFixed(1),boxR:+((r.right-pr.left)).toFixed(1),inkL:+(left/k).toFixed(1),inkR:+(right/k).toFixed(1),d:+(((r.right-pr.left)-right/k)).toFixed(1)}})})
- console.log(tag,'lines',res.length,JSON.stringify(res.map(r=>r.d))))
+ console.log(tag,'lines',res.length,JSON.stringify(res.map(r=>r.d)))
  await p.screenshot({path:'shots/hl_'+tag+'.png'})
  await p.evaluate(()=>{})
 }
