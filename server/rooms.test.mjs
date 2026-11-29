@@ -1,0 +1,29 @@
+import { test } from 'node:test'; import assert from 'node:assert'
+import { DatabaseSync } from 'node:sqlite'
+import { heartbeat, view, leave, memoryStore, sqliteStore, route, newCode, CODE } from './rooms.js'
+for (const [name, mk] of [['memory', () => memoryStore()], ['sqlite', () => sqliteStore(new DatabaseSync(':memory:'))]]) {
+  test('two clients see each other (' + name + ')', async () => {
+    const st = mk(), T = 1_000_000_000, code = newCode()
+    assert.ok(CODE.test(code))
+    const a = { id: 'aaaaaaaa1', nick: 'Sam', status: 'studying', el: 90_000, today: 3_600_000, week: 9e6, streak: 4 }
+    const b = { id: 'bbbbbbbb1', nick: 'Alex', status: 'break', el: 5000, today: 1000, week: 2000, streak: 0 }
+    assert.equal((await heartbeat(st, code, a, T)).code, 200)
+    const r = await heartbeat(st, code, b, T + 10_000)
+    assert.equal(r.body.members.length, 2)
+    const sam = r.body.members.find(m => m.nick === 'Sam'); assert.equal(sam.el, 100_000); assert.equal(sam.status, 'studying'); assert.equal(sam.today, 3_600_000)
+    const later = await view(st, code, T + 50_000); assert.equal(later.members.find(m => m.nick === 'Sam').online, false); assert.equal(later.members.find(m => m.nick === 'Alex').online, true)
+    await leave(st, code, a.id); assert.equal((await view(st, code, T + 55_000)).members.length, 1)
+  })
+  test('validation and room limit (' + name + ')', async () => {
+    const st = mk(), code = 'ABCDEF'
+    assert.equal((await heartbeat(st, 'bad', {}, 1)).code, 400)
+    assert.equal((await heartbeat(st, code, { id: 'x', nick: 'a' }, 1)).code, 400)
+    assert.equal((await heartbeat(st, code, { id: 'aaaaaaaa1', nick: '  ' }, 1)).code, 400)
+    const n = await heartbeat(st, code, { id: 'aaaaaaaa1', nick: '<b>Zed</b>\u0007', today: -5, week: 1e15, status: 'hacking' }, 5)
+    assert.equal(n.body.members[0].nick, 'bZed/b'); assert.equal(n.body.members[0].today, 0); assert.equal(n.body.members[0].status, 'idle')
+    for (let i = 0; i < 11; i++) await heartbeat(st, code, { id: 'user000' + String(i).padStart(2, '0'), nick: 'u' + i }, 6)
+    assert.equal((await heartbeat(st, code, { id: 'overflow1', nick: 'late' }, 7)).code, 409)
+    assert.equal((await route(st, 'GET', '/v1/room/ABCDEF/hb', {}, 1)).code, 405)
+    assert.equal(await route(st, 'POST', '/v1/other', {}, 1), null)
+  })
+}
