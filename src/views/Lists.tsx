@@ -9,6 +9,7 @@ import { Item } from '../shared/types'
 import { Editor } from './Editor'
 import { Empty } from '../ui/Empty'
 import { parseTaskInput } from '../data/events'
+import { groupTasks, priOf, type TaskView } from '../data/taskorder'
 
 export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const { repos, items, wing, wings } = useData(); const { sel } = useUI(); const [det, setDet] = useState(false)
@@ -23,8 +24,8 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const add = async () => { const t = text.trim(); if (!t) return; const it = pv ? await repos.items.create({ type: 'task', title: pv.title, wingId: wing.id || null, dueAt: pv.dueAt, tags: pv.tags, data: pv.pri < 4 ? { pri: pv.pri } : {} }) : await repos.items.create({ type: kind, title: t, wingId: wing.id || null }); setText(''); useUI.setState({ sel: it.id }) }
   const done = list.filter(i => i.status === 'done')
   const live = list.filter(i => i.status !== 'done')
-  const bucket = (i: Item) => !i.dueAt ? 'No date' : isOverdue(i.dueAt, false) ? 'Overdue' : dueLabel(i.dueAt) === 'Today' ? 'Today' : 'Upcoming'
-  const groups = ['Overdue', 'Today', 'Upcoming', 'No date'].map(g => [g, live.filter(i => bucket(i) === g).sort((a, b) => (a.dueAt ?? 9e15) - (b.dueAt ?? 9e15) || (a.data?.pri ?? 4) - (b.data?.pri ?? 4))] as const).filter(([, l]) => l.length)
+  const [tv, setTv] = useState<TaskView>(() => (localStorage.getItem('voxel-task-view') as TaskView) || 'date'); const setView = (v: TaskView) => { setTv(v); localStorage.setItem('voxel-task-view', v) }
+  const groups = groupTasks(live, tv)
   const open = live
   const Row = ({ i }: { i: Item }) => (
     <div className={'row' + (cur?.id === i.id ? ' on' : '')} onContextMenu={e => { useUI.setState({ sel: i.id }); showMenu(e, [
@@ -38,7 +39,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
       {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => e.target.checked ? completeTask(repos, i.id, i.title, e.target.closest('.row'), i.status) : repos.items.update(i.id, { status: 'open' })} />}
       <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}
-        {(i.tags.length > 0 || (isTask && i.dueAt)) && <div className="meta">{isTask && i.dueAt && <span className={'chip ' + (isOverdue(i.dueAt, i.status === 'done') ? 'red' : dueLabel(i.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(i.dueAt)}</span>}{i.tags.slice(0, 3).map(t => <span className="chip" key={t}>{t}</span>)}</div>}</div>
+        {(i.tags.length > 0 || (isTask && (i.dueAt || priOf(i) < 4))) && <div className="meta">{isTask && priOf(i) < 4 && <span className={'chip pri' + priOf(i)}>P{priOf(i)}</span>}{isTask && i.dueAt && <span className={'chip ' + (isOverdue(i.dueAt, i.status === 'done') ? 'red' : dueLabel(i.dueAt) === 'Today' ? 'blue' : 'gray')}>{dueLabel(i.dueAt)}</span>}{i.tags.slice(0, 3).map(t => <span className="chip" key={t}>{t}</span>)}</div>}</div>
       {!isTask && <span className="when">{ago(i.updatedAt)}</span>}
     </div>)
   return (
@@ -51,10 +52,11 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
               <button className="btn primary" style={{ width: 32, padding: 0, justifyContent: 'center' }} onClick={add} aria-label="Add"><Plus size={15} /></button></div>
             <div style={{ position: 'relative' }}><Search size={14} style={{ position: 'absolute', left: 10, top: 9, color: 'var(--ink-3)' }} /><input className="field" style={{ paddingLeft: 30 }} value={q} onChange={e => setQ(e.target.value)} placeholder={'Filter ' + (isTask ? 'tasks' : 'notes')} aria-label="Filter" /></div>
             {pv && (pv.dueAt || pv.pri < 4 || pv.tags.length > 0) && <div className="qa-prev"><span className="muted">Will add</span>{pv.dueAt && <span className="chip blue">{dueLabel(pv.dueAt)}</span>}{pv.pri < 4 && <span className={'chip pri' + pv.pri}>P{pv.pri}</span>}{pv.tags.map(t => <span key={t} className="chip">{t}</span>)}</div>}
+            {isTask && <div className="seg sm2 tv" role="group" aria-label="Order tasks"><button className={tv === 'date' ? 'on' : ''} onClick={() => setView('date')}>By date</button><button className={tv === 'priority' ? 'on' : ''} onClick={() => setView('priority')}>By priority</button></div>}
             {isTask && <div className="flt">{([['all', 'All'], ['today', 'Today'], ['overdue', 'Overdue'], ['p1', 'Priority 1']] as const).map(([k, l]) => <button key={k} className={flt === k ? 'on' : ''} onClick={() => setFlt(k)}>{l}</button>)}</div>}
           </div>
-          <div className="lst" onKeyDown={e => { if (e.target instanceof HTMLInputElement) return; const k = e.key; if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'j' && k !== 'k') return; e.preventDefault(); const order = isTask ? [...groups.flatMap(([, l]) => l), ...done] : list; const n = order.findIndex(x => x.id === cur?.id); const nx = order[Math.max(0, Math.min(order.length - 1, n + (k === 'ArrowDown' || k === 'j' ? 1 : -1)))]; if (nx) { useUI.setState({ sel: nx.id }); setTimeout(() => (document.querySelector('.lst .row.on') as HTMLElement | null)?.focus(), 0) } }}>
-            {isTask ? <>{groups.map(([g, l]) => <div key={g}><div className="group">{g} <b>{l.length}</b></div>{l.map(i => <Row key={i.id} i={i} />)}</div>)}{done.length > 0 && <div><div className="group">Completed <b>{done.length}</b></div>{done.map(i => <Row key={i.id} i={i} />)}</div>}</> : list.map(i => <Row key={i.id} i={i} />)}
+          <div className="lst" onKeyDown={e => { if (e.target instanceof HTMLInputElement) return; const k = e.key; if (isTask && cur && /^[1-4]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); void repos.items.update(cur.id, { data: { ...(cur.data ?? {}), pri: +k === 4 ? undefined : +k } } as any); return } if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'j' && k !== 'k') return; e.preventDefault(); const order = isTask ? [...groups.flatMap(([, l]) => l), ...done] : list; const n = order.findIndex(x => x.id === cur?.id); const nx = order[Math.max(0, Math.min(order.length - 1, n + (k === 'ArrowDown' || k === 'j' ? 1 : -1)))]; if (nx) { useUI.setState({ sel: nx.id }); setTimeout(() => (document.querySelector('.lst .row.on') as HTMLElement | null)?.focus(), 0) } }}>
+            {isTask ? <>{groups.map(([g, l]) => <div key={g}><div className={"group" + (tv === "priority" ? " gp" + (g.startsWith("P1") ? 1 : g.startsWith("P2") ? 2 : g.startsWith("P3") ? 3 : 4) : "")}>{g} <b>{l.length}</b></div>{l.map(i => <Row key={i.id} i={i} />)}</div>)}{done.length > 0 && <div><div className="group">Completed <b>{done.length}</b></div>{done.map(i => <Row key={i.id} i={i} />)}</div>}</> : list.map(i => <Row key={i.id} i={i} />)}
             {!list.length && <Empty icon={isTask ? <CheckSquare size={24} /> : <FileText size={24} />} title={q ? 'No matches' : isTask && all.length && flt !== 'all' ? (flt === 'today' ? 'Nothing due today' : flt === 'overdue' ? 'Nothing overdue' : 'No priority 1 tasks') : isTask ? 'Nothing to do' : 'No notes yet'} hint={q ? 'Try a different word.' : isTask && all.length && flt !== 'all' ? 'Switch the filter to see everything.' : isTask ? 'Add your first task above.' : 'Type a title above to start your first note.'} />}
           </div>
         </section>

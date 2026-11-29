@@ -2013,3 +2013,8 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .ut-ser{justify-self:start;color:var(--ink-3)!important;font-size:12px}
 .ut-df{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--hair);background:var(--tint-2)}.ut-rm{color:#E5533D!important}
 .ex-sub .card.syc.bare{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+/* tasks: order switch and priority groups */
+.seg.tv{align-self:flex-start;margin:2px 0 0}
+.group.gp1{color:#e5533d}.group.gp2{color:#e8923a}.group.gp3{color:#5b8cf0}
+.row .chip.pri1,.row .chip.pri2,.row .chip.pri3{font-weight:650}
+.seg.tv{width:100%;display:flex}.seg.tv button{flex:1;justify-content:center}

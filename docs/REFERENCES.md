@@ -200,3 +200,9 @@ What the useful screens showed:
 - Session: dense dark analytics, small stacked week bars, pie, tables with small stat rows; sections separated by space and rules, not stacked boxes.
 Why ours read cheap: every section was the same boxed card, so nothing led; a thick bright ring; heavy digits; saturated primary subject colours at full strength; an orange goal line outside the palette; centred small numbers with no scale contrast.
 Second pass (0.3.44): live pages rendered in a browser and viewed: Pomofocus app (pomofocus.io), Tide landing, Linear Insights landing, Vercel observability landing, Forest landing. Four 404 or consent pages (Pomofocus report, Stripe, Toggl) were discarded. Running total of images viewed for this rebuild: 52, of which 16 real app or product screens. Takeaways: Pomofocus keeps one high-contrast Start and tasks directly under the timer; Vercel charts use a single thin line, one marker and a tooltip, with lots of space.
+
+## Task priority ordering (0.3.49)
+Honest count: 2 help pages read in full as text (Todoist "Default sorting order", TickTick "Manage Tasks with Group & Sort"). 0 product screenshots viewed this pass. Linear display-options and Things were not read.
+Sources: todoist.com/help/todoist/features/default-sorting-order-in-todoist-mqmgerY7, help.ticktick.com/articles/7056594711640801280.
+What they showed: Todoist smart sort is date and time, then priority, then deadline, then manual, then created; label views sort priority first. TickTick separates Group by (time, priority, created) from Sort within a group.
+What we took: Voxel sorted by exact due time, so a P1 due 11 PM sat under a P3 due 8 AM and ties never happened; the ordering is now calendar day, then priority, then time. A By priority grouping like TickTick's Group by Priority. Number keys to set priority. We did not copy any layout.
