@@ -23,7 +23,7 @@ export function Towers3D({ subs, onPick, height = 250 }: { subs: TowerSub[]; onP
     <div className="t3" style={{ maxWidth: Math.max(380, cols * 190) }}>
       <div ref={host} className="t3-canvas" style={{ height }} />
       <div className="t3-labels">
-        {subs.map(s => { const t = s.sections.flatMap(x => x.topics), d = t.filter(x => x.s === 2).length, n = splitName(s.title)
+        {subs.map(s => { const t = s.sections.flatMap(x => x.topics), d = t.filter(x => x.s === 2).length, n = splitName(s.title, 24)
           return <button key={s.id} style={{ left: xs[subs.indexOf(s)] ?? 0, opacity: xs.length ? 1 : 0 }} onClick={() => onPick?.(s.id)} title={s.title}><b>{n.a ? n.a + ' ' : ''}{n.b}</b><span>{d}/{t.length}</span></button> })}
       </div>
     </div>

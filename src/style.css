@@ -1197,3 +1197,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .cw-all .ad{min-width:0;overflow:hidden}.cw-all .ad span,.cw-all .ad{white-space:nowrap;text-overflow:ellipsis}
 .cw-all .ad>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cw-all .ad>i{flex:none}
 .pp-spark{height:auto!important;max-height:110px}
+.sybar .d{background:var(--accent)}.sybar .l{background:var(--accent);opacity:.35}
+.t3-labels{height:44px}.t3-labels button{max-width:190px}.t3-labels b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;line-height:1.2}
+.t3-labels button{width:max-content}.t3-labels b{max-width:150px}
+.t3-labels b{max-width:96px;word-break:break-word}
