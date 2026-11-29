@@ -51,3 +51,22 @@ let tk=false;const run=()=>{tk=false;const vh=innerHeight;items.forEach(it=>{con
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(run)}},{passive:true});run()})();
 // blocks rise in one by one on load
 document.querySelectorAll('.blk').forEach((b,i)=>{b.animate([{opacity:0,filter:'blur(4px)'},{opacity:1,filter:'blur(0)'}],{duration:700,delay:250+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
+
+// timeline blocks gather into goal rings (scroll-linked)
+(()=>{const br=document.getElementById('bridge'),svg=document.getElementById('bsvg');if(!br||!svg)return;
+const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+const R=[225,175,125,75],F=[.82,.62,.46,.7],CX=500,CY=280;
+const rings=R.map((r,k)=>{mk('circle',{cx:CX,cy:CY,r,fill:'none',stroke:'#d8d5cc','stroke-width':26});const c=mk('circle',{cx:CX,cy:CY,r,fill:'none',stroke:['#4F6BFF','#15151a','#7b8fff','#44444a'][k],'stroke-width':26,transform:`rotate(-90 ${CX} ${CY})`,'stroke-dasharray':2*Math.PI*r,'stroke-dashoffset':2*Math.PI*r});return c});
+rings.forEach(c=>{c.previousSibling.style.opacity=0});
+const BL=[[7,1,0],[8.5,1.5,1],[9,1,0],[10.5,2,2],[11,1,0],[12,1,1],[13,1.5,0],[14,1,2],[15,1.5,1],[16,1,0],[17,1,2],[18,1,1]];
+const rs=BL.map((b,i)=>{const x=60+(b[0]-6.5)/13*880,w=b[1]/13*880-6,y=110+b[2]*120,k=i%4,j=Math.floor(i/4),a=(-90+(F[k]*360)*(j+.5)/3.2)*Math.PI/180;
+ return{e:mk('rect',{fill:'#15151a'}),x,y,w,h:80,tx:CX+R[k]*Math.cos(a)-13,ty:CY+R[k]*Math.sin(a)-13,tw:26,th:26,k,op:[.55,.7,.85,1][k]}});
+const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,L=(a,b,t)=>a+(b-a)*t;
+const bg=[...svg.querySelectorAll('circle')].filter((c,i)=>i%2===0);
+function draw(){const r=br.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,-r.top/(r.height-vh)));
+ const m=ez(Math.min(1,p/.55)),g=Math.min(1,Math.max(0,(p-.45)/.45));
+ rs.forEach(o=>{const e=o.e;e.setAttribute('x',L(o.x,o.tx,m));e.setAttribute('y',L(o.y,o.ty,m));e.setAttribute('width',L(o.w,o.tw,m));e.setAttribute('height',L(o.h,o.th,m));e.setAttribute('rx',L(0,13,m));e.setAttribute('opacity',L(1,.0,Math.max(0,(g-.6)/.4)))});
+ rings.forEach((c,k)=>{const len=2*Math.PI*R[k],q=ez(Math.min(1,g));c.setAttribute('stroke-dashoffset',len*(1-F[k]*q));bg[k].style.opacity=Math.min(1,g*2)});
+ br.classList.toggle('done',p>.82)}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){const o=rs.length;rs.forEach(x=>x.e.remove());rings.forEach((c,k)=>{c.setAttribute('stroke-dashoffset',2*Math.PI*R[k]*(1-F[k]));bg[k].style.opacity=1});br.classList.add('done');return}
+let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;draw()})}},{passive:true});addEventListener('resize',draw);draw()})();

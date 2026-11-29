@@ -105,3 +105,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .f{position:relative}.f::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.f:hover::after{transform:scaleX(1)}
 .top .brand .wm{transition:transform .4s cubic-bezier(.2,.8,.2,1)}.top .brand:hover .wm{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.hero h1,.hero .hrow,.hfoot,.stage .tick{animation:none}.num,.shot{transform:none!important}}
+
+.bridge{height:230vh;position:relative}
+.bsticky{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px var(--pad) 24px}
+#bsvg{width:min(100%,1000px);height:auto;max-height:68svh;overflow:visible}
+.bcap{position:relative;height:2.2em;width:100%;text-align:center;font:800 clamp(1.6rem,4vw,3.6rem)/1 Bricolage,sans-serif;letter-spacing:-.04em;margin-top:2vh}
+.bcap span{position:absolute;left:0;right:0;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.bcap span+span{opacity:0;transform:translateY(16px)}.bridge.done .bcap span:first-child{opacity:0;transform:translateY(-16px)}.bridge.done .bcap span+span{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.bridge{height:auto}.bsticky{position:static;height:auto;padding-top:8vh}}
