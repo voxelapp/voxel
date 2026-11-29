@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T13:31:42Z",
+ "updated": "2026-11-29T14:54:46Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Current work: the remaining rings, then Drive sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -166,8 +166,8 @@
   "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
-  "t": "landing motion preview awaiting OK",
-  "since": "2026-11-29T13:31:42Z"
+  "t": "landing alive redo",
+  "since": "2026-11-29T14:54:46Z"
  },
  "history": [
   {
@@ -605,6 +605,10 @@
   {
    "at": "2026-11-29T13:31:42Z",
    "t": "Landing motion built, preview sent"
+  },
+  {
+   "at": "2026-11-29T14:54:46Z",
+   "t": "v0.3.35 shipped: one General space, PDF pinch zoom"
   }
  ]
 }
