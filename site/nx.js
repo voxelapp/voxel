@@ -1,0 +1,3 @@
+(()=>{const D=document.getElementById('demo');if(D){const T='Read chapter 4 tomorrow 5pm !p1 #physics',ty=document.getElementById('dtype'),row=document.getElementById('drow'),ck=document.getElementById('dck'),dn=document.getElementById('dn')
+const fin=()=>{ty.textContent=T;row.classList.add('on');ck.classList.add('on');dn.textContent='11'}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)fin();else{const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect();let i=0;const t=setInterval(()=>{ty.textContent=T.slice(0,++i);if(i>=T.length){clearInterval(t);setTimeout(()=>{ty.textContent='';row.classList.add('on');setTimeout(()=>{ck.classList.add('on');dn.textContent='11'},700)},350)}},55)},{threshold:.6});o.observe(D)}}})()
