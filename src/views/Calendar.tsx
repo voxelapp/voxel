@@ -9,6 +9,7 @@ import { useEntries, dayStart, fmtH } from '../data/time'
 import { Item } from '../shared/types'
 import { useEvents, addEvent } from '../data/events'
 import { WeekGrid } from './WeekGrid'
+import { BUILTIN_CATS, isTestEvent, catOf } from '../data/exams'
 import { useEffect } from 'react'
 
 const DAY = 86400000
@@ -31,8 +32,12 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
       if (i.data?.daily) daily.set(i.data.daily, i) }
     const sess = new Map<string, typeof entries>()
     for (const e of entries) { const k = key(e.start); sess.set(k, [...(sess.get(k) ?? []), e]) }
-    return { tasks, daily, sess }
-  }, [items, entries])
+    const evd = new Map<string, typeof events>()
+    for (const e of events) { if (e.deletedAt) continue
+      const last = e.allDay ? e.end - 1 : Math.max(e.start, e.end - 1)
+      for (let t = dayStart(e.start), n = 0; t <= last && n < 120; t += DAY, n++) { const k = key(t); evd.set(k, [...(evd.get(k) ?? []), e]) } }
+    return { tasks, daily, sess, evd }
+  }, [items, entries, events])
   const wingOf = (e: { wingId?: string | null; itemId: string | null }) => e.wingId ?? items.find(i => i.id === e.itemId)?.wingId ?? null
   const first = new Date(cur); first.setDate(1)
   const ws = weekStart(); const wkStart = (t: number) => t - ((new Date(t).getDay() - ws + 7) % 7) * DAY
@@ -79,10 +84,12 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
           return <div key={t} className={'cd' + (selDay === t ? ' sel' : '') + (t === today ? ' today' : '') + (out ? ' out' : '')} onClick={() => setSelDay(t)} onDoubleClick={() => { setCur(t); setMode('week') }}>
             <div className="cd-h"><b>{new Date(t).getDate()}</b>{f > 0 && <span className="cd-f">{fmtH(f)}</span>}
               <button className={'cd-n' + (dn ? ' has' : '')} aria-label="Daily note" title={dn ? 'Open daily note' : 'Create daily note'} onClick={e => { e.stopPropagation(); openDaily(t) }}>{dn ? <FileText size={12} /> : <Plus size={12} />}</button></div>
-            {ts.slice(0, 3).map(i => <button key={i.id} className={'ev' + (i.status === 'done' ? ' done' : '')} onClick={e => { e.stopPropagation(); openTask(i) }}><i style={{ background: color(i.wingId) }} />{i.title}</button>)}
-            {ts.length > 3 && <span className="more">+{ts.length - 3} more</span>}
+            {(idx.evd.get(k) ?? []).slice(0, 3).map(e => { const cat = isTestEvent(e) ? BUILTIN_CATS.find(c => c.id === catOf(e)) : null; return <button key={e.id} className="ev" title={e.title} onClick={ev => { ev.stopPropagation(); setSelDay(t) }}><i style={{ background: cat?.color ?? cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} />{e.title}</button> })}
+            {ts.slice(0, Math.max(0, 3 - (idx.evd.get(k) ?? []).length)).map(i => <button key={i.id} className={'ev' + (i.status === 'done' ? ' done' : '')} onClick={e => { e.stopPropagation(); openTask(i) }}><i style={{ background: color(i.wingId) }} />{i.title}</button>)}
+            {(() => { const n = ts.length + (idx.evd.get(k) ?? []).length; return n > 3 && <span className="more">+{n - 3} more</span> })()}
           </div> })}</div></div>
         {selDay != null && (() => { const k = key(selDay), ts = idx.tasks.get(k) ?? [], ss = idx.sess.get(k) ?? [], dn = idx.daily.get(k); return <aside className="dpanel"><h3>{new Date(selDay).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
+          <div><span className="eyebrow">Events</span>{(idx.evd.get(k) ?? []).map(e => <div className="blk2" key={e.id}><i className="sdot" style={{ ['--c' as any]: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><b>{e.title}</b><span className="muted">{e.allDay ? 'All day' : hm(e.start) + ' to ' + hm(e.end)}</span></div>)}{!(idx.evd.get(k) ?? []).length && <span className="muted">No events</span>}</div>
           <div><span className="eyebrow">Due</span>{ts.map(i => <button key={i.id} className={'ev' + (i.status === 'done' ? ' done' : '')} onClick={() => openTask(i)}><i style={{ background: color(i.wingId) }} />{i.title}</button>)}{!ts.length && <span className="muted">Nothing due</span>}</div>
           <div><span className="eyebrow">Focus · {fmtH(sum(k))}</span>{ss.map(e => <div className="blk2" key={e.id}><i className="sdot" style={{ ['--c' as any]: color(wingOf(e)) }} /><b>{e.label}</b><span className="muted">{hm(e.start)} · {fmtH(e.end - e.start)}</span></div>)}{!ss.length && <span className="muted">No sessions</span>}</div>
           <button className="btn" onClick={() => openDaily(selDay)}><FileText size={14} />{dn ? 'Open daily note' : 'Create daily note'}</button></aside> })()}</div>

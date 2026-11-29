@@ -1583,3 +1583,6 @@ html:has(.app.nosb) .nowdot,html:has(.app.zen) .nowdot{display:grid}
 @media (prefers-reduced-motion:reduce){.eq i{animation:none;height:8px}}
 html:has(.fchip) .app:not(.nosb) .snow{margin-bottom:54px}
 html:has(.fchip) .nowdot{bottom:62px}
+.ob-kbd{font:500 10.5px var(--ui);padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);margin-left:6px;text-transform:none;letter-spacing:0}
+.ob-hl{background:linear-gradient(transparent 55%,rgba(255,206,64,.55) 55%);align-self:flex-start}
+.ob-line.hl{background:rgba(255,206,64,.55)}

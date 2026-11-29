@@ -47,11 +47,16 @@ export async function syncOnce(db: AppDB, remote: Remote, onChange?: () => void,
       } else base[n] = lu
     }
   }
-  for (const [n, ] of rem) {
+  // Small records first, files last, so a slow or failing file never holds back notes, tasks and events.
+  const order = [...rem.keys()].sort((a, b) => Number(a.startsWith('files-')) - Number(b.startsWith('files-')))
+  let failed = 0, shown = false
+  for (const n of order) {
     if (seen.has(n)) continue
     const m = /^(items|wings|time|files|events|cals|decks|cards|reviews)-.+\.json$/.exec(n); if (!m) continue
-    await pull(db, remote, m[1] as Tbl, n); pulled++; base[n] = rem.get(n)!
+    if (m[1] === 'files' && !shown) { shown = true; if (pulled) onChange?.() }
+    try { await pull(db, remote, m[1] as Tbl, n); pulled++; base[n] = rem.get(n)! } catch { failed++ }
   }
+  if (failed) { if (track) { try { ls.set('voxel.syncbase.' + key, JSON.stringify(base)) } catch { /* ignore */ } } if (pulled || cc.copies) onChange?.(); throw new Error(failed + ' file' + (failed === 1 ? '' : 's') + ' could not download yet, retrying') }
   if (track) { try { ls.set('voxel.syncbase.' + key, JSON.stringify(base)) } catch { /* ignore */ } }
   if (pulled || cc.copies) onChange?.()
   return { pushed, pulled }

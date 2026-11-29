@@ -8,21 +8,21 @@ import PRESETS from '../data/presets.json'
 import type { Repos } from '../data/repo'
 
 const Bar = ({ w, on }: { w: number; on?: boolean }) => <i className={'ob-bar' + (on ? ' on' : '')} style={{ width: w + '%' }} />
+const Key = ({ k }: { k: string }) => <kbd className="ob-kbd">{k}</kbd>
 const SLIDES: { eyebrow: string; title: string; body: string; art: () => JSX.Element }[] = [
-  { eyebrow: 'Welcome', title: 'One quiet place for everything you study.', body: 'Notes, tasks, calendar, files and a focus timer, built around how you prepare for exams. Your data stays on this device.',
+  { eyebrow: 'Welcome', title: 'One calm place for everything you have to know and do.', body: 'Notes, tasks, calendar, planner and a PDF reader that work together. Free, offline first, no account. Your data stays on this device unless you turn sync on.',
     art: () => <div className="ob-hero"><Mark size={84} /></div> },
-  { eyebrow: 'Plan', title: 'See the whole stretch, not just today.', body: 'Countdowns for every exam, tasks with due times, reminders that fire when they should, and a daily note to set one main goal.',
-    art: () => <div className="ob-art"><div className="ob-card"><span className="ob-eye">Exams</span>{[['Physics', '12 days'], ['Chemistry', '14 days'], ['Mathematics', '18 days']].map(([a, b]) => <div className="ob-row" key={a}><b>{a}</b><span className="ob-pill">{b}</span></div>)}</div>
+  { eyebrow: 'Capture', title: 'Write it down the moment it comes to you.', body: 'Press Ctrl+N anywhere to capture a note or a task. Type "tomorrow" or "friday 5pm" in a task and Voxel sets the date. Drop PDFs and images straight into a note.',
+    art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Quick capture <Key k="Ctrl N" /></span><b className="ob-h">Submit problem set tomorrow 5pm</b><div className="ob-row"><span className="ob-pill">Due tomorrow 5:00 PM</span><span className="ob-pill">homework</span></div><span className="ob-line" style={{ width: '70%' }} /></div></div> },
+  { eyebrow: 'Plan', title: 'See the week, then plan it.', body: 'Month, week, day and agenda views. Drag tasks from your backlog onto the calendar, and let the planner fit the day. Exams get their own countdown on Home.',
+    art: () => <div className="ob-art"><div className="ob-card"><span className="ob-eye">Exams</span>{[['Physics', '12 days'], ['Chemistry', '14 days'], ['Mathematics', '18 days']].map(([a, b]) => <div className="ob-row" key={a}><b>{a}</b><span className="muted">{b}</span></div>)}</div>
       <div className="ob-card"><span className="ob-eye">Today</span>{['Solve 20 rotation problems', 'Revise reagents', 'Past paper, timed'].map((t, i) => <div className="ob-row" key={t}><span className={'ob-chk' + (i === 0 ? ' on' : '')} /><span>{t}</span></div>)}</div></div> },
-  { eyebrow: 'Track', title: 'Know exactly what you have covered.', body: 'Load an official syllabus or paste your own. Tap each topic from not started to learning to confident, and watch the progress add up.',
-    art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Syllabus</span><div className="ob-row"><b>Mechanics</b><span className="muted">3 of 5</span></div><div className="ob-track"><Bar w={62} on /></div>
-      {[2, 2, 1, 0, 0].map((s, i) => <div className="ob-row" key={i}><span className={'ob-dot s' + s} /><span className="ob-line" style={{ width: 120 + (i * 37) % 90 }} /></div>)}</div></div> },
-  { eyebrow: 'Measure', title: 'Log every test and see the trend.', body: 'Plan upcoming tests, enter marks per subject, attach the question paper, and let Voxel point at your weakest subject.',
-    art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Insights</span>
-      <svg viewBox="0 0 220 60" className="ob-spark"><polyline points="6,48 52,40 98,24 144,34 190,14" /><circle cx="190" cy="14" r="4" /></svg>
-      {[['Maths', 58], ['Physics', 66], ['Chemistry', 72]].map(([n, v]) => <div className="ob-row" key={n as string}><span style={{ width: 78 }}>{n}</span><div className="ob-track"><Bar w={v as number} /></div><b>{v}%</b></div>)}</div></div> },
-  { eyebrow: 'Focus', title: 'Write, collect and concentrate.', body: 'Markdown notes that link to each other, files and papers in one library, flashcards with spaced repetition, and a timer that shows where your hours go.',
-    art: () => <div className="ob-art"><div className="ob-card"><span className="ob-eye">Note</span><b className="ob-h">Exam revision plan</b><span className="ob-line" style={{ width: '90%' }} /><span className="ob-line" style={{ width: '72%' }} /><span className="ob-line" style={{ width: '82%' }} /></div>
+  { eyebrow: 'Read', title: 'A PDF reader that lives next to your notes.', body: 'Open textbooks and papers, highlight, draw and add text, then export a marked-up copy. Your original file is never changed. Search finds text inside your PDFs.',
+    art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Determinants.pdf</span><b className="ob-h ob-hl">Transpose, swaps and proportional rows</b><span className="ob-line" style={{ width: '92%' }} /><span className="ob-line hl" style={{ width: '78%' }} /><span className="ob-line hl" style={{ width: '64%' }} /><span className="ob-line" style={{ width: '85%' }} /></div></div> },
+  { eyebrow: 'Jump', title: 'Everything is one shortcut away.', body: 'Ctrl+K opens search and commands: find any note, task or PDF, switch views, start a timer. Ctrl+1 to 9 jump between sections, Alt+Left and Right go back and forward.',
+    art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Search <Key k="Ctrl K" /></span><b className="ob-h">mock</b>{['Mock test 5', 'Mock test 4', 'Physics mock test'].map((t, i) => <div className="ob-row" key={t}><span style={{ fontWeight: i ? 500 : 650 }}>{t}</span><span className="muted">{i === 2 ? 'Task' : 'Note'}</span></div>)}</div></div> },
+  { eyebrow: 'Study', title: 'Built for exam season, useful all year.', body: 'Load an official syllabus and tick topics off, log test marks and see the trend, run a focus timer that tracks your hours, and review flashcards with spaced repetition.',
+    art: () => <div className="ob-art"><div className="ob-card"><span className="ob-eye">Syllabus</span><div className="ob-row"><b>Mechanics</b><span className="muted">3 of 5</span></div><div className="ob-track"><Bar w={60} on /></div></div>
       <div className="ob-card ctr"><span className="ob-eye">Focus</span><div className="ob-clock">25:00</div><span className="ob-pill">Physics</span></div></div> },
 ]
 

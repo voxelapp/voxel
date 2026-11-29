@@ -185,3 +185,8 @@ Took:
 - RemNote: study-specific proof sections (flashcards, exams) without inflated numbers. Voxel states no user counts.
 - Cal.com, Resend, Zed: open-source and developer trust blocks (licence, source link, MCP) placed near the end.
 - Avoided: customer-logo walls, fake stats, gradient blobs, AI sparkle art, stock photos.
+
+## Landing motion (0.3.34)
+Pages opened: https://affine.pro/ (read, plus headless scroll captures at four depths). Search results pointed to gallery pages (landingpagegallery.com, screenrove.com, narrowlabs.design) that returned no readable content, so they are not counted.
+Seen on affine.pro: staged hero entrance with the product card rising under the headline, scroll-linked product visuals that settle into place, floating tool chips converging on one mark, hover cards on feature tiles, a Rive/Lottie animated hero.
+Took: staged hero entrance, hero shot that tilts flat as you scroll, shots that lift into place, section reveals with stagger, an animated Ctrl+K palette that types and fills in, hover lift on cards and buttons. Left out: logo walls, Rive/Lottie weight, anything that runs without reduced-motion support.
