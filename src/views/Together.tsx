@@ -43,6 +43,7 @@ export function Together() {
   const list = [...r.members].sort((a, b) => b[by] - a[by])
   const top = list[0]?.[by] >= 60000 ? list[0].id : ''
   const together = r.members.reduce((s, m) => s + m.today, 0)
+  const roomGoal = r.members.reduce((s, m) => s + (m.goal ?? 0) * 60000, 0)
   const studying = list.filter(m => m.status === 'studying' && m.online).length
   return (
     <section className="tg">
@@ -50,6 +51,7 @@ export function Together() {
         <span className="tg-act"><button className="tg-code-b" title="Copy room code" onClick={() => { void navigator.clipboard?.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 1400) }}><b>{r.code}</b><Copy size={12} />{copied ? 'Copied' : ''}</button>
           <button className="iconbtn" aria-label="Leave room" title="Leave room" onClick={() => r.leave()}><LogOut size={15} /></button></span></header>
       {r.error && <div className="tg-err">{r.error}</div>}
+      {roomGoal > 0 && <div className="tg-rg" title="Everyone's daily goals added together"><div><span>Room goal today</span><b>{fmtH(together)} <em>of {fmtH(roomGoal)}</em></b></div><div className="gb"><i className={together >= roomGoal ? 'ok' : ''} style={{ width: Math.min(100, (together / roomGoal) * 100) + '%' }} /></div></div>}
       <div className="tg-sum"><span><b>{fmtH(together)}</b> together today{studying ? ` · ${studying} focusing now` : ''}</span><div className="seg sm2"><button className={by === 'today' ? 'on' : ''} onClick={() => setBy('today')}>Today</button><button className={by === 'week' ? 'on' : ''} onClick={() => setBy('week')}>Week</button></div></div>
       <div className="tg-list">{list.map(m => {
         const on = m.online, st = on ? m.status : 'idle'

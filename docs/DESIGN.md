@@ -32,5 +32,8 @@ Theme is stored under the `slate-theme` localStorage key and applied as `data-th
 - Source of truth: `src/ui/Mark.tsx` (`Wordmark`) and the two inline `svg.wmk` elements in `site/index.html`. Regenerate them together.
 - Favicon is the V mark only.
 
-## Surface scale (dark)
-One scale, four steps: base (canvas, toolbars, page headers), chrome (title bar, sidebar), raised (cards, viewer wells), overlay (menus). Tokens `--s-base`, `--s-chrome`, `--s-raised`, `--s-overlay` alias `--bg`, `--side`, `--surface`, `--float`. Nothing else hard-codes a dark grey.
+## Accent use (0.3.42)
+- Fills are neutral: primary buttons, selected tabs and chips use the ink colour, not the brand colour.
+- Cobalt appears in small doses only: line charts, the selected cell outline, today markers, links and focus rings. No glow halos.
+- Charts are built from square blocks (the voxel cell) rather than smooth gradient bars.
+- The page column is centred with a fixed max width; the page title sits inside that column.
