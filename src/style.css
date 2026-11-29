@@ -1212,3 +1212,11 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .view,main>*{animation:viewin .28s var(--spring) both}
 @keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view,main>*{animation:none}.btn:hover,.iconbtn:hover{transform:none}}
+/* clipping audit fixes */
+.pomo{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}.pomo>*{min-width:0}.pomo-r .fx-row{flex-wrap:wrap}.pomo-r .chips{flex-wrap:wrap}
+@media(max-width:1280px){.pomo{gap:24px;padding:24px}.backlog{width:224px}}
+@media(max-width:1180px){.cal-plan .backlog{display:none}}
+.fx,.fx>*,.fx-launch,.fx-launch>*{min-width:0}.fx-row{flex-wrap:wrap}.fx-row>.chips{flex:1 1 0;min-width:0}.fx-intent{width:100%;min-width:0;max-width:100%}.pomo-steps{min-width:0}
+.prop{min-width:0}.prop>*{min-width:0}.prop .chips{max-width:100%}
+@media(max-width:1000px){.pomo{grid-template-columns:minmax(0,1fr)}.pomo-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prop .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
