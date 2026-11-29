@@ -15,7 +15,7 @@ interface Props { days: number[]; today: number; events: CalEvent[]; cals: Cal[]
 
 export function WeekGrid(p: Props) {
   const { days, today, events, cals } = p
-  const body = useRef<HTMLDivElement>(null); const [now, setNow] = useState(Date.now()); const [pop, setPop] = useState<string | null>(null)
+  const body = useRef<HTMLDivElement>(null); const [now, setNow] = useState(Date.now()); const [pop, setPop] = useState<string | null>(null); const [moreDay, setMoreDay] = useState<number | null>(null)
   const [drag, setDrag] = useState<{ id: string; start: number; end: number } | null>(null)
   const [draft, setDraft] = useState<{ day: number; a: number; b: number } | null>(null); const [over, setOver] = useState<number | null>(null)
   const calOf = (id: string) => cals.find(c => c.id === id)
@@ -59,8 +59,11 @@ export function WeekGrid(p: Props) {
     <div className="cal-w">
       <div className="cw-head" style={{ ['--n' as any]: days.length }}><span />{days.map(t => <div key={t} className={t === today ? 'today' : ''}><span>{fmtDay(t, { weekday: 'short' })}</span><b>{new Date(t).getDate()}</b>{p.sum(p.keyOf(t)) > 0 && <em>{fmtH(p.sum(p.keyOf(t)))}</em>}</div>)}</div>
       <div className="cw-all" style={{ ['--n' as any]: days.length }}><span>All day</span>{days.map(t => { const k = p.keyOf(t); const ad = events.filter(e => e.allDay && p.keyOf(e.start) === k)
-        return <div key={t}>{ad.map(e => <button key={e.id} className="ad" style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button>)}
-          {p.tasks(k).map(i => <button key={i.id} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button>)}
+        type Chip = { id: string; node: JSX.Element }
+        const chips: Chip[] = [...ad.map(e => ({ id: e.id, node: <button key={e.id} className="ad" title={e.title} style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button> })), ...p.tasks(k).map(i => ({ id: i.id, node: <button key={i.id} title={i.title} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button> }))]
+        const open = moreDay === t; const shown = open ? chips : chips.slice(0, 2)
+        return <div key={t}>{shown.map(c => c.node)}
+          {chips.length > 2 && <button className="ad-more" onClick={() => setMoreDay(open ? null : t)}>{open ? 'Show less' : `+${chips.length - 2} more`}</button>}
           <button className={'cd-n wide' + (p.daily(k) ? ' has' : '')} onClick={() => p.openDaily(t)}>{p.daily(k) ? <><FileText size={12} />Note</> : <><Plus size={12} />Note</>}</button></div> })}</div>
       <div className="cw-body" ref={body}><div className="cw-inner" style={{ ['--n' as any]: days.length, height: (H1 - H0) * HOUR }}>
         <div className="cw-hours">{Array.from({ length: H1 - H0 }, (_, n) => <span key={n} style={{ height: HOUR }}>{n === 0 ? '' : new Date(2000, 0, 1, H0 + n).toLocaleTimeString('en-US', { hour: 'numeric' })}</span>)}</div>

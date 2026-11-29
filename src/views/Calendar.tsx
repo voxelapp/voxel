@@ -17,7 +17,7 @@ export function CalendarView() {
   const { items, wings, repos, wing } = useData(); const entries = useEntries()
   const [selDay, setSelDay] = useState<number | null>(null); const [allBl, setAllBl] = useState(false); const [blOpen, setBlOpen] = useState(() => { const v = localStorage.getItem('voxel-backlog'); return v ? v === '1' : window.innerWidth >= 1500 }); const togBl = () => setBlOpen(v => { localStorage.setItem('voxel-backlog', v ? '0' : '1'); return !v })
   const { events, cals } = useEvents(); const [focusNew, setFocusNew] = useState(0)
-  const [mode, setMode] = useState<'month' | 'week' | 'day'>(() => (localStorage.getItem('slate-calmode') as any) || 'week')
+  const [mode, setMode] = useState<'month' | 'week' | 'day' | 'agenda'>(() => (localStorage.getItem('slate-calmode') as any) || 'week')
   useEffect(() => { localStorage.setItem('slate-calmode', mode) }, [mode]); useEffect(() => { const q = window.matchMedia('(max-width:760px)'); const f = () => { if (q.matches) setMode(m => m === 'week' ? 'day' : m) }; f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, []); const [cur, setCur] = useState(() => dayStart(Date.now()))
   const today = dayStart(Date.now())
   const color = (wid: string | null | undefined) => wings.find(w => w.id === wid)?.color ?? 'var(--ink-3)'
@@ -33,9 +33,9 @@ export function CalendarView() {
   const wingOf = (e: { wingId?: string | null; itemId: string | null }) => e.wingId ?? items.find(i => i.id === e.itemId)?.wingId ?? null
   const first = new Date(cur); first.setDate(1)
   const wkStart = (t: number) => t - new Date(t).getDay() * DAY
-  const days = mode === 'month' ? Array.from({ length: 42 }, (_, n) => wkStart(dayStart(first.getTime())) + n * DAY) : mode === 'day' ? [cur] : Array.from({ length: 7 }, (_, n) => wkStart(cur) + n * DAY)
-  const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : 7) * n); setCur(dayStart(d.getTime())) }
-  const title = mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const days = mode === 'agenda' ? Array.from({ length: 30 }, (_, n) => cur + n * DAY) : mode === 'month' ? Array.from({ length: 42 }, (_, n) => wkStart(dayStart(first.getTime())) + n * DAY) : mode === 'day' ? [cur] : Array.from({ length: 7 }, (_, n) => wkStart(cur) + n * DAY)
+  const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : mode === 'agenda' ? 30 : 7) * n); setCur(dayStart(d.getTime())) }
+  const title = mode === 'agenda' ? 'Next 30 days' : mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const openTask = (i: Item) => useUI.setState({ sel: i.id, view: 'tasks' })
   const openDaily = async (t: number) => {
     const k = key(t); const ex = idx.daily.get(k)
@@ -60,8 +60,13 @@ export function CalendarView() {
       <header className="head"><div><h1>Calendar</h1><div className="sub">{title}</div></div>
         <div className="act"><button className="btn" onClick={() => setCur(today)}>Today</button>{mode === 'week' || mode === 'day' ? <button className={'btn' + (blOpen ? ' on' : '')} onClick={togBl} aria-pressed={blOpen}>Backlog</button> : null}
           <button className="iconbtn" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft size={16} /></button><button className="iconbtn" aria-label="Next" onClick={() => step(1)}><ChevronRight size={16} /></button>
-          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button></div></div></header>
-      {mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
+          <button className="btn primary" onClick={() => { if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) }}><Plus size={14} />Event<kbd>C</kbd></button><div className="seg"><button className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month</button><button className={'wkbtn' + (mode === 'week' ? ' on' : '')} onClick={() => setMode('week')}>Week</button><button className={mode === 'day' ? 'on' : ''} onClick={() => setMode('day')}>Day</button><button className={mode === 'agenda' ? 'on' : ''} onClick={() => setMode('agenda')}>Agenda</button></div></div></header>
+      {mode === 'agenda' ? <div className="agenda">{days.map(t => { const k = key(t); const evs = events.filter(e => !e.deletedAt && key(e.start) === k).sort((a, b) => a.start - b.start); const ts = idx.tasks.get(k) ?? []; if (!evs.length && !ts.length) return null
+        return <section key={t} className={t === today ? 'ag-day today' : 'ag-day'}><h4>{new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}{t === today && <em>Today</em>}</h4>
+          {evs.map(e => <div className="ag-row" key={e.id}><span className="ag-t">{e.allDay ? 'All day' : hm(e.start)}</span><i style={{ background: cals.find(c => c.id === e.calId)?.color ?? 'var(--ink-3)' }} /><b>{e.title}</b></div>)}
+          {ts.map(i => <button className={'ag-row task' + (i.status === 'done' ? ' done' : '')} key={i.id} onClick={() => openTask(i)}><span className="ag-t">Due</span><i style={{ background: color(i.wingId) }} /><b>{i.title}</b></button>)}</section> })}
+        {days.every(t => !events.some(e => !e.deletedAt && key(e.start) === key(t)) && !(idx.tasks.get(key(t)) ?? []).length) && <p className="muted">Nothing in the next 30 days.</p>}</div>
+      : mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
         <div className="cal-dow">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}</div>
         <div className="cal-grid">{days.map(t => { const k = key(t), ts = idx.tasks.get(k) ?? [], f = sum(k), dn = idx.daily.get(k), out = new Date(t).getMonth() !== new Date(cur).getMonth()
           return <div key={t} className={'cd' + (selDay === t ? ' sel' : '') + (t === today ? ' today' : '') + (out ? ' out' : '')} onClick={() => setSelDay(t)} onDoubleClick={() => { setCur(t); setMode('week') }}>
