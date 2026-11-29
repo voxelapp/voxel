@@ -7,5 +7,6 @@ fetch('https://api.github.com/repos/voxelapp/voxel/releases/latest').then(r=>r.o
  document.querySelectorAll('[data-dl=apk]').forEach(e=>{if(apk)e.href=apk});
  const mb=n=>{const x=a.find(y=>y.name===n);return x?(x.size/1048576).toFixed(1)+' MB':''};
  const w=a.find(x=>/setup\.exe$/.test(x.name));const v=(j.tag_name||'').replace(/^v/,'');
- ['v1','v2'].forEach(id=>{const e=document.getElementById(id);if(e&&w)e.textContent='Version '+v+' · '+(w.size/1048576).toFixed(1)+' MB'});
+ const set=(k,re,label)=>{const x=a.find(y=>re.test(y.name));if(!x)return;document.querySelectorAll('[data-dl='+k+'] small').forEach(e=>e.textContent=label+' · '+(x.size/1048576).toFixed(1)+' MB')};
+ set('win',/setup\.exe$/,'Version '+v);set('mac',/\.dmg$/,'Version '+v+' · universal');set('apk',/\.apk$/,'Version '+v);
 }).catch(()=>{});
