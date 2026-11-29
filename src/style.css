@@ -2049,3 +2049,4 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .pk-c input{text-align:center}
 @media(max-width:1100px){.view>.head{flex-wrap:wrap;row-gap:10px}.view>.head .act{flex-wrap:wrap;justify-content:flex-end;max-width:100%}}
 .fx-head.head{padding-top:22px}
+html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
