@@ -1,30 +1,23 @@
-.st,.top{--ink2:var(--ink-2);--ink3:var(--ink-3);--mark:var(--cobalt)}
-:root{--ink2:var(--ink-2);--ink3:var(--ink-3);--mark:var(--cobalt)}
-.st{max-width:860px;margin:0 auto;padding:120px 24px 80px}
-.sthead{margin-bottom:36px}.sthead h1{font-size:clamp(34px,5.4vw,56px);margin:12px 0 14px}.sthead .lede{margin:0 0 20px;max-width:640px}
-.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink3);font-size:13px;align-items:center}
-.live{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-weight:560}.live i{width:8px;height:8px;border-radius:50%;background:#3fb27f;box-shadow:0 0 0 0 rgba(63,178,127,.5);animation:pu 2s infinite}
-@keyframes pu{70%{box-shadow:0 0 0 8px rgba(63,178,127,0)}100%{box-shadow:0 0 0 0 rgba(63,178,127,0)}}
-.card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:24px 26px;margin-bottom:16px}
-.lab{font:560 12px Inter;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
-.row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.ms h2{margin:8px 0 0;font-size:26px}.pct{font:620 34px Inter;letter-spacing:-.03em}
-.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin:20px 0 18px;overflow:hidden}.bar div{height:100%;background:var(--ink);border-radius:3px;transition:width .6s}
-.chk,.list,.feed{list-style:none;margin:14px 0 0;padding:0}
-.chk{columns:2;column-gap:28px}.chk li{break-inside:avoid;padding:5px 0 5px 24px;position:relative;color:var(--ink2);font-size:14.5px}
-.chk li::before{content:'';position:absolute;left:0;top:11px;width:12px;height:12px;border-radius:4px;border:1.5px solid var(--ink3)}
-.chk li.done{color:var(--ink3)}.chk li.done::before{background:var(--ink);border-color:var(--ink)}
-.chk li.now::before{border-color:var(--mark);background:var(--mark)}.chk li.now{color:var(--ink)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.list li{padding:9px 0;border-top:1px solid var(--hair);color:var(--ink);font-size:15px}.list li:first-child{border-top:0}
-.list li small{display:block;color:var(--ink3);font-size:13px;margin-top:2px}.list.dim li{color:var(--ink2)}
-.feed li{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--hair);font-size:14.5px;align-items:baseline}.feed li:first-child{border-top:0}
-.feed time{flex:none;width:92px;color:var(--ink3);font-size:12.5px;font-variant-numeric:tabular-nums}.feed a:hover{text-decoration:underline;text-underline-offset:3px}
-.dim{color:var(--ink3)}.foot{margin-top:24px}
-.top nav a[aria-current]{color:var(--ink)}
-@media(max-width:700px){.grid2{grid-template-columns:1fr}.chk{columns:1}.st{padding-top:96px}}
-.nowc h2{margin:10px 0 0;font-size:26px}.nowrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}.nowrow .dim{font-size:13px}
-#hist time{width:138px;white-space:nowrap}
-
-.sthead h1{line-height:1.05;letter-spacing:-.03em}.chk li.todo::before{border-style:dashed}
-.st{padding-top:96px}@media(max-width:700px){.sthead h1{font-size:34px}.row{flex-wrap:wrap}.feed li{gap:10px}.feed time{width:70px}#hist time{width:96px;white-space:normal}}
+/* Status page: built on ../land.css. Only the page's own layout lives here, using the landing's variables. */
+.sx{padding:112px var(--pad) 0;max-width:1080px;margin:0 auto}
+.k{display:block;font:400 11px/1 Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+.sxh h1{font:700 clamp(40px,7vw,84px)/.98 Bricolage,Hanken,sans-serif;letter-spacing:-.03em;max-width:14ch}
+.sxh .lede{margin-top:22px;max-width:56ch;color:var(--mut)}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font:400 12px/1 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta a{color:var(--ink)}
+.sxs{border-top:1px solid var(--line);padding:30px 0 34px;margin-top:40px}.sxh+.sxs{margin-top:44px}
+.sxs h2{font:650 clamp(22px,3vw,34px)/1.15 Bricolage,Hanken,sans-serif;letter-spacing:-.02em}
+.nrow{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}.nrow span{font:400 12px/1 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.mrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.mrow .k{margin-bottom:0}.mrow h2{margin-top:14px}
+.pc{font:700 clamp(44px,7vw,84px)/.9 Bricolage,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pc em{font-style:normal;font-size:.4em;color:var(--mut);margin-left:3px}
+.bar{height:6px;background:var(--line);margin:26px 0 22px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.chk,.lst,.feed{list-style:none;padding:0}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.chk li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}
+.chk li::before{content:"";flex:none;width:10px;height:10px;border:1.5px solid var(--ink);transform:translateY(1px)}
+.chk li.done{color:var(--mut)}.chk li.done::before{background:var(--blue);border-color:var(--blue)}
+.chk li.now::before{background:linear-gradient(90deg,var(--blue) 50%,transparent 50%);border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}.two .sxs{margin-top:40px}
+.lst li{padding:10px 0;border-top:1px solid var(--line);font-size:16px;font-weight:500}.lst li small{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:2px}.lst.dim li{font-weight:400;color:var(--mut)}
+.feed li{display:grid;grid-template-columns:132px 1fr;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.feed time{font:400 11.5px/1.7 Mono,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.feed a{text-decoration:none}.feed a:hover{text-decoration:underline;text-underline-offset:3px}
+.fine{font:400 12px/1 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.sx .small{margin:36px 0 0}
+@media(max-width:720px){.sx{padding-top:96px}.chk,.two{grid-template-columns:1fr}.feed li{grid-template-columns:1fr;gap:2px}.top nav a:not(.keep){display:none}}
