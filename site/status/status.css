@@ -1,7 +1,7 @@
 /* Status page: built on ../land.css. Only the page's own layout lives here, using the landing's variables. */
-.sx{padding:112px var(--pad) 0;max-width:1080px;margin:0 auto}
+.sx{padding:112px var(--pad) 0}.sx>*{max-width:1040px}
 .k{display:block;font:400 11px/1 Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
-.sxh h1{font:700 clamp(40px,7vw,84px)/.98 Bricolage,Hanken,sans-serif;letter-spacing:-.03em;max-width:14ch}
+.sxh h1{font:700 clamp(44px,9vw,120px)/.95 Bricolage,Hanken,sans-serif;letter-spacing:-.03em;max-width:12ch}
 .sxh .lede{margin-top:22px;max-width:56ch;color:var(--mut)}
 .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font:400 12px/1 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta a{color:var(--ink)}
 .sxs{border-top:1px solid var(--line);padding:30px 0 34px;margin-top:40px}.sxh+.sxs{margin-top:44px}
