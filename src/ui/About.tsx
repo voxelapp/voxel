@@ -6,6 +6,7 @@ import { BRAND } from '../brand'
 import { useUI } from '../store'
 import { Mark } from './Mark'
 import { getRem, setRem, notify } from '../data/reminders'
+import { FEATURES, setFeatures, useFeatures } from '../data/features'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
@@ -14,6 +15,7 @@ const SHORT = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], 
 export function About() {
   const { aboutOpen, setAboutOpen } = useUI()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && aboutOpen) setAboutOpen(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [aboutOpen])
+  const ft = useFeatures()
   const [th, setTh] = useState(getTheme())
   const [rem, setR] = useState(getRem())
   const upd = (p: Partial<typeof rem>) => { setRem(p); setR(getRem()) }
@@ -23,10 +25,11 @@ export function About() {
       <button className="iconbtn about-x" aria-label="Close" onClick={() => setAboutOpen(false)}><X size={15} /></button>
       <div className="about-m"><Mark size={44} /></div>
       <h2>{BRAND.name}</h2>
-      <p className="muted">One quiet place for everything you study.</p>
+      <p className="muted">One quiet place for your notes, tasks and plans.</p>
       <div className="about-v">Version {VERSION}</div>
       <div className="about-links"><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button><button className="btn sm" onClick={() => { setAboutOpen(false); window.dispatchEvent(new Event('vx-welcome')) }}>Welcome screens</button></div>
       <div className="themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={th === t.id} className={'tsw ' + t.id + (th === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setTh(t.id) }}><i />{t.label}</button>)}</div>
+      <div className="remset"><span className="rs-h">Parts of Voxel</span>{FEATURES.map(f => <label key={f.id} className="rs-row"><span>{f.label}<small className="rs-s">{f.hint}</small></span><input type="checkbox" className="sw" role="switch" checked={ft[f.id]} onChange={e => setFeatures({ [f.id]: e.target.checked })} /></label>)}</div>
       <div className="remset"><label className="rs-row"><span>Reminders</span><input type="checkbox" className="sw" role="switch" checked={rem.on} onChange={e => upd({ on: e.target.checked })} /></label>
         {rem.on && <><label className="rs-row"><span>Events</span><Select value={String(rem.eventLead)} onChange={v => upd({ eventLead: +v })} options={[0, 5, 10, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'At start' }))} label="Events, minutes before" /></label>
         <label className="rs-row"><span>Tasks</span><Select value={String(rem.taskLead)} onChange={v => upd({ taskLead: +v })} options={[0, 5, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'When due' }))} label="Tasks, minutes before" /></label>

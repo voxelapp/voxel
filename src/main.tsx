@@ -1,3 +1,4 @@
+import { useFeatures, getFeatures, viewFeature } from './data/features'
 import { winCtl } from './data/tauri'
 import { syncChrome } from './data/theme'
 import { useEffect, useMemo, useState } from 'react'
@@ -46,8 +47,9 @@ function WinButtons() {
 function App() {
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
-  const { view, wingId, setWing, go, split, splitW } = useUI()
+  const { view, wingId, setWing, go, split, splitW } = useUI(); const ft = useFeatures()
   usePlayerInit(); useFocusSound(); usePomoDriver()
+  useEffect(() => { const off = (view === 'cards' && !ft.cards) || (view === 'syllabus' && !ft.goals) || (view === 'tests' && !ft.tests) || (view === 'focus' && !ft.focus); if (off) go('home') }, [view, ft, go])
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
   const reloadWings = () => repos.wings.list().then(setWings)
   useEffect(() => { seedIfEmpty(repos).then(() => purgeUnrequestedSample(repos)).then(() => repos.wings.list().then(w => { setWings(w) })) }, [repos])
@@ -60,7 +62,7 @@ function App() {
       if (mod && key === 'k') { e.preventDefault(); setOv('cmd') }
       else if (mod && key === 'n') { e.preventDefault(); setOv('cap') }
       else if (mod && key === '\\') { e.preventDefault(); const u = useUI.getState(); u.setSplit(u.split ? null : { kind: 'note' }) }
-      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); go((['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const)[+key - 1]) }
+      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); { const f = getFeatures(); const vs = (['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || f[k] }); const t = vs[+key - 1]; if (t) go(t) } }
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
@@ -111,16 +113,16 @@ function App() {
           {view === 'tasks' && <Lists key="t" kind="task" />}
           {view === 'calendar' && <CalendarView key="c" />}
           {view === 'files' && <Files key="f" />}
-          {view === 'cards' && <CardsView key="k" />}
-          {view === 'syllabus' && <SyllabusView key="s" />}
-          {view === 'tests' && <TestsView key="x" />}
-          {view === 'focus' && <Focus key="o" />}
+          {view === 'cards' && ft.cards && <CardsView key="k" />}
+          {view === 'syllabus' && ft.goals && <SyllabusView key="s" />}
+          {view === 'tests' && ft.tests && <TestsView key="x" />}
+          {view === 'focus' && ft.focus && <Focus key="o" />}
           </div>{split && <SplitPane />}</div>
-          <PlayerBar />
+          {ft.focus && <PlayerBar />}
         </main>
       </div>
       <MobileNav />
-      <TimerChip /><StopSummary />
+      {ft.focus && <><TimerChip /><StopSummary /></>}
       <SyncDialog /><About /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}

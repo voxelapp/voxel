@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, X, Plus } from 'lucide-react'
 import { Mark } from './Mark'
 import { THEMES, getTheme, setTheme, ThemeId } from '../data/theme'
-import { SUGGESTED, WELCOME_KEY, applyPrefs, userName } from '../data/onboard'
+import { WELCOME_KEY, applyPrefs, userName } from '../data/onboard'
+import { FEATURES, TEMPLATES, setFeatures, type Features } from '../data/features'
 import PRESETS from '../data/presets.json'
 import type { Repos } from '../data/repo'
 
@@ -28,12 +29,14 @@ const SLIDES: { eyebrow: string; title: string; body: string; art: () => JSX.Ele
 export function Onboarding({ repos, onDone }: { repos: Repos; onDone: (wingId: string | null) => void }) {
   const total = SLIDES.length + 2
   const [i, setI] = useState(0), [name, setName] = useState(userName()), [spaces, setSpaces] = useState<string[]>([]), [custom, setCustom] = useState('')
-  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
-  const finish = async (go: boolean) => { setBusy(true); const w = await applyPrefs(repos, { name, spaces, presetIds: pre, sample }); localStorage.setItem(WELCOME_KEY, '1'); if (!go) localStorage.setItem('voxel.tour', '1'); onDone(w) }
-  const skip = () => { localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
+  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [tpl, setTpl] = useState<string[]>([]), [ft, setFt] = useState<Features>({ goals: false, tests: false, cards: false, focus: false }), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
+  const finish = async (go: boolean) => { setBusy(true); const w = await applyPrefs(repos, { name, spaces, presetIds: ft.goals ? pre : [], sample }); setFeatures(ft); localStorage.setItem(WELCOME_KEY, '1'); if (!go) localStorage.setItem('voxel.tour', '1'); onDone(w) }
+  const skip = () => { setFeatures({ goals: false, tests: false, cards: false, focus: false }); localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
   const next = () => setI(x => Math.min(total - 1, x + 1)), back = () => setI(x => Math.max(0, x - 1))
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; if (e.key === 'ArrowRight' || e.key === 'Enter') { if (i < SLIDES.length) next() } else if (e.key === 'ArrowLeft') back() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [i])
   const tog = (arr: string[], v: string, set: (a: string[]) => void) => set(arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v])
+  const pickTpl = (id: string) => { const on = tpl.includes(id) ? tpl.filter(x => x !== id) : [...tpl, id]; setTpl(on); const f: Features = { goals: false, tests: false, cards: false, focus: false }; for (const t of TEMPLATES) if (on.includes(t.id)) Object.assign(f, t.features); setFt(f) }
+  const suggested = [...new Set(TEMPLATES.filter(t => tpl.includes(t.id)).flatMap(t => t.spaces))]; const sugg = suggested.length ? suggested : TEMPLATES[1].spaces.slice(0, 3).concat(TEMPLATES[2].spaces.slice(0, 3))
   const addCustom = () => { const v = custom.trim(); if (v && !spaces.includes(v)) setSpaces([...spaces, v]); setCustom('') }
   const slide = SLIDES[i], prefs = i === SLIDES.length, last = i === SLIDES.length + 1
   return (
@@ -44,9 +47,11 @@ export function Onboarding({ repos, onDone }: { repos: Repos; onDone: (wingId: s
         {prefs && <div className="ob-prefs"><span className="ob-eyebrow">Make it yours</span><h1>A few quick choices.</h1><p className="ob-sub">You can change all of this later.</p>
           <label className="ob-f"><span>What should we call you?</span><input value={name} maxLength={40} placeholder="Your first name (optional)" onChange={e => setName(e.target.value)} /></label>
           <div className="ob-f"><span>Theme</span><div className="themes ob-themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={theme === t.id} className={'tsw ' + t.id + (theme === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setT(t.id) }}><i />{t.label}</button>)}</div></div>
-          <div className="ob-f"><span>Your subjects</span><div className="ob-chips">{[...SUGGESTED, ...spaces.filter(s => !SUGGESTED.includes(s))].map(s => <button key={s} className={'chip' + (spaces.includes(s) ? ' on' : '')} onClick={() => tog(spaces, s, setSpaces)}>{spaces.includes(s) && <Check size={12} />}{s}</button>)}
-            <span className="ob-add"><input value={custom} placeholder="Add another" onChange={e => setCustom(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustom()} /><button className="iconbtn" aria-label="Add subject" onClick={addCustom}><Plus size={14} /></button></span></div></div>
-          <div className="ob-f"><span>Start with an official syllabus</span><div className="ob-chips">{PRESETS.map(p => <button key={p.id} className={'chip' + (pre.includes(p.id) ? ' on' : '')} onClick={() => tog(pre, p.id, setPre)}>{pre.includes(p.id) && <Check size={12} />}{p.name}</button>)}</div></div>
+          <div className="ob-f"><span>What will you use it for?</span><div className="ob-chips">{TEMPLATES.map(t => <button key={t.id} title={t.hint} className={'chip' + (tpl.includes(t.id) ? ' on' : '')} onClick={() => pickTpl(t.id)}>{tpl.includes(t.id) && <Check size={12} />}{t.label}</button>)}</div><small className="ob-note">{tpl.length ? TEMPLATES.filter(t => tpl.includes(t.id)).map(t => t.hint).join('. ') : 'Pick any. You can switch parts on or off later in About.'}</small></div>
+          <div className="ob-f"><span>Extras</span><div className="ob-chips">{FEATURES.map(f => <button key={f.id} title={f.hint} className={'chip' + (ft[f.id] ? ' on' : '')} onClick={() => setFt({ ...ft, [f.id]: !ft[f.id] })}>{ft[f.id] && <Check size={12} />}{f.label}</button>)}</div></div>
+          <div className="ob-f"><span>Your spaces</span><div className="ob-chips">{[...sugg, ...spaces.filter(s => !sugg.includes(s))].map(s => <button key={s} className={'chip' + (spaces.includes(s) ? ' on' : '')} onClick={() => tog(spaces, s, setSpaces)}>{spaces.includes(s) && <Check size={12} />}{s}</button>)}
+            <span className="ob-add"><input value={custom} placeholder="Add another" onChange={e => setCustom(e.target.value)} onKeyDown={e => e.key === 'Enter' && addCustom()} /><button className="iconbtn" aria-label="Add space" onClick={addCustom}><Plus size={14} /></button></span></div></div>
+          {ft.goals && <div className="ob-f"><span>Start with an official syllabus</span><div className="ob-chips">{PRESETS.map(p => <button key={p.id} className={'chip' + (pre.includes(p.id) ? ' on' : '')} onClick={() => tog(pre, p.id, setPre)}>{pre.includes(p.id) && <Check size={12} />}{p.name}</button>)}</div></div>}
           <label className="rs-row ob-sw"><span><b>Show sample content</b><small>A few made-up notes and tasks so the tour has something to point at. Clear it in one click.</small></span><input type="checkbox" className="sw" role="switch" checked={sample} onChange={e => setSample(e.target.checked)} /></label></div>}
         {last && <div className="ob-done"><div className="ob-hero sm"><Mark size={56} /></div><h1>{name.trim() ? `You're set, ${name.trim()}.` : "You're all set."}</h1><p>Take a 1 minute tour of the places that matter, or jump straight in. The tour is always in the About dialog.</p>
           <div className="ob-cta"><button className="btn primary big" disabled={busy} onClick={() => finish(true)}>Show me around</button><button className="btn big" disabled={busy} onClick={() => finish(false)}>Skip the tour</button></div></div>}

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { getFeatures, viewFeature } from '../data/features'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { useUI, View } from '../store'
 import { clearSample } from '../data/repo'
@@ -7,7 +8,7 @@ import type { Repos } from '../data/repo'
 const byText = (sel: string, re: RegExp) => () => [...document.querySelectorAll<HTMLElement>(sel)].find(e => re.test(e.textContent || '')) ?? null
 const q = (sel: string) => () => document.querySelector<HTMLElement>(sel)
 interface Step { view: View; find: () => HTMLElement | null; title: string; body: string; side?: 'right' | 'bottom' | 'left' }
-const STEPS: Step[] = [
+const ALL: Step[] = [
   { view: 'home', find: q('.nav'), title: 'Everything lives here', body: 'Home, Notes, Tasks, Calendar, Files, Focus, Cards, Syllabus and Tests. Ctrl 1 to 9 jumps between them, and Ctrl B hides the sidebar.', side: 'right' },
   { view: 'home', find: q('.search-btn'), title: 'Find or do anything', body: 'Ctrl K opens the command palette. Search notes, jump to a view, start a timer or create something without touching the mouse.', side: 'right' },
   { view: 'home', find: byText('.head button', /^\s*Capture/), title: 'Capture in a second', body: 'Ctrl N saves a thought, task or link from anywhere. Sort it out later.', side: 'bottom' },
@@ -15,10 +16,12 @@ const STEPS: Step[] = [
   { view: 'syllabus', find: q('.syc'), title: 'Track every topic', body: 'Start from an official syllabus or paste your own. Tap the dot beside a topic to move it from not started to learning to confident.', side: 'bottom' },
   { view: 'tests', find: q('.pp-top'), title: 'Log tests, see the trend', body: 'Add upcoming tests, enter marks per subject, attach the question paper and watch your weakest subject in Insights. Timed practice lives in the other tab.', side: 'bottom' },
   { view: 'focus', find: q('.view'), title: 'Focus timer', body: 'Pick a task or subject and start a session. Your hours show up here and on Home.', side: 'bottom' },
-  { view: 'home', find: q('.spaces'), title: 'One workspace, filter by subject', body: 'Everything lives together and carries a subject. Pick a subject here or in the bar on top to see just that one, and All subjects to see it all.', side: 'right' },
+  { view: 'home', find: q('.spaces'), title: 'One place, filter by space', body: 'Everything lives together and carries a subject. Pick a subject here or in the bar on top to see just that one, and All subjects to see it all.', side: 'right' },
 ]
+const stepOn = (s: Step) => { const f = getFeatures(); const k = viewFeature(s.view); if (k && !f[k]) return false; if (s.title === 'Exam countdowns' && !f.tests) return false; return true }
 export function Tour({ repos, hasSample, onClose }: { repos: Repos; hasSample: boolean; onClose: () => void }) {
   const [i, setI] = useState(0), [rect, setRect] = useState<DOMRect | null>(null), [vw, setVw] = useState({ w: window.innerWidth, h: window.innerHeight })
+  const STEPS = useMemo(() => ALL.filter(stepOn), [])
   const end = i >= STEPS.length, step = STEPS[i]
   const close = () => { localStorage.setItem('voxel.tour', '1'); useUI.getState().go('home'); onClose() }
   useEffect(() => { if (step) useUI.getState().go(step.view) }, [i])
