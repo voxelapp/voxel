@@ -161,11 +161,11 @@ Voxel is built with Tauri, so installs are small and it checks for updates itsel
 ```bash
 npm install
 npm run dev       # in the browser
-npm start         # in Electron
+npx tauri dev     # desktop app (needs Rust)
 npx vitest run    # tests
 ```
 
-Stack: Electron, Vite, React 18, zustand, Dexie (IndexedDB), zod.
+Stack: Tauri 2, Vite, React 18, zustand, Dexie (IndexedDB), zod.
 
 ## Roadmap
 
