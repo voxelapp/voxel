@@ -8,7 +8,7 @@ import { palmReject } from '../data/prefs'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
-import { ZoomIn, ZoomOut, Loader2, Moon, Sun, MousePointer2, Hand, Pen, Highlighter, Underline, Type, Square, Circle, MoveUpRight, Eraser, Undo2, Redo2, Download, TextSelect } from 'lucide-react'
+import { ZoomIn, ZoomOut, Loader2, Moon, Sun, MousePointer2, Hand, Pen, Highlighter, Underline, Type, Square, Circle, MoveUpRight, Eraser, Undo2, Redo2, Download, TextSelect, Pipette } from 'lucide-react'
 import type { FileRec } from '../shared/types'
 import { sharedDb } from '../data/repo'
 import { type Obj, type Tool, type AnnDoc, COLORS, nid, strokePath, thin, hit, bounds, move, intersects, exportAnnotated, pagesWith } from '../data/ann'
@@ -29,7 +29,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   const [err, setErr] = useState(''); const [zoom, setZoom] = useState(1); const [page, setPage] = useState(1); const [width, setWidth] = useState(640); const [fitMode, setFit] = useState<'w' | 'p' | null>(null)
   const [pdfDark, setPdfDark] = useState(() => { const v = localStorage.getItem('slate-pdf'); return v ? v === 'dark' : document.documentElement.dataset.theme === 'dark' })
   const flip = () => setPdfDark(d => { localStorage.setItem('slate-pdf', d ? 'light' : 'dark'); return !d })
-  const [tool, setTool] = useState<Tool>('pan'); const [color, setColor] = useState(COLORS[0]); const [wi, setWi] = useState(1)
+  const [tool, setTool] = useState<Tool>('pan'); const [color, setColor] = useState(COLORS[0]); const [picked, setPicked] = useState<string[]>([]); const [wi, setWi] = useState(1)
   const [objs, setObjs] = useState<Obj[]>(file.ann?.objs ?? []); const [sel, setSel] = useState<string[]>([])
   const undo = useRef<Obj[][]>([]); const redo = useRef<Obj[][]>([]); const base = useRef<Obj[] | null>(null); const [, tick] = useState(0)
   const penSeen = useRef(0); const [editing, setEditing] = useState<Ed['editing']>(null); const [jump, setJump] = useState('')
@@ -128,7 +128,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
         {T('pan', <Hand size={16} />, 'Read and scroll')}{T('select', <MousePointer2 size={16} />, 'Select area')}<i className="pdiv" />
         {T('pen', <Pen size={16} />, 'Pen')}{T('hl', <Highlighter size={16} />, 'Highlighter')}{T('hlt', <TextSelect size={16} />, 'Highlight text')}{T('ul', <Underline size={16} />, 'Underline text')}<i className="pdiv" />
         {T('text', <Type size={16} />, 'Text note')}{T('rect', <Square size={16} />, 'Rectangle')}{T('ellipse', <Circle size={16} />, 'Ellipse')}{T('arrow', <MoveUpRight size={16} />, 'Arrow')}{T('erase', <Eraser size={16} />, 'Eraser')}<i className="pdiv" />
-        <div className="pcol" role="group" aria-label="Colour">{COLORS.map(c => <button key={c} className={color === c ? 'on' : ''} style={{ ['--c' as any]: c }} aria-label={'Colour ' + c} onClick={() => { setColor(c); if (sel.length) { undo.current.push(objsRef.current); commit(objsRef.current.map(o => sel.includes(o.id) ? { ...o, c } : o)); tick(n => n + 1) } }} />)}</div>
+        <div className="pcol" role="group" aria-label="Colour">{[...COLORS, ...picked].map(c => <button key={c} className={color === c ? 'on' : ''} style={{ ['--c' as any]: c }} aria-label={'Colour ' + c} onClick={() => { setColor(c); if (sel.length) { undo.current.push(objsRef.current); commit(objsRef.current.map(o => sel.includes(o.id) ? { ...o, c } : o)); tick(n => n + 1) } }} />)}{'EyeDropper' in window && <button className="pdrop" aria-label="Pick a colour from the screen" title="Pick a colour from the screen" onClick={async () => { try { const r = await new (window as any).EyeDropper().open(); const c = String(r.sRGBHex).toUpperCase(); setPicked(p => p.includes(c) || COLORS.includes(c) ? p : [...p.slice(-3), c]); setColor(c) } catch { /* closed without picking */ } }}><Pipette size={13} /></button>}</div>
         <div className="pwid" role="group" aria-label="Thickness">{WIDTHS.map((_, i) => <button key={i} className={wi === i ? 'on' : ''} aria-label={'Thickness ' + (i + 1)} onClick={() => setWi(i)}><i style={{ height: 1.5 + i * 1.5 }} /></button>)}</div><i className="pdiv" />
         <button className="ptool" aria-label="Undo" title="Undo (Ctrl Z)" disabled={!undo.current.length} onClick={doUndo}><Undo2 size={16} /></button>
         <button className="ptool" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled={!redo.current.length} onClick={doRedo}><Redo2 size={16} /></button>
