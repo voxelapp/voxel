@@ -31,3 +31,6 @@ AI assistant features are not planned.
 
 ## PDF annotation
 Files opens PDFs in an editor: pen (pressure and stylus, touch ignored while a pen is in use), highlighter, text highlight, underline, text notes, rectangle, ellipse, arrow, eraser, select and move, six colours, three widths, undo/redo, page jump and zoom. Annotations are stored beside the file, never inside it, sync with it, and note text is searchable from Files. "Export" writes a flattened copy with pdf-lib (MIT).
+
+## Settings
+The Voxel logo (or Ctrl K, "Settings") opens a full Settings page: General (reminders, calm mode, sidebar), Appearance (theme, accent, density, text size), Study (optional parts), Calendar & Planner (day capacity, working hours, week start, backlog), Files & PDF (palm rejection), Sync, AI agents, Shortcuts, Updates, Data (export and import) and About. Preferences are device-local and applied on start (src/data/prefs.ts).

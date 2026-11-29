@@ -1,6 +1,7 @@
 import { completeTask } from '../data/complete'
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Plus, GripVertical, Wand2 } from 'lucide-react'
+import { weekStart, workHours } from '../data/prefs'
 import { useData, dueLabel, inScope } from '../ctx'
 import { useUI } from '../store'
 import { useEntries, dayStart, fmtH } from '../data/time'
@@ -33,7 +34,7 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
   }, [items, entries])
   const wingOf = (e: { wingId?: string | null; itemId: string | null }) => e.wingId ?? items.find(i => i.id === e.itemId)?.wingId ?? null
   const first = new Date(cur); first.setDate(1)
-  const wkStart = (t: number) => t - new Date(t).getDay() * DAY
+  const ws = weekStart(); const wkStart = (t: number) => t - ((new Date(t).getDay() - ws + 7) % 7) * DAY
   const days = mode === 'agenda' ? Array.from({ length: 30 }, (_, n) => cur + n * DAY) : mode === 'month' ? Array.from({ length: 42 }, (_, n) => wkStart(dayStart(first.getTime())) + n * DAY) : mode === 'day' ? [cur] : Array.from({ length: 7 }, (_, n) => wkStart(cur) + n * DAY)
   const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : mode === 'agenda' ? 30 : 7) * n); setCur(dayStart(d.getTime())) }
   const title = mode === 'agenda' ? 'Next 30 days' : mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -52,7 +53,7 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
   const estOf = (i: Item) => Math.max(15, +(i.data?.est ?? 45))
   const place = async (i: Item, start: number) => { await addEvent({ title: i.title, start, end: start + estOf(i) * 60000, calId: cals[0]?.id ?? '', itemId: i.id, wingId: i.wingId }) }
   const dropTask = (id: string, start: number) => { const i = taskOf(id); if (i) place(i, start) }
-  const freeFrom = (day: number) => { const busy = events.filter(e => !e.allDay && e.end > day && e.start < day + DAY).sort((a, b) => a.start - b.start); let t = Math.max(day + 9 * 3600000, day === today ? Math.ceil(Date.now() / 900000) * 900000 : 0); return (dur: number) => { for (const b of busy) if (t < b.end && t + dur > b.start) t = Math.ceil(b.end / 900000) * 900000; const s = t; t += dur + 10 * 60000; busy.push({ start: s, end: s + dur } as any); return s } }
+  const freeFrom = (day: number) => { const busy = events.filter(e => !e.allDay && e.end > day && e.start < day + DAY).sort((a, b) => a.start - b.start); let t = Math.max(day + workHours()[0] * 3600000, day === today ? Math.ceil(Date.now() / 900000) * 900000 : 0); return (dur: number) => { for (const b of busy) if (t < b.end && t + dur > b.start) t = Math.ceil(b.end / 900000) * 900000; const s = t; t += dur + 10 * 60000; busy.push({ start: s, end: s + dur } as any); return s } }
   const quickAdd = (i: Item) => { const d = mode === 'day' ? cur : today; place(i, freeFrom(d)(estOf(i) * 60000)) }
   const planDay = async () => { const d = mode === 'day' ? cur : today; const next = freeFrom(d); const pick = backlog.filter(i => i.dueAt != null && i.dueAt < d + 2 * DAY).slice(0, 6); for (const i of pick) await place(i, next(estOf(i) * 60000)) }
   const sum = (k: string) => (idx.sess.get(k) ?? []).reduce((s, e) => s + e.end - e.start, 0)
@@ -72,7 +73,7 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
             {evs.map(e => { const c = cals.find(x => x.id === e.calId)?.color ?? 'var(--ink-3)'; return <div className={'ag-card' + (e.allDay ? ' all' : '')} key={e.id} style={{ ['--c' as any]: c }}><span className="ag-t">{e.allDay ? 'All day' : hm(e.start)}</span><b>{e.title}</b><span className="ag-cal">{cals.find(x => x.id === e.calId)?.name}</span></div> })}
             {ts.map(i => <button className={'ag-card task' + (i.status === 'done' ? ' done' : '')} key={i.id} onClick={() => openTask(i)} style={{ ['--c' as any]: color(i.wingId) }}><span className="ag-t">Due</span><b>{i.title}</b></button>)}</div></section> }) })()}</div>
       : mode === 'month' ? <div className="cal-wrap"><div className="cal-m">
-        <div className="cal-dow">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}</div>
+        <div className="cal-dow">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((_, i, a) => a[(i + ws) % 7]).map(d => <span key={d}>{d}</span>)}</div>
         <div className="cal-grid">{days.map(t => { const k = key(t), ts = idx.tasks.get(k) ?? [], f = sum(k), dn = idx.daily.get(k), out = new Date(t).getMonth() !== new Date(cur).getMonth()
           return <div key={t} className={'cd' + (selDay === t ? ' sel' : '') + (t === today ? ' today' : '') + (out ? ' out' : '')} onClick={() => setSelDay(t)} onDoubleClick={() => { setCur(t); setMode('week') }}>
             <div className="cd-h"><b>{new Date(t).getDate()}</b>{f > 0 && <span className="cd-f">{fmtH(f)}</span>}

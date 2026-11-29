@@ -1,3 +1,4 @@
+import { palmReject } from '../data/prefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -156,7 +157,7 @@ function Capture({ n, pw, ph, ed, mine }: { n: number; pw: number; ph: number; e
   const wid = () => { const t = ed.tool; return t === 'hl' ? WIDTHS[ed.sw].hl : WIDTHS[ed.sw].k }
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'pen') ed.penSeen.current = Date.now()
-    if (e.pointerType === 'touch' && Date.now() - ed.penSeen.current < 8000) return // palm rejection
+    if (e.pointerType === 'touch' && palmReject() && Date.now() - ed.penSeen.current < 8000) return // palm rejection
     if (e.button > 0) return
     ;try { (e.target as HTMLElement).setPointerCapture(e.pointerId) } catch { /* synthetic or lost pointer */ }; const [x, y] = pt(e); const t = ed.tool
     if (t === 'text') {

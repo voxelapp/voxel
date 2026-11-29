@@ -50,6 +50,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     ...(['note', 'file', 'tasks', 'calendar', 'focus'] as const).map(k => ({ id: 'sp-' + k, group: 'Actions', label: 'Open split: ' + ({ note: 'Note', file: 'File / PDF', tasks: 'Tasks', calendar: 'Calendar', focus: 'Focus' })[k], hint: 'Ctrl \\', icon: ArrowRight, run: done(() => useUI.getState().setSplit({ kind: k })) })),
     ...(useUI.getState().split ? [{ id: 'sp-x', group: 'Actions', label: 'Close split view', icon: ArrowRight, run: done(() => useUI.getState().setSplit(null)) }] : []),
     { id: 'a-about', group: 'Actions', label: `About ${BRAND.name}`, icon: ArrowRight, run: done(() => useUI.getState().setAboutOpen(true)) },
+    { id: 'a-set', group: 'Actions', label: 'Settings', icon: ArrowRight, run: done(() => useUI.getState().go('settings')) },
     { id: 'a-sync', group: 'Actions', label: 'Sync settings', icon: ArrowRight, run: done(() => useUI.getState().setSyncOpen(true)) },
     ...THEMES.map(t => ({ id: 'theme-' + t.id, group: 'Actions', label: 'Theme: ' + t.label, icon: Moon, run: done(() => setTheme(t.id)) })),
     ...TEMPLATES.map(t => ({ id: 'tpl-' + t.id, group: 'Actions', label: 'New from template: ' + t.label, icon: FileText, run: done(async () => openItem(await repos.items.create({ type: 'note', title: t.title, body: t.body, tags: t.tags, wingId }))) })),

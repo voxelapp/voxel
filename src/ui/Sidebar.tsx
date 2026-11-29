@@ -20,7 +20,7 @@ export function Sidebar() {
   const count: Partial<Record<View, number>> = { notes: live.filter(i => i.type === 'note').length, tasks: live.filter(i => i.type === 'task' && i.status !== 'done').length, files: files.length }
   return (
     <aside className="side glass" aria-label="Main navigation">
-      <button className="brand brand-b" aria-label="About" onClick={() => useUI.getState().setAboutOpen(true)}><Wordmark size={19} /></button>
+      <button className="brand brand-b" aria-label="Settings" title="Settings" onClick={() => useUI.getState().go("settings")}><Wordmark size={19} /></button>
       <button className="search-btn" onClick={search}><Search size={15} />Search<kbd>Ctrl K</kbd></button>
       <nav className="nav">{NAV.filter(n => { const f = viewFeature(n.v); return !f || ft[f] }).map(n => <button key={n.v} className={view === n.v ? 'on' : ''} onClick={() => go(n.v)}><n.icon size={17} />{n.label}{count[n.v] ? <span className="n">{count[n.v]}</span> : null}</button>)}</nav>
       <div className="sect">Spaces<button className="iconbtn" style={{ width: 24, height: 24 }} title="New space" aria-label="New space" onClick={async () => { const n = await askText('Name the space', '', 'Create'); if (n?.trim()) repos.wings.create(n.trim(), ['#5b5bd6', '#2f9e8f', '#d9822b', '#c74b8b', '#6b7280'][wings.length % 5]).then(w => { reloadWings(); setWing(w.id) }) }}><Plus size={14} /></button></div>

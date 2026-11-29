@@ -1,0 +1,101 @@
+import { useState, useRef, type ReactNode } from 'react'
+import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
+import { BRAND } from '../brand'
+import { useUI } from '../store'
+import { Mark } from '../ui/Mark'
+import { Select } from '../ui/Controls'
+import { THEMES, getTheme, setTheme } from '../data/theme'
+import { getRem, setRem, notify } from '../data/reminders'
+import { FEATURES, setFeatures, useFeatures } from '../data/features'
+import { canUpdate, checkUpdate, installUpdate, useUpdate } from '../data/updater'
+import { useSync, syncNow } from '../sync/service'
+import { exportBackup, importBackup } from '../data/backup'
+import { ACCENTS, get, put } from '../data/prefs'
+import { ago } from '../ctx'
+
+declare const __APP_VERSION__: string
+const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
+const SECTIONS = [
+  { id: 'general', label: 'General', icon: Settings2 }, { id: 'appearance', label: 'Appearance', icon: Palette }, { id: 'study', label: 'Study', icon: GraduationCap },
+  { id: 'calendar', label: 'Calendar & Planner', icon: CalendarDays }, { id: 'files', label: 'Files & PDF', icon: Paperclip }, { id: 'sync', label: 'Sync', icon: Cloud },
+  { id: 'agents', label: 'AI agents', icon: Bot }, { id: 'keys', label: 'Shortcuts', icon: Keyboard }, { id: 'updates', label: 'Updates', icon: Download },
+  { id: 'data', label: 'Data', icon: Database }, { id: 'about', label: 'About', icon: Info },
+] as const
+const KEYS = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1 to 9', 'Switch section'], ['C', 'New event (Calendar, Planner)'], ['T', 'Jump to today'], ['Left / Right', 'Previous or next day, week, month'], ['Space', 'Quick look at a file'], ['Esc', 'Close a panel or dialog']]
+
+const Row = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <div className="sx-row"><div className="sx-l"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="sx-c">{children}</div></div>
+const Group = ({ title, children }: { title?: string; children: ReactNode }) => <section className="sx-g">{title && <h3>{title}</h3>}<div className="sx-card">{children}</div></section>
+const Tog = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <input type="checkbox" className="sw" role="switch" aria-label={label} checked={on} onChange={e => set(e.target.checked)} />
+const Seg = ({ value, set, opts }: { value: string; set: (v: string) => void; opts: [string, string][] }) => <div className="sx-seg" role="radiogroup">{opts.map(([v, l]) => <button key={v} role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={() => set(v)}>{l}</button>)}</div>
+
+export function SettingsView() {
+  const [sec, setSec] = useState<string>(() => get('voxel-settings-sec', 'general'))
+  const go = (id: string) => { setSec(id); try { localStorage.setItem('voxel-settings-sec', id) } catch { /* ignore */ } }
+  const [, bump] = useState(0); const re = () => bump(n => n + 1); const P = (k: string, v: string) => { put(k, v); re() }
+  const ft = useFeatures(); const up = useUpdate(); const sy = useSync(); const [th, setTh] = useState(getTheme()); const [rem, setR] = useState(getRem())
+  const upd = (p: Partial<typeof rem>) => { setRem(p); setR(getRem()) }
+  const file = useRef<HTMLInputElement>(null); const [msg, setMsg] = useState('')
+  const hours = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map(h => ({ value: String(h), label: new Date(2000, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' }) }))
+  const S: Record<string, ReactNode> = {
+    general: <>
+      <Group title="Reminders">
+        <Row label="Reminders" hint="Desktop notifications for events and due tasks"><Tog on={rem.on} set={v => upd({ on: v })} label="Reminders" /></Row>
+        {rem.on && <>
+          <Row label="Events"><Select value={String(rem.eventLead)} onChange={v => upd({ eventLead: +v })} options={[0, 5, 10, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'At start' }))} label="Event reminder" /></Row>
+          <Row label="Tasks"><Select value={String(rem.taskLead)} onChange={v => upd({ taskLead: +v })} options={[0, 5, 15, 30, 60].map(n => ({ value: String(n), label: n ? n + ' min before' : 'At due time' }))} label="Task reminder" /></Row>
+          <Row label="Date-only tasks" hint="When a task has a day but no time"><Select value={String(rem.allDayHour)} onChange={v => upd({ allDayHour: +v })} options={[7, 8, 9, 10, 12, 18].map(h => ({ value: String(h), label: new Date(2000, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' }) }))} label="Date-only task time" /></Row>
+          <Row label="Try it"><button className="btn sm" onClick={() => notify('Voxel reminders', 'This is how a reminder looks')}>Send a test reminder</button></Row></>}
+      </Group>
+      <Group title="Motion"><Row label="Calm mode" hint="Skip completion and transition animations"><Tog on={get('voxel.calm', '0') === '1'} set={v => P('voxel.calm', v ? '1' : '0')} label="Calm mode" /></Row></Group>
+      <Group title="Layout"><Row label="Sidebar" hint="Hide it for more room. Toggle any time from the title bar."><Tog on={get('voxel.nosb', '0') !== '1'} set={v => { P('voxel.nosb', v ? '0' : '1'); location.reload() }} label="Show sidebar" /></Row></Group></>,
+    appearance: <>
+      <Group title="Theme"><div className="sx-themes" role="radiogroup" aria-label="Theme">{THEMES.map(t => <button key={t.id} role="radio" aria-checked={th === t.id} className={'tsw ' + t.id + (th === t.id ? ' on' : '')} onClick={() => { setTheme(t.id); setTh(t.id) }}><i />{t.label}</button>)}</div></Group>
+      <Group>
+        <Row label="Accent" hint="Buttons, selection and focus rings"><div className="sx-acc" role="radiogroup" aria-label="Accent">{ACCENTS.map(a => <button key={a.label} role="radio" aria-checked={get('voxel-accent', '') === a.id} title={a.label} aria-label={a.label} className={get('voxel-accent', '') === a.id ? 'on' : ''} style={{ ['--c' as any]: a.c }} onClick={() => P('voxel-accent', a.id)} />)}</div></Row>
+        <Row label="Density" hint="Row and list spacing"><Seg value={get('voxel-density', 'comfortable')} set={v => P('voxel-density', v)} opts={[['comfortable', 'Comfortable'], ['compact', 'Compact']]} /></Row>
+        <Row label="Text size"><Seg value={get('voxel-fs', 'default')} set={v => P('voxel-fs', v)} opts={[['small', 'Small'], ['default', 'Default'], ['large', 'Large']]} /></Row>
+      </Group></>,
+    study: <>
+      <Group title="Parts of Voxel" >{FEATURES.map(f => <Row key={f.id} label={f.label} hint={f.hint}><Tog on={!!ft[f.id]} set={v => setFeatures({ [f.id]: v })} label={f.label} /></Row>)}</Group>
+      <Group title="Exam presets"><Row label="Presets" hint="Syllabus templates built from official sources. Not available yet."><span className="sx-soon">Coming</span></Row></Group></>,
+    calendar: <>
+      <Group title="Planner">
+        <Row label="Day capacity" hint="How much planned time makes a full day"><Select value={get('voxel-cap', '360')} onChange={v => P('voxel-cap', v)} options={[180, 240, 300, 360, 420, 480, 540, 600].map(m => ({ value: String(m), label: m / 60 + ' hours' }))} label="Day capacity" /></Row>
+        <Row label="Working hours" hint="Where Plan my day starts placing tasks"><div className="sx-pair"><Select value={get('voxel-wh-a', '9')} onChange={v => P('voxel-wh-a', v)} options={hours(5, 14)} label="Start" /><span>to</span><Select value={get('voxel-wh-b', '18')} onChange={v => P('voxel-wh-b', v)} options={hours(15, 23)} label="End" /></div></Row></Group>
+      <Group title="Calendar">
+        <Row label="Week starts on"><Seg value={get('voxel-weekstart', '0')} set={v => P('voxel-weekstart', v)} opts={[['0', 'Sunday'], ['1', 'Monday']]} /></Row>
+        <Row label="Backlog panel" hint="Show the task backlog beside the Calendar grid"><Tog on={get('voxel-backlog', window.innerWidth >= 1500 ? '1' : '0') === '1'} set={v => P('voxel-backlog', v ? '1' : '0')} label="Backlog panel" /></Row></Group></>,
+    files: <Group title="PDF">
+      <Row label="Ignore touch while using a pen" hint="Palm rejection. A pen stroke makes the screen ignore your hand for a few seconds."><Tog on={get('voxel-palm', '1') === '1'} set={v => P('voxel-palm', v ? '1' : '0')} label="Palm rejection" /></Row>
+      <Row label="PDF pages" hint="Dark page rendering is a per-file toggle in the viewer bar."><span className="sx-soon">Per file</span></Row></Group>,
+    sync: <Group title="Sync">
+      <Row label="Status" hint={sy.server ? sy.server.url.replace(/^https?:\/\//, '') : 'No server connected. Everything stays on this device.'}><span className={'sx-pill ' + sy.phase}>{sy.phase === 'off' ? 'Off' : sy.phase === 'syncing' ? 'Syncing' : sy.phase === 'error' ? 'Problem' : 'On'}</span></Row>
+      {sy.last && <Row label="Last synced"><span className="muted">{ago(sy.last)}</span></Row>}
+      {sy.error && <Row label="Error"><span className="sx-err">{sy.error}</span></Row>}
+      <Row label="Server and token" hint="Connect or change your sync server"><button className="btn sm" onClick={() => useUI.getState().setSyncOpen(true)}>Open</button></Row>
+      <Row label="Sync now"><button className="btn sm" disabled={!sy.server || sy.phase === 'syncing'} onClick={() => syncNow()}>Sync</button></Row>
+      <Row label="Google Drive" hint="Mirror Drive folders into Files. Not built yet."><span className="sx-soon">Coming</span></Row></Group>,
+    agents: <Group title="AI agents (MCP)">
+      <Row label="Agent tokens" hint="Let an assistant read and edit Voxel through your sync server. Each token has its own access level and can be revoked."><button className="btn sm" onClick={() => useUI.getState().setAgentsOpen(true)}>Manage</button></Row>
+      <Row label="Endpoint" hint={sy.server ? sy.server.url.replace(/\/+$/, '') + '/mcp' : 'Connect a sync server first.'}><span /></Row></Group>,
+    keys: <Group title="Keyboard">{KEYS.map(([k, t]) => <Row key={k} label={t}><kbd className="sx-k">{k}</kbd></Row>)}</Group>,
+    updates: <Group title="Voxel updates">
+      <Row label="Version" hint={VERSION ? 'Voxel ' + VERSION : ''}><span className="muted">{up.phase === 'checking' ? 'Checking…' : up.phase === 'ready' ? `${up.version} ready` : up.phase === 'current' ? 'Up to date' : up.phase === 'error' ? 'Could not check' : ''}</span></Row>
+      {canUpdate ? <Row label="Check for updates" hint="Updates also download in the background">{up.phase === 'ready' || up.phase === 'installing' ? <button className="btn sm primary" disabled={up.phase === 'installing'} onClick={installUpdate}>{up.phase === 'installing' ? 'Restarting…' : 'Restart to update'}</button> : <button className="btn sm" disabled={up.phase === 'checking'} onClick={() => checkUpdate()}>Check now</button>}</Row> : <Row label="Desktop app" hint="Updates are built into the installed desktop app."><span /></Row>}
+      <Row label="Release notes"><a className="lnk" href={`https://github.com/${BRAND.repo}/releases`} target="_blank" rel="noreferrer">GitHub releases</a></Row></Group>,
+    data: <>
+      <Group title="Backup"><Row label="Export" hint="Everything as one file you can keep"><button className="btn sm" onClick={async () => { const r = await exportBackup(); setMsg(`Exported ${r.count} items`) }}>Export</button></Row>
+        <Row label="Import" hint="Merge a backup into this device"><button className="btn sm" onClick={() => file.current?.click()}>Choose file</button></Row>
+        {msg && <Row label="Result"><span className="muted">{msg}</span></Row>}</Group>
+      <input ref={file} type="file" accept=".json,application/json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { const r = await importBackup(f); setMsg(`Added ${r.added}, updated ${r.updated}`) } catch { setMsg('That file could not be read') } e.target.value = '' }} /></>,
+    about: <Group><div className="sx-about"><Mark size={40} /><div><b>{BRAND.name}</b><span>Version {VERSION}</span></div></div>
+      <Row label="Tour" hint="A quick walk through the app"><button className="btn sm" onClick={() => { useUI.getState().go('home'); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button></Row>
+      <Row label="Source code" hint="Free software under the GNU AGPLv3"><a className="lnk" href={`https://github.com/${BRAND.repo}`} target="_blank" rel="noreferrer">GitHub</a></Row>
+      <Row label="Privacy" hint="Your data stays on this device unless you turn on sync."><span /></Row></Group>,
+  }
+  const cur = SECTIONS.find(s => s.id === sec) ?? SECTIONS[0]
+  return <div className="view settings">
+    <nav className="sx-nav" aria-label="Settings sections"><h1>Settings</h1>{SECTIONS.map(s => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => go(s.id)}><s.icon size={15} />{s.label}</button>)}</nav>
+    <div className="sx-body"><div className="sx-in"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
+  </div>
+}

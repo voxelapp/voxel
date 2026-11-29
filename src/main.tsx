@@ -1,3 +1,5 @@
+import { SettingsView } from './views/Settings'
+import { applyPrefs } from './data/prefs'
 import { useFeatures, getFeatures, viewFeature } from './data/features'
 import { winCtl } from './data/tauri'
 import { syncChrome } from './data/theme'
@@ -117,6 +119,7 @@ function App() {
           {view === 'calendar' && <CalendarView key="c" />}
           {view === 'planner' && <CalendarView key="p" planner />}
           {view === 'files' && <Files key="f" />}
+          {view === 'settings' && <SettingsView key="set" />}
           {view === 'cards' && ft.cards && <CardsView key="k" />}
           {view === 'syllabus' && ft.goals && <SyllabusView key="s" />}
           {view === 'tests' && ft.tests && <TestsView key="x" />}
@@ -139,4 +142,5 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(<App />)
 
+applyPrefs()
 syncChrome()
