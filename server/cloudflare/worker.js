@@ -1,6 +1,7 @@
 // Voxel sync on Cloudflare Workers + D1. Same API as server/server.mjs, so the app needs no changes.
 // The app resolves conflicts; this only stores named blobs per token. D1 rows are capped at 2 MB,
 // so single blobs above LIMIT are refused (attachments that large need object storage).
+import { handleMcp, manage } from './mcp.js'
 const LIMIT = 60_000_000
 const CH = 900_000
 const NAME = /^[A-Za-z0-9._-]{1,200}$/
@@ -15,17 +16,19 @@ export default {
     const url = new URL(req.url)
     if (url.pathname === '/' || url.pathname === '/health') return send(200, { ok: true, service: 'slate-sync', version: 1 })
     try {
+      if (url.pathname === '/mcp') return await handleMcp(req, env, send)
       if (url.pathname === '/v1/register' && req.method === 'POST') {
         if (env.OPEN_REGISTRATION !== '1') return send(403, { error: 'registration-closed' })
         const raw = crypto.getRandomValues(new Uint8Array(24)); const tok = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
         await env.DB.prepare('INSERT INTO tokens(hash,created) VALUES(?,?)').bind(await sha(tok), Date.now()).run()
         return send(200, { token: tok })
       }
-      const m = /^\/v1\/(?:(list)|blob\/([^/]+))$/.exec(url.pathname)
+      const m = /^\/v1\/(?:(list)|blob\/([^/]+)|(mcp\/.*))$/.exec(url.pathname)
       if (!m) return send(404, { error: 'not-found' })
       const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
       const ns = tok ? await sha(tok) : ''
       if (!tok || !(await env.DB.prepare('SELECT 1 AS x FROM tokens WHERE hash=?').bind(ns).first())) return send(401, { error: 'bad-token' })
+      if (m[3]) return await manage(req, url, env, ns, send)
       if (m[1]) { const r = await env.DB.prepare('SELECT name,u FROM blobs WHERE ns=?').bind(ns).all(); return send(200, { items: r.results.map(x => ({ name: x.name, u: x.u })) }) }
       const name = decodeURIComponent(m[2]); if (!NAME.test(name)) return send(400, { error: 'bad-name' })
       if (req.method === 'GET') {

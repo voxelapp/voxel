@@ -21,6 +21,7 @@ import { usePomoDriver } from './data/pomo'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
 import { SyncDialog } from './ui/SyncDialog'
+import { AgentsDialog } from './ui/Agents'
 import { Wordmark } from './ui/Mark'
 import { SyllabusView } from './views/Syllabus'
 import { TestsView } from './views/Tests'
@@ -126,7 +127,7 @@ function App() {
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}
-      <SyncDialog /><About /><UpdateBar /><AskHost />
+      <SyncDialog /><AgentsDialog /><About /><UpdateBar /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}

@@ -1,6 +1,6 @@
 import { BRAND } from '../brand'
 import { useEffect, useState } from 'react'
-import { X, Download, Upload, Cloud, Server, Lock, Check, CircleAlert, ArrowUpRight } from 'lucide-react'
+import { X, Bot, Download, Upload, Cloud, Server, Lock, Check, CircleAlert, ArrowUpRight } from 'lucide-react'
 import { useUI } from '../store'
 import { useSync, saveServer, clearServer, testServer, syncNow, connectDrive, disconnectDrive } from '../sync/service'
 import { ago } from '../ctx'
@@ -37,6 +37,11 @@ export function SyncDialog() {
         <div className="dlg-t"><Cloud size={15} /><b>Google Drive backup</b>{sy.drive === 'connected' && <em className="on">On</em>}</div>
         <p className="muted">{sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'Needs a Google client ID in this build. See the README.' : 'Stores a copy in a {BRAND.name} folder only this app can see.'}</p>
         {sy.drive !== 'unavailable' && sy.drive !== 'needs-setup' && <div className="dlg-a"><span style={{ flex: 1 }} />{sy.drive === 'connected' ? <button className="btn quiet sm" onClick={disconnectDrive}>Disconnect</button> : <button className="btn sm" onClick={connectDrive}>Connect Google Drive</button>}</div>}
+      </section>
+      <section className="dlg-s">
+        <div className="dlg-t"><Bot size={15} /><b>AI agents (MCP)</b></div>
+        <p className="muted">Give an assistant like Claude scoped, revocable access to your notes, tasks, calendar, goals, focus and files. Every change it makes is logged and can be undone.</p>
+        <div className="dlg-a"><span style={{ flex: 1 }} /><button className="btn sm" disabled={!sy.server} onClick={() => { setSyncOpen(false); useUI.getState().setAgentsOpen(true) }}>Manage agents</button></div>
       </section>
       <section className="dlg-s">
         <div className="dlg-t"><Download size={15} /><b>Backup file</b></div>

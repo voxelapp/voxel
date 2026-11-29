@@ -4,7 +4,7 @@ export type SplitSpec = { kind: 'note' | 'file' | 'tasks' | 'calendar' | 'focus'
 interface UI {
   focusPre: { wingId: string | null; intent: string } | null; setFocusPre(p: { wingId: string | null; intent: string } | null): void
   deckSel: string | null; studying: boolean; openDeck(id: string | null, study?: boolean): void
-  aboutOpen: boolean; setAboutOpen(b: boolean): void; syncOpen: boolean; setSyncOpen(b: boolean): void
+  aboutOpen: boolean; setAboutOpen(b: boolean): void; syncOpen: boolean; setSyncOpen(b: boolean): void; agentsOpen: boolean; setAgentsOpen(b: boolean): void
   split: SplitSpec | null; splitW: number; setSplit(s: SplitSpec | null): void; setSplitW(w: number): void
   taskFlt: 'all' | 'today' | 'overdue' | null; goTasks(f: 'all' | 'today' | 'overdue'): void
   view: View
@@ -20,7 +20,7 @@ export const useUI = create<UI>(set => ({
   deckSel: null, studying: false, openDeck: (deckSel, studying = false) => set({ deckSel, studying, view: 'cards' }),
   focusPre: null, setFocusPre: focusPre => set({ focusPre }),
   aboutOpen: false, setAboutOpen: aboutOpen => set({ aboutOpen }),
-  syncOpen: false, setSyncOpen: syncOpen => set({ syncOpen }),
+  syncOpen: false, setSyncOpen: syncOpen => set({ syncOpen }), agentsOpen: false, setAgentsOpen: agentsOpen => set({ agentsOpen }),
   split: null, splitW: +((typeof localStorage !== 'undefined' && localStorage.getItem('slate.splitw')) || 0.5), setSplit: split => set({ split }), setSplitW: w => { localStorage.setItem('slate.splitw', String(w)); set({ splitW: w }) },
   view: 'home', sel: null, fileSel: null, wingId: null,
   taskFlt: null, goTasks: f => set({ view: 'tasks', taskFlt: f, sel: null }),
