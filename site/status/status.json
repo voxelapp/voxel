@@ -49,11 +49,23 @@
     "s": "done"
    },
    {
+    "t": "Search fix: opening a file from Ctrl K now works, typos still match, best match comes first (v0.3.9)",
+    "s": "done"
+   },
+   {
     "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
     "s": "now"
    },
    {
     "t": "Exam presets from official sources, Indian and international",
+    "s": "todo"
+   },
+   {
+    "t": "Semantic recall: on-device embedding search across notes, tasks and PDFs, so search finds meaning",
+    "s": "todo"
+   },
+   {
+    "t": "Ask Voxel: answers over your notes using your own provider key (OpenCode Go preset, plus any OpenAI-compatible API)",
     "s": "todo"
    },
    {
