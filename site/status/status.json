@@ -732,6 +732,7 @@
   "Design: neutral fills, with the brand blue only in small marks. No glow. Content columns are centred at every window width.",
   "Design: our own look. References show which data matters, never how it should look. Charts use the square voxel block.",
   "Check every page for centring and alignment at the real window size and at 390 px before shipping.",
-  "QA first: no new features until a full pass over every page and state is done and automated layout checks exist."
+  "QA first: no new features until a full pass over every page and state is done and automated layout checks exist.",
+  "Landing page: never show the whole app window at once. Use cropped single panels, one feature at a time, with playful touches (scribbles, highlights, live demo)."
  ]
 }
