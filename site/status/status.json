@@ -151,6 +151,10 @@
    {
     "t": "Study rooms: background heartbeat fix (v0.3.40) and text chat, 7-day messages (v0.3.41, server update pending)",
     "s": "done"
+   },
+   {
+    "t": "Room chat (v0.3.41), calmer centred Focus page and shared room goal (v0.3.42)",
+    "s": "done"
    }
   ]
  },
@@ -668,6 +672,9 @@
   "Neutral commit identity, short human commit titles, no chat text in code, docs or the site.",
   "Free or CC0 assets only, logged in docs/REFERENCES.md.",
   "Every release: tested with real inspection, release notes and README updated, status page updated, tagged and verified as Latest.",
-  "Parked, not started: code signing, Play Store, web app, monetization and growth plan."
+  "Parked, not started: code signing, Play Store, web app, monetization and growth plan.",
+  "Design: neutral fills, with the brand blue only in small marks. No glow. Content columns are centred at every window width.",
+  "Design: our own look. References show which data matters, never how it should look. Charts use the square voxel block.",
+  "Check every page for centring and alignment at the real window size and at 390 px before shipping."
  ]
 }
