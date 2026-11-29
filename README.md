@@ -29,7 +29,7 @@
   <a href="https://voxelapp.github.io/voxel/status/">Status</a>
 </p>
 
-<img src="docs/screens/dark-home.png" alt="Voxel home in the dark theme: goal rings, today, up next" width="100%" />
+<img src="docs/screens/light-home.png" alt="Voxel home in the dark theme: goal rings, today, up next" width="100%" />
 
 </div>
 
@@ -89,10 +89,10 @@ Track marks per subject with a mistakes-to-fix field, and review spaced-repetiti
 <div align="center">
 <img src="docs/screens/light-goals.png" alt="Goals page with nested rings and topic dots" width="100%" />
 <br />
-<img src="docs/screens/dark-tasks.png" alt="Tasks with due chips and an open task" width="49%" />
-<img src="docs/screens/dark-calendar.png" alt="Calendar week view" width="49%" />
+<img src="docs/screens/light-tasks.png" alt="Tasks with due chips and an open task" width="49%" />
+<img src="docs/screens/light-calendar.png" alt="Calendar week view" width="49%" />
 <br />
-<img src="docs/screens/dark-focus.png" alt="Focus timer and session stats" width="49%" />
+<img src="docs/screens/light-focus.png" alt="Focus timer and session stats" width="49%" />
 <img src="docs/screens/light-notes.png" alt="Notes in the light theme" width="49%" />
 </div>
 
