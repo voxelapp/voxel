@@ -29,6 +29,7 @@ function printHtml(html: string): Promise<{ ok: boolean; error?: string }> {
   })
 }
 
+if (inTauri && /Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android')
 if (inTauri && !(window as any).slate) {
   ;(window as any).slate = {
     frameless: !/Android/i.test(navigator.userAgent),

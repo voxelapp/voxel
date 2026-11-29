@@ -1556,3 +1556,6 @@ html:not(.has-tb) .navbtns{left:254px;top:10px}html:not(.has-tb) .sbtoggle{top:1
 .rd:not(.fs){left:244px;transition:left .22s cubic-bezier(.2,.7,.2,1)}
 html:has(.app.nosb) .rd:not(.fs){left:0}
 .app.zen~.rd:not(.fs){left:0}
+html.android{height:100%;box-sizing:border-box;padding-top:max(env(safe-area-inset-top),28px);background:var(--bg)}
+html.android body{height:100%}
+.titlebar,html:has(.app.nosb) .titlebar{background:var(--bg)!important;border-bottom:0}
