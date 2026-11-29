@@ -14,6 +14,7 @@ export async function exportBackup(): Promise<{ count: number }> {
     data[t] = t === 'files' ? await Promise.all(rows.map(async ({ blob, ...m }) => ({ ...m, blob: blob ? await toB64(blob) : null, mime: blob?.type ?? '' }))) : rows
     count += rows.length
   }
+  try { localStorage.setItem('voxel-lastbackup', String(Date.now())) } catch { /* ignore */ }
   const settings: Record<string, string> = {}; for (const k of lsKeys()) settings[k] = localStorage.getItem(k) ?? ''
   const out = new Blob([JSON.stringify({ app: 'voxel-backup', v: 1, at: Date.now(), data, settings })], { type: 'application/json' })
   const a = document.createElement('a'); a.href = URL.createObjectURL(out)

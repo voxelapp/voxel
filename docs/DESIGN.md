@@ -31,3 +31,6 @@ Theme is stored under the `slate-theme` localStorage key and applied as `data-th
 - Wordmark: one vector, V cells plus the letters "oxel" outlined from Inter at weight 620, with the o tucked under the arm of the V and a small clear gap. Do not rebuild it from live text; spacing must not depend on font rendering.
 - Source of truth: `src/ui/Mark.tsx` (`Wordmark`) and the two inline `svg.wmk` elements in `site/index.html`. Regenerate them together.
 - Favicon is the V mark only.
+
+## Surface scale (dark)
+One scale, four steps: base (canvas, toolbars, page headers), chrome (title bar, sidebar), raised (cards, viewer wells), overlay (menus). Tokens `--s-base`, `--s-chrome`, `--s-raised`, `--s-overlay` alias `--bg`, `--side`, `--surface`, `--float`. Nothing else hard-codes a dark grey.

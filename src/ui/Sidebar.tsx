@@ -15,6 +15,7 @@ const NAV: { v: View; label: string; icon: any }[] = [
 ]
 export function Sidebar() {
   const sy = useSync()
+  const lastBk = +(localStorage.getItem('voxel-lastbackup') || 0); const backupDue = sy.phase === 'off' && Date.now() - lastBk > 7 * 864e5
   const { view, go, wingId, setWing } = useUI(); const { items, wings, repos, reloadWings, search } = useData()
   const files = useFiles(); const ft = useFeatures()
   const live = items.filter(i => !i.deletedAt)
@@ -28,7 +29,7 @@ export function Sidebar() {
       <div className="spaces"><button className={!wingId ? 'on' : ''} onClick={() => setWing(null as any)}><i className="sdot" style={{ background: 'var(--ink-3)' }} />All spaces</button>{wings.map(w => <button key={w.id} className={w.id === wingId ? 'on' : ''} style={{ ['--c' as any]: w.color }} onClick={() => setWing(wingId === w.id ? null as any : w.id)}><i className="sdot" />{w.name}</button>)}</div>
       <div className="sp" />
       {ft.focus && <SideNow />}
-      <button className={'syncchip ' + sy.phase} onClick={() => useUI.getState().setSyncOpen(true)} title={sy.error ?? 'Sync settings'}><Cloud size={14} />{sy.phase === 'syncing' ? 'Syncing…' : sy.phase === 'off' ? 'Sync: off' : sy.phase === 'error' ? 'Sync failed' : 'Synced ' + (sy.last ? ago(sy.last).toLowerCase() : '')}</button>
+      <button className={'syncchip ' + sy.phase + (backupDue ? ' due' : '')} onClick={() => useUI.getState().setSyncOpen(true)} title={sy.error ?? (backupDue ? 'Export a backup file or turn on sync' : 'Sync settings')}><Cloud size={14} />{sy.phase === 'syncing' ? 'Syncing…' : sy.phase === 'off' ? (backupDue ? 'Back up your data' : 'Sync: off') : sy.phase === 'error' ? 'Sync failed' : 'Synced ' + (sy.last ? ago(sy.last).toLowerCase() : '')}</button>
     </aside>
   )
 }

@@ -1819,3 +1819,11 @@ html:has(.fchip) .nowdot{bottom:62px}
 .fs-pg .pc{min-height:50px}.fs-pg.day .pc{min-height:36px}
 .fs-se{height:170px}
 }
+/* one dark surface scale: base (canvas, toolbars), chrome (title bar, sidebar), raised (cards, viewer wells), overlay (menus) */
+:root{--s-base:var(--bg);--s-chrome:var(--side);--s-raised:var(--surface);--s-overlay:var(--float)}
+.titlebar{background:linear-gradient(90deg,var(--s-chrome) 0,var(--s-chrome) 244px,var(--s-base) 244px)!important}
+html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base)!important}
+.pdf-bar,.rd-h,.rd-top{background:var(--s-base)}
+:root[data-theme=dark] .pdf-scroll,:root[data-theme=dark] .rd .pdf-scroll{background:var(--s-raised)}
+:root[data-theme=dark] .pdf .pside,:root[data-theme=dark] .pdf .pthumbs{background:var(--s-base)}
+.syncchip.due{color:var(--accent-ink);font-weight:560}
