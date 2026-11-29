@@ -177,12 +177,16 @@
     "s": "done"
    },
    {
-    "t": "Tasks priority ordering, from a reference pass",
-    "s": "doing"
+    "t": "Tasks: priority ordering fixed, By date / By priority views, number keys (v0.3.49)",
+    "s": "done"
    },
    {
     "t": "Goals reference pass and polish, dialog audit",
     "s": "todo"
+   },
+   {
+    "t": "Dialog audit, Goals polish and a Goals reference pass",
+    "s": "doing"
    }
   ]
  },
