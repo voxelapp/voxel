@@ -2,23 +2,24 @@ import { useSyncExternalStore } from 'react'
 import { WELCOME_KEY } from './onboard'
 
 /** Optional parts of the app. Off by default for new profiles, all on for profiles that existed before spaces. */
-export type FeatureId = 'goals' | 'tests' | 'cards' | 'focus'
+export type FeatureId = 'goals' | 'tests' | 'cards' | 'focus' | 'rooms'
 export const FEATURES: { id: FeatureId; label: string; hint: string }[] = [
   { id: 'goals', label: 'Goals', hint: 'Lists of topics or milestones with progress rings' },
   { id: 'tests', label: 'Tests', hint: 'Log scores and past papers, see trends' },
   { id: 'cards', label: 'Flashcards', hint: 'Decks with spaced repetition' },
   { id: 'focus', label: 'Focus timer', hint: 'Pomodoro sessions and weekly hours' },
+  { id: 'rooms', label: 'Study rooms', hint: 'Study live with friends using a room code. Needs the Focus timer' },
 ]
 export type Features = Record<FeatureId, boolean>
 const KEY = 'voxel.features'
-const all = (v: boolean): Features => ({ goals: v, tests: v, cards: v, focus: v })
+const all = (v: boolean): Features => ({ goals: v, tests: v, cards: v, focus: v, rooms: v })
 const subs = new Set<() => void>()
 let cache: Features | null = null
 
 function load(): Features {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...all(false), ...JSON.parse(raw) }
+    if (raw) { const j = JSON.parse(raw); return { ...all(false), rooms: j.rooms === undefined && j.focus === true && localStorage.getItem(WELCOME_KEY) === '1', ...j } }
     // A profile that finished the welcome before this version keeps everything.
     if (localStorage.getItem(WELCOME_KEY) === '1') { const f = all(true); localStorage.setItem(KEY, JSON.stringify(f)); return f }
   } catch { /* ignore */ }

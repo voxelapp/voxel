@@ -29,13 +29,13 @@ const SLIDES: { eyebrow: string; title: string; body: string; art: () => JSX.Ele
 export function Onboarding({ repos, onDone }: { repos: Repos; onDone: (wingId: string | null) => void }) {
   const total = SLIDES.length + 2
   const [i, setI] = useState(0), [name, setName] = useState(userName()), [spaces, setSpaces] = useState<string[]>([]), [custom, setCustom] = useState('')
-  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [tpl, setTpl] = useState<string[]>([]), [ft, setFt] = useState<Features>({ goals: false, tests: false, cards: false, focus: false }), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
+  const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [tpl, setTpl] = useState<string[]>([]), [ft, setFt] = useState<Features>({ goals: false, tests: false, cards: false, focus: false, rooms: false }), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
   const finish = async (go: boolean) => { setBusy(true); const w = await applyPrefs(repos, { name, spaces, presetIds: ft.goals ? pre : [], sample }); setFeatures(ft); localStorage.setItem(WELCOME_KEY, '1'); if (!go) localStorage.setItem('voxel.tour', '1'); onDone(w) }
-  const skip = () => { setFeatures({ goals: false, tests: false, cards: false, focus: false }); localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
+  const skip = () => { setFeatures({ goals: false, tests: false, cards: false, focus: false, rooms: false }); localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
   const next = () => setI(x => Math.min(total - 1, x + 1)), back = () => setI(x => Math.max(0, x - 1))
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; if (e.key === 'ArrowRight' || e.key === 'Enter') { if (i < SLIDES.length) next() } else if (e.key === 'ArrowLeft') back() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [i])
   const tog = (arr: string[], v: string, set: (a: string[]) => void) => set(arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v])
-  const pickTpl = (id: string) => { const on = tpl.includes(id) ? tpl.filter(x => x !== id) : [...tpl, id]; setTpl(on); const f: Features = { goals: false, tests: false, cards: false, focus: false }; for (const t of TEMPLATES) if (on.includes(t.id)) Object.assign(f, t.features); setFt(f) }
+  const pickTpl = (id: string) => { const on = tpl.includes(id) ? tpl.filter(x => x !== id) : [...tpl, id]; setTpl(on); const f: Features = { goals: false, tests: false, cards: false, focus: false, rooms: false }; for (const t of TEMPLATES) if (on.includes(t.id)) Object.assign(f, t.features); setFt(f) }
   const suggested = [...new Set(TEMPLATES.filter(t => tpl.includes(t.id)).flatMap(t => t.spaces))]; const sugg = suggested.length ? suggested : TEMPLATES[1].spaces.slice(0, 3).concat(TEMPLATES[2].spaces.slice(0, 3))
   const addCustom = () => { const v = custom.trim(); if (v && !spaces.includes(v)) setSpaces([...spaces, v]); setCustom('') }
   const slide = SLIDES[i], prefs = i === SLIDES.length, last = i === SLIDES.length + 1

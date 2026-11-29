@@ -1,3 +1,4 @@
+import { useFeatures } from '../data/features'
 import { Rings } from '../ui/Rings'
 import { Together } from './Together'
 import { FocusStats } from './FocusStats'
@@ -21,7 +22,7 @@ export function Focus() {
   const [sound, setSoundS] = useState(() => localStorage.getItem(SOUND_KEY) || 'none')
   const setSound = (v: string) => { localStorage.setItem(SOUND_KEY, v); setSoundS(v); if (active) { if (v === 'none') pl.stop(); else if (v.startsWith('amb-')) pl.playAmbient(v as any); else void pl.playTrack(v) } }
   const [setOpen, setSetOpen] = useState(false)
-  const [tab, setTabS] = useState<Tab>(() => { const v = localStorage.getItem('voxel-fx-tab'); return TABS.some(t => t.id === v) ? v as Tab : 'timer' })
+  const rooms = useFeatures().rooms; const [tab0, setTabS] = useState<Tab>(() => { const v = localStorage.getItem('voxel-fx-tab'); return TABS.some(t => t.id === v) ? v as Tab : 'timer' }); const tab: Tab = tab0 === 'rooms' && !rooms ? 'timer' : tab0
   const setTab = (t: Tab) => { localStorage.setItem('voxel-fx-tab', t); setTabS(t) }
   const po = usePomo()
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
@@ -32,7 +33,7 @@ export function Focus() {
     <div className="view">
       <div className="scroll"><div className="fx">
         <header className="head fx-head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div></header>
-        <nav className="fx-tabs" role="tablist" aria-label="Focus sections">{TABS.map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}</nav>
+        <nav className="fx-tabs" role="tablist" aria-label="Focus sections">{TABS.filter(t => t.id !== 'rooms' || rooms).map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}</nav>
         {tab !== 'timer' && <MiniTimer onOpen={() => setTab('timer')} />}
         {tab === 'timer' && <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
