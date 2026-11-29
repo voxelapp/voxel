@@ -147,19 +147,23 @@
    {
     "t": "Dark theme: one surface scale across title bar, sidebar, toolbars and viewers; backup reminder in the sidebar (v0.3.39)",
     "s": "done"
+   },
+   {
+    "t": "Study rooms: background heartbeat fix (v0.3.40) and text chat, 7-day messages (v0.3.41, server update pending)",
+    "s": "done"
    }
   ]
  },
  "inProgress": [
   {
-   "t": "Rooms solid for the first real use tomorrow",
-   "d": "Worker with goal bars deployed and tested; two-person checks, reconnect and server-down behaviour being hardened."
+   "t": "Shared daily goal and per-subject timer in rooms",
+   "d": "Next after chat; then sync fixes and optional accounts"
   }
  ],
  "next": [
+  "Study rooms: image and PDF sharing with size and quota limits (after chat is live)",
   "Accounts, optional: recovery-phrase sign-in, no email, no name, no paid service; everything keeps working without one",
   "Proper sync and server storage: per-record sync, session history kept forever, previous versions kept 30 days, honest free-tier limits (D1 500 MB per database, 100k row writes a day)",
-  "Study rooms, stage 4: chat first (7-day retention), then image and PDF sharing with size and quota limits",
   "Study rooms, stage 5: shared daily goal",
   "Study rooms, stage 2: per-subject timer",
   "Study rooms, stage 6: optional 'friend started studying' nudges, off by default",
