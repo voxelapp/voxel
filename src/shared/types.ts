@@ -27,7 +27,7 @@ export const uid = () => (crypto as Crypto).randomUUID()
 
 export interface TimeEntry { id: string; itemId: string | null; label: string; start: number; end: number; updatedAt: number; wingId?: string | null; notes?: string }
 
-export interface FileRec { id: string; itemId: string | null; name: string; mime: string; size: number; blob: Blob; createdAt: number; updatedAt: number; deletedAt: number | null; path?: string }
+export interface FileRec { id: string; itemId: string | null; name: string; mime: string; size: number; blob: Blob; createdAt: number; updatedAt: number; deletedAt: number | null; path?: string; ann?: import('../data/ann').AnnDoc }
 export interface TrackRec { id: string; name: string; mime: string; size: number; blob: Blob; createdAt: number }
 
 export interface Cal { id: string; name: string; color: string; updatedAt: number; deletedAt: number | null }

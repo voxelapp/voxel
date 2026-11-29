@@ -21,7 +21,7 @@ export async function syncOnce(db: AppDB, remote: Remote, onChange?: () => void)
     for (const row of rows) {
       const n = jname(t, row.id); seen.add(n); const ru = rem.get(n); const lu = upd(row)
       if (ru === undefined || lu > ru) {
-        if (t === 'files') { const { blob, ...meta } = row; await remote.write(bname(row.id), blob, lu); await remote.write(n, new Blob([JSON.stringify(meta)]), lu) }
+        if (t === 'files') { const { blob, ...meta } = row; if (!rem.has(bname(row.id))) await remote.write(bname(row.id), blob, lu); await remote.write(n, new Blob([JSON.stringify(meta)]), lu) }
         else await remote.write(n, new Blob([JSON.stringify(row)]), lu)
         pushed++
       } else if (ru > lu) { await pull(db, remote, t, n); pulled++ }
@@ -38,6 +38,6 @@ export async function syncOnce(db: AppDB, remote: Remote, onChange?: () => void)
 
 async function pull(db: AppDB, remote: Remote, t: Tbl, name: string) {
   const row = JSON.parse(await (await remote.read(name)).text())
-  if (t === 'files') row.blob = await remote.read(bname(row.id))
+  if (t === 'files') { const cur = await (db as any).files.get(row.id); row.blob = cur?.blob ?? await remote.read(bname(row.id)) }
   await (db as any)[t].put(row)
 }

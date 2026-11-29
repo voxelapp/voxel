@@ -1,3 +1,4 @@
+import { annText } from '../data/ann'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select } from '../ui/Controls'
 import { Columns2, Folder, FolderPlus, FolderUp, ChevronRight, Paperclip, Search, Upload, Trash2, Download, Link2, Music2, LayoutGrid, List as ListIc, X } from 'lucide-react'
@@ -17,7 +18,7 @@ export function Preview({ f }: { f: FileRec }) {
   const k = kind(f.mime); const [text, setText] = useState(''); const url = useMemo(() => URL.createObjectURL(f.blob), [f.id])
   useEffect(() => () => URL.revokeObjectURL(url), [url])
   useEffect(() => { if (k === 'text') f.blob.text().then(t => setText(t.slice(0, 200000))) }, [f.id])
-  if (k === 'pdf') return <PdfViewer blob={f.blob} />
+  if (k === 'pdf') return <PdfViewer file={f} />
   if (k === 'image') return <div className="img-prev"><img src={url} alt={f.name} /></div>
   if (k === 'text') return <pre className="txt-prev selectable">{text}</pre>
   if (k === 'audio') return <div className="empty"><div className="ic"><Music2 size={24} /></div><b>{f.name}</b><audio controls src={url} style={{ marginTop: 12 }} /><button className="btn" style={{ marginTop: 10 }} onClick={() => sharedDb.tracks.add({ id: uid(), name: f.name.replace(/\.[^.]+$/, ''), mime: f.mime, size: f.size, blob: f.blob, createdAt: Date.now() }).then(() => window.dispatchEvent(new Event('palace-tracks')))}>Add to Music library</button></div>
@@ -43,7 +44,7 @@ export function Files() {
   const searching = !!q || f !== 'all'
   const subs = searching ? [] : folders.filter(d => (d.path ?? '') === dir)
   const inDir = (x: FR) => searching || (x.path ?? '') === dir
-  const list = files.filter(x => inDir(x) && (!q || x.name.toLowerCase().includes(q.toLowerCase())) && (f === 'all' || (f === 'other' ? !['pdf', 'image'].includes(kind(x.mime)) : kind(x.mime) === f)))
+  const list = files.filter(x => inDir(x) && (!q || (x.name + ' ' + annText(x.ann)).toLowerCase().includes(q.toLowerCase())) && (f === 'all' || (f === 'other' ? !['pdf', 'image'].includes(kind(x.mime)) : kind(x.mime) === f)))
   const [view, setView] = useState<'list' | 'grid'>(() => (localStorage.getItem('slate.files-view') as any) || 'list'); const [look, setLook] = useState(false)
   const setV = (v: 'list' | 'grid') => { localStorage.setItem('slate.files-view', v); setView(v) }
   const cur = files.find(x => x.id === fileSel) ?? null

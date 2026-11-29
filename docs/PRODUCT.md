@@ -28,3 +28,6 @@ Voxel is a study planner and tracker first, and a notes app second. Study planni
 
 ## Not in scope
 AI assistant features are not planned.
+
+## PDF annotation
+Files opens PDFs in an editor: pen (pressure and stylus, touch ignored while a pen is in use), highlighter, text highlight, underline, text notes, rectangle, ellipse, arrow, eraser, select and move, six colours, three widths, undo/redo, page jump and zoom. Annotations are stored beside the file, never inside it, sync with it, and note text is searchable from Files. "Export" writes a flattened copy with pdf-lib (MIT).
