@@ -88,8 +88,8 @@ let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame((
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const mr=document.querySelector('.midrow');if(mr){for(let i=0;i<24;i++)mr.appendChild(document.createElement('i'));
   const cs=[...mr.children];const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();let n=0;const t=setInterval(()=>{if(n<cs.length)cs[n].classList.add('on');if(n>=3&&cs[n-3])cs[n-3].classList.remove('on');n++;if(n>cs.length+3){clearInterval(t);cs.forEach(c=>c.classList.add('on'))}},rm?0:45)}},{threshold:.6});io.observe(mr)}
- const fv=document.getElementById('fv');if(fv){const cols=13,rows=6;
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=(c>=r&&c<=r+2)||(c>=10-r&&c<=12-r);const i=document.createElement('i');if(!on)i.className='e';else{i.style.transitionDelay=rm?'0s':((r*.09)+(Math.abs(c-6)*.02))+'s'; if(r>=rows-1)i.className="b"}fv.appendChild(i)}
+ const fv=document.getElementById('fv');if(fv){const rows=[[0,1,5,6],[1,2,4,5],[2,3,4],[3]],tone=[.55,.7,.85,1];
+  rows.forEach((cs,r)=>{for(let c=0;c<7;c++){const i=document.createElement('i');if(!cs.includes(c))i.className='e';else{i.style.setProperty('--o',tone[r]);i.style.transitionDelay=rm?'0s':((r*.14)+(Math.abs(c-3)*.03))+'s';if(r===3)i.className='b'}fv.appendChild(i)}});
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){fv.classList.add('on');o.disconnect()}},{threshold:.4}).observe(fv)}
  const lb=document.getElementById('lb2');if(lb){const im=lb.firstElementChild;
   document.addEventListener('click',e=>{const s=e.target.closest('.shot img');if(s){im.src=s.src;im.alt=s.alt;lb.classList.add('on')}else if(lb.classList.contains('on'))lb.classList.remove('on')});
