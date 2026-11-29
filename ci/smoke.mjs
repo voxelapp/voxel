@@ -10,7 +10,7 @@ const errs = []; p.on('pageerror', e => errs.push(String(e.stack||e).slice(0,600
 console.log('ua', await p.evaluate(() => navigator.userAgent), 'dpr', await p.evaluate(() => devicePixelRatio))
 await p.evaluate(() => { localStorage.setItem('voxel.welcome', '1'); localStorage.setItem('voxel.tour', '1') })
 const b64 = fs.readFileSync('ci/latex.pdf').toString('base64')
-await p.evaluate(b64 => new Promise(res => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const blob = new Blob([bin], { type: 'application/pdf' }); const rq = indexedDB.open('palace'); rq.onsuccess = () => { const db = rq.result; const tx = db.transaction(['files'], 'readwrite'); const n = Date.now(); const add = (id, name, path, mime = 'inode/directory', bl = new Blob([]), size = 0) => tx.objectStore('files').put({ id, itemId: null, name, mime, size, blob: bl, createdAt: n, updatedAt: n, deletedAt: null, path }); add('d1', 'Mathematics', ''); add('f1', '04. Determinants.pdf', 'Mathematics', 'application/pdf', blob, bin.length); tx.oncomplete = () => res() } }), b64)
+await p.evaluate(b64 => new Promise(res => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const blob = new Blob([bin], { type: 'application/pdf' }); const rq = indexedDB.open('palace'); rq.onsuccess = () => { const db = rq.result; const tx = db.transaction(['files'], 'readwrite'); const n = Date.now(); const add = (id, name, path, mime = 'inode/directory', bl = new Blob([]), size = 0) => tx.objectStore('files').put({ id, itemId: null, name, mime, size, blob: bl, createdAt: n, updatedAt: n, deletedAt: null, path }); add('d1', 'Mathematics', ''); add('f1', '04. Determinants.pdf', 'Mathematics', 'application/pdf', blob, bin.length); add('f2', 'Clean copy.pdf', 'Mathematics', 'application/pdf', blob, bin.length); tx.oncomplete = () => res() } }), b64)
 await p.reload({ waitUntil: 'networkidle0' }); await wait(2000); os('01_start')
 const key = async (k, m) => { if (m) await p.keyboard.down(m); await p.keyboard.press(k); if (m) await p.keyboard.up(m) }
 await key('k', 'Control'); await wait(500); await p.keyboard.type('determ'); await wait(500); os('02_search')
@@ -86,16 +86,16 @@ try {
 try {
   const sp = await p.evaluate(() => [...document.querySelectorAll('.spaces button')].map(e => e.textContent.trim()))
   console.log('spaces', JSON.stringify(sp), 'general count', sp.filter(x => x === 'General').length)
-  if (!(await p.$('.pdf-scroll'))) { await key('k','Control'); await wait(400); await p.keyboard.type('determ'); await wait(400); await p.keyboard.press('Enter'); await wait(2000) }
+  await key('Escape'); await wait(500); await key('k','Control'); await wait(400); await p.keyboard.type('clean copy'); await wait(600); await p.keyboard.press('Enter'); await wait(2500)
   const zl = () => p.evaluate(() => [...document.querySelectorAll('button')].map(e => e.textContent.trim()).find(t => /^\d+%$/.test(t)))
-  console.log('zoom start', await zl())
+  console.log('zoom start', await zl()); os('15a_clean_100')
   const c = await p.evaluate(() => { const r = document.querySelector('.pdf-scroll').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
   await p.evaluate(({ x, y }) => { const e = document.querySelector('.pdf-scroll'); for (let i = 0; i < 4; i++) e.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -100, clientX: x, clientY: y, bubbles: true, cancelable: true })) }, c)
-  await wait(600); console.log('zoom after ctrl+wheel', await zl()); os('15_wheel_zoom')
+  await wait(2200); console.log('zoom after ctrl+wheel', await zl()); os('15_wheel_zoom')
   const cs = await p.createCDPSession()
   const tp = (type, pts) => cs.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) })
   await tp('touchStart', [[c.x - 40, c.y], [c.x + 40, c.y]])
   for (let i = 1; i <= 10; i++) { await tp('touchMove', [[c.x - 40 - i * 8, c.y], [c.x + 40 + i * 8, c.y]]); await wait(30) }
-  await tp('touchEnd', []); await wait(600); console.log('zoom after touch pinch', await zl()); os('16_touch_zoom')
+  await tp('touchEnd', []); await wait(2200); console.log('zoom after touch pinch', await zl()); os('16_touch_zoom')
 } catch (e) { console.log('zoom step failed', String(e).slice(0, 200)) }
 console.log('errors', errs.slice(0, 5)); await b.disconnect()
