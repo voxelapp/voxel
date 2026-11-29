@@ -131,6 +131,10 @@
    {
     "t": "Fix stuck cursor in full screen reader (v0.3.20)",
     "s": "done"
+   },
+   {
+    "t": "Reader no longer covers Settings/sidebar clicks, cleaner text highlights, Windows smoke run in CI (v0.3.21)",
+    "s": "done"
    }
   ]
  },
