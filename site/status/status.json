@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T03:39:55Z",
+ "updated": "2026-11-29T03:53:21Z",
  "summary": "Voxel is a study planner first and a notes app second. The new landing page with a 3D cube hero and a mobile-first layout is live. Current work: landing polish, the flat workspace, and a tower view where topics are blocks.",
  "milestone": {
   "name": "One flat workspace and polish",
@@ -68,8 +68,8 @@
   "macOS build"
  ],
  "now": {
-  "t": "Desktop polish, then delight pass",
-  "since": "2026-11-29T03:39:55Z"
+  "t": "Releasing no-demo fix",
+  "since": "2026-11-29T03:53:21Z"
  },
  "history": [
   {
@@ -355,6 +355,10 @@
   {
    "at": "2026-11-29T03:39:55Z",
    "t": "Planned: installer polish (branded NSIS images, finish page, launch after install)"
+  },
+  {
+   "at": "2026-11-29T03:53:21Z",
+   "t": "v0.1.13 Electron and tauri.8 building: sample content is opt-in only"
   }
  ]
 }
