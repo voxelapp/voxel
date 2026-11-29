@@ -15,13 +15,13 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 $('.rv').forEach((e,i)=>io.observe(e));$('.trio').forEach(t=>$('article',t).forEach((a,i)=>a.style.setProperty('--d',i)))
 // hero loop
 const hs=document.getElementById('hero-stage');let hv=false,htok={v:0}
-const heroRun=async()=>{const tok=htok={v:0};const q=s=>hs.querySelector(s);
- while(!tok.v){ $('.chk li',hs).forEach(l=>l.classList.remove('ok'));q('mark.y').classList.remove('on');q('.tp').textContent='';q('.c1').style.transform='';
+const heroRun=async()=>{const tok=htok={v:0};const q=s=>hs.querySelector(s),doc=q('.doc'),cu=q('.c1');
+ const to=(el,dx=14,dy=16)=>{const d=doc.getBoundingClientRect(),r=el.getBoundingClientRect(),rest=cu.offsetLeft,rt=cu.offsetTop;cu.style.transform=`translate(${r.left-d.left+dx-rest}px,${r.top-d.top+dy-rt}px)`}
+ while(!tok.v){ $('.chk li',hs).forEach(l=>l.classList.remove('ok'));q('mark.y').classList.remove('on');q('.tp').textContent='';cu.style.transform=''
   await wait(500);if(tok.v)return;await typeInto(q('.tp'),34,tok);if(tok.v)return
-  q('.c1').style.transform='translate(120px,34px)';await wait(900);q('mark.y').classList.add('on');await wait(900)
-  await wait(600)
-  for(const l of $('.chk li',hs)){if(tok.v)return;l.classList.add('ok');await wait(1100)}
-  await wait(4200)}}
+  await wait(500);to(q('mark.y'),4,18);await wait(1300);if(tok.v)return;q('mark.y').classList.add('on');await wait(800)
+  for(const l of $('.chk li',hs)){if(tok.v)return;to(l.querySelector('i'),6,10);await wait(1300);if(tok.v)return;l.classList.add('ok');await wait(700)}
+  if(tok.v)return;cu.style.transform='';await wait(4200)}}
 new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!hv){hv=true;heroRun()}else if(!on&&hv){hv=false;htok.v=1}},{threshold:.15}).observe(hs)
 // scenes
 const scenes=$('.scene[data-i]'),caps=$('.cap'),dn=$('.dotsnav i');let cur=-1,stok={v:0}
