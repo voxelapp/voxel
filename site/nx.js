@@ -7,3 +7,4 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
 const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect()
 on('lvmk',500);setTimeout(()=>{pt.style.left='14%';pt.style.top='76%'},1200);on('lc1',2600);setTimeout(()=>{pt.style.left='16%';pt.style.top='83%'},3000);on('lc2',4000);setTimeout(()=>{pt.style.left='16%';pt.style.top='90%'},4300);on('lc3',5300)
 setTimeout(()=>{pt.style.left='80%';pt.style.top='108%'},5900);on('lt1',7000);on('lt2',7600);setTimeout(()=>q('lvn').textContent='11',8200);setTimeout(()=>{pt.style.left='60%';pt.style.top='70%'},9000)},{threshold:.5});o.observe(S)})()
+;(()=>{const S=document.getElementById('lvs');if(!S)return;const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){S.classList.add('go');o.disconnect()}},{threshold:.4});o.observe(S)})()

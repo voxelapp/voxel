@@ -76,3 +76,13 @@
 @media(max-width:900px){.lvtask{position:relative;right:auto;bottom:auto;margin-top:-20px;width:min(340px,92%)}.lvdoc{padding:22px 22px 30px}.lvdoc h3{font-size:28px}.lvp{font-size:16px}}
 @font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+.lvs{--cor:#E8604C}.lvn{position:absolute;font:700 24px Caveat,"Segoe Script",cursive;color:var(--cor);transform:rotate(-4deg);white-space:nowrap;z-index:3;opacity:0;transition:opacity .6s}.lvs.go .lvn,.lvs.go .lva,.lvs.go .lvcir{opacity:1}
+.lvn1{left:2%;top:11%}.lvn2{right:4%;top:44%}.lvn3{right:-2%;bottom:-82px}
+.lva{position:absolute;width:90px;height:60px;fill:none;stroke:var(--cor);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;z-index:3}
+.lva path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s .3s ease}.lvs.go .lva path,.lvs.go .lvcir path{stroke-dashoffset:0}
+.lva1{left:6%;top:19%;transform:rotate(18deg) scale(.8)}.lva2{right:7%;top:35%;transform:scale(.8) rotate(-12deg)}.lva3{right:12%;bottom:-58px;transform:scaleX(-1) scale(.8)}
+.lvcir{position:absolute;right:94px;bottom:-26px;width:82px;height:46px;fill:none;stroke:#4F6BFF;stroke-width:2.6;stroke-linecap:round;opacity:0;z-index:3;pointer-events:none}.lvcir path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s 1.2s ease}
+@media(max-width:900px){.lvn,.lva,.lvcir{display:none}}
+.lvn2{right:auto;left:-3%;top:68%}.lva2{right:auto;left:5%;top:76%;transform:scale(.8) rotate(160deg) scaleX(-1)}
+.lvcir{right:236px;bottom:-18px;width:58px;height:44px}
