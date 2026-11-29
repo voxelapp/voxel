@@ -153,6 +153,7 @@
   }
  ],
  "next": [
+  "Android tablet: debug APK on CI, then tablet layout and S Pen (in progress)",
   "Google Drive sync",
   "Exam presets from official sources",
   "Landing stage 3 and screenshot reshoot",
