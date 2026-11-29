@@ -36,7 +36,7 @@ export function chime(up: boolean) { try { ctx ??= new AudioContext(); const c =
 
 const recording = () => !!useTimer.getState().active
 async function openFocus() { const s = usePomo.getState(); if (!recording()) await useTimer.getState().start(null, s.label || 'Study session', s.wingId) }
-async function closeFocus() { if (recording()) await useTimer.getState().stop({ quiet: true }) }
+async function closeFocus(quiet = true) { if (recording()) await useTimer.getState().stop({ quiet }) }
 
 export const usePomo = create<P>((set, get) => ({
   cfg: cfg0, mode: saved.mode || 'focus', status: saved.status || 'idle', endAt: saved.endAt || 0, left: saved.left || cfg0.focus * 60000, round: saved.round || 1, label: saved.label || '', wingId: saved.wingId ?? null, done: fresh ? saved.done || 0 : 0,
@@ -57,7 +57,8 @@ export const usePomo = create<P>((set, get) => ({
 
 async function finish(natural: boolean) {
   const s = usePomo.getState()
-  if (s.mode === 'focus') await closeFocus()
+  /* A round that ran to its end opens the session summary when it has no subject yet, or when it closes a full cycle. Other rounds save quietly. */
+  if (s.mode === 'focus') await closeFocus(!(natural && (!s.wingId || s.label === 'Study session' || !s.label || s.round >= s.cfg.rounds)))
   const n = after(s.mode, s.round, s.cfg)
   const done = s.mode === 'focus' && natural ? s.done + 1 : s.done
   const go = natural && s.cfg.auto
