@@ -3,7 +3,7 @@ import worker from './worker.js'
 const sq = new DatabaseSync(':memory:'); sq.exec(await (await import('node:fs/promises')).readFile(new URL('./schema.sql', import.meta.url), 'utf8'))
 // node:sqlite binds an empty blob as NULL, D1 does not; pad it so NOT NULL columns accept it
 const conv = v => v instanceof ArrayBuffer ? (v.byteLength ? new Uint8Array(v) : new Uint8Array(1)) : v
-const DB = { async batch(list) { sq.exec('BEGIN'); try { for (const x of list) await x.run(); sq.exec('COMMIT') } catch (e) { sq.exec('ROLLBACK'); throw e } return [] }, prepare(sql) { let args = []; const st = sq.prepare(sql); const o = { bind(...a) { args = a.map(conv); return o },
+const DB = { async batch(list) { sq.exec('BEGIN'); try { const out = []; for (const x of list) out.push(await (x.isSelect ? x.all() : x.run())); sq.exec('COMMIT'); return out } catch (e) { sq.exec('ROLLBACK'); throw e } }, prepare(sql) { let args = []; const st = sq.prepare(sql); const o = { isSelect: /^\s*select/i.test(sql), bind(...a) { args = a.map(conv); return o },
   async run() { st.run(...args); return {} }, async first() { return st.get(...args) ?? null }, async all() { return { results: st.all(...args) } } }; return o } }
 const env = { DB, OPEN_REGISTRATION: '1' }
 const call = (t, p, init = {}) => worker.fetch(new Request('http://x' + p, { ...init, headers: { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(init.headers || {}) } }), env)
