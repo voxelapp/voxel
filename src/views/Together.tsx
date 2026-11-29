@@ -8,7 +8,7 @@ const hue = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0),
 const LABEL = { studying: 'Focusing', break: 'On a break', idle: 'Not studying' } as const
 
 export function Together() {
-  const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false)
+  const r = useRoom(); const [codeIn, setCodeIn] = useState(''); const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false); const [by, setBy] = useState<'today' | 'week'>('today')
   const now = useNow(!!r.code)
   const nickOk = r.nick.trim().length > 0
   const go = (c: string) => { if (nickOk) r.join(c) }
@@ -28,22 +28,25 @@ export function Together() {
       </div>
     </section>)
   const since = (m: Member) => m.el + (now - r.at > 0 && m.status !== 'idle' && m.online ? now - r.at : 0)
-  const list = [...r.members].sort((a, b) => b.today - a.today)
-  const top = list[0]?.today >= 60000 ? list[0].id : ''
+  const list = [...r.members].sort((a, b) => b[by] - a[by])
+  const top = list[0]?.[by] >= 60000 ? list[0].id : ''
+  const together = r.members.reduce((s, m) => s + m.today, 0)
   const studying = list.filter(m => m.status === 'studying' && m.online).length
   return (
     <section className="tg">
-      <header className="sh"><span className="eyebrow">Study together · {studying} focusing now</span>
+      <header className="sh"><span className="eyebrow">Study together</span>
         <span className="tg-act"><button className="tg-code-b" title="Copy room code" onClick={() => { void navigator.clipboard?.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 1400) }}><b>{r.code}</b><Copy size={12} />{copied ? 'Copied' : ''}</button>
           <button className="iconbtn" aria-label="Leave room" title="Leave room" onClick={() => r.leave()}><LogOut size={15} /></button></span></header>
       {r.error && <div className="tg-err">{r.error}</div>}
+      <div className="tg-sum"><span><b>{fmtH(together)}</b> together today{studying ? ` · ${studying} focusing now` : ''}</span><div className="seg sm2"><button className={by === 'today' ? 'on' : ''} onClick={() => setBy('today')}>Today</button><button className={by === 'week' ? 'on' : ''} onClick={() => setBy('week')}>Week</button></div></div>
       <div className="tg-list">{list.map(m => {
         const on = m.online, st = on ? m.status : 'idle'
         return <div key={m.id} className={'tg-row ' + st + (m.id === r.id ? ' me' : '')}>
           <span className="tg-av" style={{ background: hue(m.id) }}>{m.nick.slice(0, 1).toUpperCase()}<i className="tg-dot" /></span>
           <span className="tg-n"><b>{m.nick}{m.id === r.id ? ' (you)' : ''}</b><small>{on ? (st === 'studying' && m.label ? m.label : LABEL[st]) : 'Offline'}</small></span>
           <span className="tg-t">{st !== 'idle' ? fmt(since(m)) : ''}</span>
-          <span className="tg-s"><b>{top === m.id && <Crown size={12} />}{fmtH(m.today)}</b><small>today{m.streak > 1 ? ` · ${m.streak} day streak` : ''}</small></span>
+          <span className="tg-s"><b>{top === m.id && <Crown size={12} />}{fmtH(m[by])}</b><small>{by === 'today' ? 'today' : 'this week'}{m.streak > 1 ? ` · ${m.streak} day streak` : ''}</small></span>
+          {by === 'today' && m.goal ? <span className="tg-bar" title={`Daily goal ${fmtH(m.goal * 60000)}`}><i style={{ width: Math.min(100, (m.today / 60000 / m.goal) * 100) + '%', background: hue(m.id) }} /></span> : null}
         </div>
       })}{!list.length && <div className="muted" style={{ padding: '14px 0' }}>Connecting...</div>}</div>
       <div className="tg-foot"><label className="tg-chk"><input type="checkbox" checked={r.shareLabel} onChange={e => r.setShareLabel(e.target.checked)} />Show what I am working on</label><span className="muted">Share the code <b>{r.code}</b> with friends.</span></div>

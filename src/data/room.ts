@@ -5,7 +5,7 @@ import { useWeek } from './time'
 
 /* Study rooms: join by a 6 character code, no account. Only a nickname, a status, the session clock and
    three totals leave the device. Nothing about notes, tasks or titles is ever sent. */
-export interface Member { id: string; nick: string; status: 'studying' | 'break' | 'idle'; el: number; label: string; today: number; week: number; streak: number; online: boolean }
+export interface Member { id: string; nick: string; status: 'studying' | 'break' | 'idle'; el: number; label: string; today: number; week: number; streak: number; goal?: number; online: boolean }
 interface R { code: string; nick: string; id: string; url: string; members: Member[]; at: number; error: string; shareLabel: boolean
   setNick(n: string): void; setUrl(u: string): void; setShareLabel(v: boolean): void; join(code: string): void; leave(): void; set(p: Partial<R>): void }
 const K = 'voxel.room'
@@ -36,7 +36,7 @@ export function useRoomBeat() {
       const running = po.status === 'running', status = running ? (po.mode === 'focus' ? 'studying' : 'break') : 'idle'
       const el = running ? Math.max(0, minutesOf(po.cfg, po.mode) * 60000 - (po.endAt - Date.now())) : 0
       try {
-        const res = await fetch(`${r.url}/v1/room/${code}/hb`, { method: 'POST', body: JSON.stringify({ id: r.id, nick: r.nick || 'Guest', status, el, label: r.shareLabel && status === 'studying' ? po.label : '', today: w.today, week: w.week, streak: w.streak }) })
+        const res = await fetch(`${r.url}/v1/room/${code}/hb`, { method: 'POST', body: JSON.stringify({ id: r.id, nick: r.nick || 'Guest', status, el, label: r.shareLabel && status === 'studying' ? po.label : '', today: w.today, week: w.week, streak: w.streak, goal: +(localStorage.getItem('palace-goal-min') || 180) }) })
         const j = await res.json().catch(() => ({}))
         if (res.ok) useRoom.getState().set({ members: j.members, at: Date.now(), error: '' })
         else useRoom.getState().set({ error: j.error === 'full' ? 'This room is full (12 people).' : res.status === 404 || res.status === 401 ? 'This server does not have study rooms yet. Update it, or paste another server address under Server.' : 'Could not reach the room.' })

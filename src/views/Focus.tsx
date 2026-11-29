@@ -74,14 +74,14 @@ export function Focus() {
         </section>
         <Together />
         <section className="fx-top">
-          <div className="fx-stat fx-ringstat"><Rings size={84} rings={[{ f: pct / 100, color: '#4F6BFF', label: 'Today' }, { f: w.week / 60000 / (goal * 7), color: '#8FA0FF', label: 'Week' }]} center={<b>{Math.round(pct)}</b>} /><div><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b><button className="linkbtn" onClick={setG}>of {fmtH(goal * 60000)} goal</button></div></div>
+          <div className="fx-stat fx-ringstat"><Rings size={84} rings={[{ f: pct / 100, color: '#4F6BFF', label: 'Today' }, { f: w.week / 60000 / (goal * 7), color: '#8FA0FF', label: 'Week' }]} center={<b>{Math.round(pct)}%</b>} /><div><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b><button className="linkbtn" onClick={setG}>of {fmtH(goal * 60000)} goal</button></div></div>
           <div className="fx-stat"><span className="eyebrow">This week</span><b>{fmtH(w.week)}</b><span className="muted">{fmtH(avg)} a day on average</span></div>
-          <div className="fx-stat"><span className="eyebrow">Streak</span><b>{w.streak} days</b><span className="muted">Best day {fmtH(best)}</span></div>
+          <div className="fx-stat"><span className="eyebrow">Streak</span><b>{w.streak} {w.streak === 1 ? 'day' : 'days'}</b><span className="muted">Best day {fmtH(best)}</span></div>
         </section>
         <div className="fx-grid">
           <section><header className="sh"><span className="eyebrow">{range === 'week' ? 'Last 7 days' : new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span><div className="seg sm2"><button className={range === 'week' ? 'on' : ''} onClick={() => setRange('week')}>Week</button><button className={range === 'month' ? 'on' : ''} onClick={() => setRange('month')}>Month</button></div></header>
             {range === 'month' ? <MonthHeat entries={w.entries} today={w.todayStart} /> : <>
-            <div className="bars2">{w.days.map((d, i) => <div key={i} className={'c' + (d.a === w.todayStart ? ' now' : '')}><em>{d.v ? fmtH(d.v) : ''}</em><i style={{ height: Math.max(3, (d.v / max) * 100) + '%' }} /><span>{new Date(d.a).toLocaleDateString('en-US', { weekday: 'short' })}</span></div>)}</div></>}</section>
+            <div className="bars2">{w.days.map((d, i) => <div key={i} className={'c' + (d.a === w.todayStart ? ' now' : '') + (d.v ? '' : ' z')}><em>{d.v ? fmtH(d.v) : ''}</em><i style={{ height: Math.max(3, (d.v / max) * 100) + '%' }} /><span>{new Date(d.a).toLocaleDateString('en-US', { weekday: 'short' })}</span></div>)}</div></>}</section>
           <section><header className="sh"><span className="eyebrow">By subject · 14 days</span></header>
             {subs.map(s => <div className="subj" key={s.id}><span className="sd" style={{ background: s.color }} /><span className="sn">{s.name}</span><div className="sb"><i style={{ width: (s.ms / total) * 100 + '%', background: s.color }} /></div><span className="sp2">{Math.round((s.ms / total) * 100)}%</span><b>{fmtH(s.ms)}</b></div>)}
             {!subs.length && <div className="muted" style={{ padding: '14px 0' }}>No sessions yet.</div>}</section>

@@ -1245,7 +1245,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 @keyframes updin{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.updbar{animation:none}}
 /* Focus: calm default, settings behind one disclosure */
-.pomo{grid-template-columns:minmax(0,1fr)!important;justify-items:center;max-width:620px;margin:0 auto 34px!important;padding:36px 32px 22px!important;gap:6px!important;border-radius:22px}
+.pomo{grid-template-columns:minmax(0,1fr)!important;justify-items:center;max-width:620px;margin:0 auto!important;padding:36px 32px 22px!important;gap:6px!important;border-radius:22px}
 .pomo-l{gap:20px;width:100%}
 .pomo-l .fx-main{font:500 22px/1.2 var(--ui);letter-spacing:-.025em;text-align:center;width:100%;max-width:420px;border:0;border-bottom:1px solid var(--hair);padding:0 0 10px}
 .pomo-l .fx-main::placeholder{color:var(--ink-3);opacity:.75}
@@ -1608,3 +1608,12 @@ html:has(.fchip) .nowdot{bottom:62px}
 .tg-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:8px;align-items:center}.tg-chk{display:inline-flex;gap:8px;align-items:center;color:var(--ink-2);font:500 12.5px var(--ui)}
 @media(max-width:640px){.tg-row{grid-template-columns:34px minmax(0,1fr) auto}.tg-s{display:none}}
 .tg .sh{gap:14px;flex-wrap:wrap}
+.tg-sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--ink-2);font:500 12.5px var(--ui)}.tg-sum b{color:var(--ink)}
+.tg-row{position:relative}.tg-bar{position:absolute;left:62px;right:16px;bottom:5px;height:3px;border-radius:2px;background:var(--hair)}.tg-bar i{display:block;height:100%;border-radius:2px;opacity:.85}
+
+/* focus page rhythm: one 32px gap between blocks */
+.fx{gap:32px}.fx>.pomo{margin-bottom:0!important}.fx>section>.sh{margin-top:0}
+.bars2 .c.z i{height:2px!important;background:var(--hair-2)}
+.tg .sh{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px}
+.tg-sum{margin:2px 0 10px}.tg-foot{padding-top:12px}
+@media(max-width:700px){.fx-top{grid-template-columns:1fr}.fx-stat+.fx-stat{border-left:0;border-top:1px solid var(--hair)}.tg .sh{flex-wrap:nowrap}.tg-sum{flex-wrap:wrap;gap:8px}}
