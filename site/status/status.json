@@ -61,8 +61,20 @@
     "s": "done"
    },
    {
-    "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
+    "t": "Settings: title bar logo now opens the full Settings page (v0.3.13)",
+    "s": "done"
+   },
+   {
+    "t": "Tests: plain timed practice (timer only), real Subject dropdown, Coaching tests category, delete removes both copies (v0.3.13)",
+    "s": "done"
+   },
+   {
+    "t": "Right-click app menus instead of the browser menu",
     "s": "now"
+   },
+   {
+    "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
+    "s": "todo"
    },
    {
     "t": "Exam presets from official sources, Indian and international",
