@@ -57,6 +57,10 @@
     "s": "done"
    },
    {
+    "t": "Note focus mode: editor alone in a centred column, toolbar button, Ctrl Shift F or F11, Esc to leave (v0.3.11)",
+    "s": "done"
+   },
+   {
     "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
     "s": "now"
    },
