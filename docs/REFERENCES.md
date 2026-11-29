@@ -68,3 +68,30 @@ Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyle
 - Notion, delete and restore: https://www.notion.com/help/duplicate-delete-and-restore-content . Took: restore returns the item to where it was.
 - Bear, backup and restore: https://bear.app/faq/backup-restore/ . Took: keep a safety copy before any restore.
 - Standard Notes, duplicates on conflict: https://github.com/standardnotes/forum/issues/1569 . Took: keep both texts as a clearly named copy, never overwrite silently.
+
+## Rings, completion and capacity (v0.3.8), 24 sources
+Read in full: Apple Fitness teardown (productguys.arthakram.in/teardowns/apple-fitness-rings): an unfinished arc makes the gap visible, three rings is the number you can state aloud. Took: two rings on Focus, one on the planner. Streaks teardown (gummble.com/showcase/streaks-ios): ring fill on tap, counts as the only gamification. Things 3 (blakecrosley.com/guides/design/things): the check fills, then ticks, about 500 ms. Took: a 340 ms ease-out ring pulse plus a drawn tick, off under reduced motion.
+Scanned for pacing, state and density:
+- https://journals.sagepub.com/doi/10.1177/13548565261442032
+- https://swipefile.design/ref/mobile-streaks/
+- https://mobbin.com/explore/screens/9badad21-688b-4324-902b-4660eb1d77ed
+- https://www.ripplix.com/library/select-todoist-productivity-5830
+- https://help.sunsama.com/docs/usage-guides/tasks/planned-and-actual-times/
+- https://www.usemotion.com/help/project-management/capacity-planning/capacity-planning-faq
+- https://ixd.prattsi.org/2022/09/design-critique-forest-ios-app/
+- https://dailydesignchallenge.com/breakdowns/forest/
+- https://dezzayn.com/apps/opal
+- https://docs.gentler.app/understanding-your-activity-path/what-is-the-activity-path
+- https://ouraring.com/blog/readiness-score/
+- https://www.uxsnaps.com/daily-health-dashboard
+- https://m3.material.io/components/progress-indicators/guidelines
+- https://blakecrosley.com/guides/design/amie
+- https://akiflow.com/features/time-blocking
+- https://builtux.com/why-linear-feels-instant-optimistic-ui-local-first-ux-2026/
+- https://dailydesignchallenge.com/breakdowns/structured/
+- https://help.reclaim.ai/en/articles/6332766-focus-time-overview-defend-time-for-productive-work
+- https://interfacelineage.com/apple-watch-activity-rings
+- https://uiland.design/screens/superlist/screens/2268fd7b-af0e-4626-b630-fc432066b9ff/flows/marking-tasks-as-completed
+- https://screenrove.com/ticktick/product/ticktick-product-pomodoro
+- https://screensdesign.com/showcase/flow-focus-pomodoro-timer
+Running total in this file: 36 sources.

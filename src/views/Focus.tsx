@@ -1,3 +1,4 @@
+import { Rings } from '../ui/Rings'
 import { askText } from '../ui/Ask'
 import { useState, useRef, useEffect } from 'react'
 import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff, ChevronDown } from 'lucide-react'
@@ -71,8 +72,7 @@ export function Focus() {
           </div>}</div>
         </section>
         <section className="fx-top">
-          <div className="fx-stat"><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b>
-            <div className="goal"><i style={{ width: pct + '%' }} /></div><button className="linkbtn" onClick={setG}>{Math.round(pct)}% of {fmtH(goal * 60000)} goal</button></div>
+          <div className="fx-stat fx-ringstat"><Rings size={84} rings={[{ f: pct / 100, color: '#4F6BFF', label: 'Today' }, { f: w.week / 60000 / (goal * 7), color: '#8FA0FF', label: 'Week' }]} center={<b>{Math.round(pct)}</b>} /><div><span className="eyebrow">Today</span><b>{fmtH(w.today)}</b><button className="linkbtn" onClick={setG}>of {fmtH(goal * 60000)} goal</button></div></div>
           <div className="fx-stat"><span className="eyebrow">This week</span><b>{fmtH(w.week)}</b><span className="muted">{fmtH(avg)} a day on average</span></div>
           <div className="fx-stat"><span className="eyebrow">Streak</span><b>{w.streak} days</b><span className="muted">Best day {fmtH(best)}</span></div>
         </section>
