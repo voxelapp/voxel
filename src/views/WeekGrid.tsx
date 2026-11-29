@@ -10,7 +10,7 @@ export const evHeight = (start: number, end: number) => Math.max(22, ((end - sta
 const H0 = 0, H1 = 24, SNAP = 15, DAY = 86400000
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '')
 const fmtDay = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString('en-US', o)
-interface Props { days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]
+interface Props { planner?: boolean; days: number[]; today: number; events: CalEvent[]; cals: Cal[]; tasks: (k: string) => Item[]; sess: (k: string) => { id: string; label: string; start: number; end: number; wingId?: string | null }[]
   daily: (k: string) => Item | undefined; keyOf: (t: number) => string; color: (w: string | null | undefined) => string; wingOf: (e: any) => string | null; openTask: (i: Item) => void; openDaily: (t: number) => void; sum: (k: string) => number; focusNew: number; taskOf: (id: string | null | undefined) => Item | undefined; toggleTask: (i: Item, row?: Element | null) => void; dropTask: (id: string, start: number) => void; startFocus: (e: CalEvent) => void }
 
 export function WeekGrid(p: Props) {
@@ -60,7 +60,7 @@ export function WeekGrid(p: Props) {
       <div className="cw-head" style={{ ['--n' as any]: days.length }}><span />{days.map(t => <div key={t} className={t === today ? 'today' : ''}><span>{fmtDay(t, { weekday: 'short' })}</span><b>{new Date(t).getDate()}</b>{p.sum(p.keyOf(t)) > 0 && <em>{fmtH(p.sum(p.keyOf(t)))}</em>}</div>)}</div>
       <div className="cw-all" style={{ ['--n' as any]: days.length }}><span>All day</span>{days.map(t => { const k = p.keyOf(t); const ad = events.filter(e => e.allDay && p.keyOf(e.start) === k)
         type Chip = { id: string; node: JSX.Element }
-        const chips: Chip[] = [...ad.map(e => ({ id: e.id, node: <button key={e.id} className="ad" title={e.title} style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button> })), ...p.tasks(k).map(i => ({ id: i.id, node: <button key={i.id} title={i.title} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button> }))]
+        const chips: Chip[] = [...ad.map(e => ({ id: e.id, node: <button key={e.id} className="ad" title={e.title} style={{ ['--c' as any]: calOf(e.calId)?.color }} onClick={() => setPop(e.id)}><span>{e.title}</span></button> })), ...(p.planner ? [] : p.tasks(k)).map(i => ({ id: i.id, node: <button key={i.id} title={i.title} className={'ad task' + (i.status === 'done' ? ' done' : '')} onClick={() => p.openTask(i)}><i style={{ borderColor: p.color(i.wingId) }} /><span>{i.title}</span></button> }))]
         const open = moreDay === t; const shown = open ? chips : chips.slice(0, 2)
         return <div key={t}>{shown.map(c => c.node)}
           {chips.length > 2 && <button className="ad-more" onClick={() => setMoreDay(open ? null : t)}>{open ? 'Show less' : `+${chips.length - 2} more`}</button>}

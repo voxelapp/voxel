@@ -1,7 +1,7 @@
 import { BRAND } from '../brand'
 import { askText } from './Ask'
 import { Wordmark } from './Mark'
-import { Home, FileText, CheckSquare, Paperclip, Timer, Layers, Search, Plus, CalendarDays, Cloud, ListChecks, ClipboardCheck } from 'lucide-react'
+import { Home, FileText, CheckSquare, Paperclip, Timer, Layers, Search, Plus, CalendarDays, ListTodo, Cloud, ListChecks, ClipboardCheck } from 'lucide-react'
 import { useUI, View } from '../store'
 import { useSync } from '../sync/service'
 import { useData, ago } from '../ctx'
@@ -10,7 +10,7 @@ import { useFeatures, viewFeature } from '../data/features'
 
 const NAV: { v: View; label: string; icon: any }[] = [
   { v: 'home', label: 'Home', icon: Home }, { v: 'notes', label: 'Notes', icon: FileText }, { v: 'tasks', label: 'Tasks', icon: CheckSquare },
-  { v: 'calendar', label: 'Calendar', icon: CalendarDays }, { v: 'files', label: 'Files', icon: Paperclip }, { v: 'focus', label: 'Focus', icon: Timer }, { v: 'cards', label: 'Cards', icon: Layers }, { v: 'syllabus', label: 'Goals', icon: ListChecks }, { v: 'tests', label: 'Tests', icon: ClipboardCheck },
+  { v: 'planner', label: 'Planner', icon: ListTodo }, { v: 'calendar', label: 'Calendar', icon: CalendarDays }, { v: 'files', label: 'Files', icon: Paperclip }, { v: 'focus', label: 'Focus', icon: Timer }, { v: 'cards', label: 'Cards', icon: Layers }, { v: 'syllabus', label: 'Goals', icon: ListChecks }, { v: 'tests', label: 'Tests', icon: ClipboardCheck },
 ]
 export function Sidebar() {
   const sy = useSync()

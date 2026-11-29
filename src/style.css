@@ -1359,3 +1359,7 @@ body,html{background:var(--bg)}
 
 
 .agenda{max-width:none}.ag-card{grid-template-columns:78px 4px 1fr auto}.ag-cal{grid-column:4;font:500 12px var(--ui);color:var(--ink-3)}
+
+.pl-cap{display:flex;align-items:center;gap:18px;margin:2px 0 12px;font:500 12.5px var(--ui);color:var(--ink-3)}.pl-cap b{color:var(--ink);font-weight:600}.pl-cap b.over{color:#d64545}
+.pl-bar{flex:1;height:6px;border-radius:3px;background:var(--tint);overflow:hidden}.pl-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .35s cubic-bezier(.16,1,.3,1)}.pl-bar i.over{background:#d64545}
+.seg[hidden]{display:none!important}.pl-cap{padding:0 36px;box-sizing:border-box}

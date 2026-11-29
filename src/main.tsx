@@ -64,7 +64,7 @@ function App() {
       if (mod && key === 'k') { e.preventDefault(); setOv('cmd') }
       else if (mod && key === 'n') { e.preventDefault(); setOv('cap') }
       else if (mod && key === '\\') { e.preventDefault(); const u = useUI.getState(); u.setSplit(u.split ? null : { kind: 'note' }) }
-      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); { const f = getFeatures(); const vs = (['home', 'notes', 'tasks', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || f[k] }); const t = vs[+key - 1]; if (t) go(t) } }
+      else if (mod && /^[1-9]$/.test(key)) { e.preventDefault(); { const f = getFeatures(); const vs = (['home', 'notes', 'tasks', 'planner', 'calendar', 'files', 'focus', 'cards', 'syllabus', 'tests'] as const).filter(v => { const k = viewFeature(v); return !k || f[k] }); const t = vs[+key - 1]; if (t) go(t) } }
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
@@ -108,12 +108,13 @@ function App() {
       <div className={"app" + (nosb ? " nosb" : "")}>
         <Sidebar />
         <main className="main">
-          {['home', 'notes', 'tasks', 'calendar', 'cards', 'syllabus', 'tests'].includes(view) && <SubjectBar />}
+          {['home', 'notes', 'tasks', 'calendar', 'planner', 'cards', 'syllabus', 'tests'].includes(view) && <SubjectBar />}
           <div className="panes"><div className={"pane-a" + (split ? " has-split" : "")} style={split ? { flex: `0 0 ${splitW * 100}%` } : undefined}>
           {view === 'home' && <Home key="h" />}
           {view === 'notes' && <Lists key="n" kind="note" />}
           {view === 'tasks' && <Lists key="t" kind="task" />}
           {view === 'calendar' && <CalendarView key="c" />}
+          {view === 'planner' && <CalendarView key="p" planner />}
           {view === 'files' && <Files key="f" />}
           {view === 'cards' && ft.cards && <CardsView key="k" />}
           {view === 'syllabus' && ft.goals && <SyllabusView key="s" />}
