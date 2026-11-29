@@ -82,4 +82,20 @@ try {
   await p.keyboard.type('CLEAR');await wait(300);os('13_clear_confirm');await p.keyboard.press('Enter');await wait(900);os('14_clear_done')
   console.log('clear result', await p.evaluate(()=>document.body.innerText.match(/Removed[^\n]*/)?.[0]))
 } catch (e) { console.log('clear step failed', String(e).slice(0,200)) }
+// v0.3.35 checks: one General space, and PDF zoom by ctrl+wheel (touchpad pinch) and by two-finger touch
+try {
+  const sp = await p.evaluate(() => [...document.querySelectorAll('.spaces button')].map(e => e.textContent.trim()))
+  console.log('spaces', JSON.stringify(sp), 'general count', sp.filter(x => x === 'General').length)
+  if (!(await p.$('.pdf-scroll'))) { await key('k','Control'); await wait(400); await p.keyboard.type('determ'); await wait(400); await p.keyboard.press('Enter'); await wait(2000) }
+  const zl = () => p.evaluate(() => [...document.querySelectorAll('button')].map(e => e.textContent.trim()).find(t => /^\d+%$/.test(t)))
+  console.log('zoom start', await zl())
+  const c = await p.evaluate(() => { const r = document.querySelector('.pdf-scroll').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+  await p.evaluate(({ x, y }) => { const e = document.querySelector('.pdf-scroll'); for (let i = 0; i < 4; i++) e.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -100, clientX: x, clientY: y, bubbles: true, cancelable: true })) }, c)
+  await wait(600); console.log('zoom after ctrl+wheel', await zl()); os('15_wheel_zoom')
+  const cs = await p.createCDPSession()
+  const tp = (type, pts) => cs.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) })
+  await tp('touchStart', [[c.x - 40, c.y], [c.x + 40, c.y]])
+  for (let i = 1; i <= 10; i++) { await tp('touchMove', [[c.x - 40 - i * 8, c.y], [c.x + 40 + i * 8, c.y]]); await wait(30) }
+  await tp('touchEnd', []); await wait(600); console.log('zoom after touch pinch', await zl()); os('16_touch_zoom')
+} catch (e) { console.log('zoom step failed', String(e).slice(0, 200)) }
 console.log('errors', errs.slice(0, 5)); await b.disconnect()
