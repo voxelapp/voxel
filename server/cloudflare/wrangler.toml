@@ -1,0 +1,12 @@
+name = "voxel-sync"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "voxel-sync"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[vars]
+# Set to "1" to let anyone create a token at POST /v1/register. Leave "0" for a private server.
+OPEN_REGISTRATION = "0"
