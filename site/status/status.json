@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-29T17:22:49Z",
- "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Current work: the remaining rings, then Drive sync.",
+ "updated": "2026-11-29T17:28:37Z",
+ "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Recent: full-page Focus with long-history statistics, one dark surface scale, study rooms. Current work: rooms hardening, chat, accounts and sync.",
  "milestone": {
   "name": "Daily-driver polish",
   "steps": [
@@ -139,25 +139,24 @@
    {
     "t": "Reader full screen is in-app only, title bar drag area removed (v0.3.22)",
     "s": "done"
+   },
+   {
+    "t": "Focus full-page timer and long-history statistics: Day to All time, picker, compare, stacked subjects, start/finish, heatmap (v0.3.38)",
+    "s": "done"
+   },
+   {
+    "t": "Dark theme: one surface scale across title bar, sidebar, toolbars and viewers; backup reminder in the sidebar (v0.3.39)",
+    "s": "done"
    }
   ]
  },
  "inProgress": [
-  {
-   "t": "Focus full-page timer and long-history statistics (v0.3.38)",
-   "d": "No card around the timer; Day, Week, Month, Year and All time with forever local history, calendar-style picker, compare to last period, stacked subject bars, start and finish times, heatmap, day timeline, goal vs actual, trends. Rebuilt from real YPT, Toggl, Clockify and Forest screenshots."
-  },
-  {
-   "t": "One dark theme surface scale",
-   "d": "Title bar, sidebar, toolbars and viewers (PDF reader included) share one set of base, chrome, raised and overlay surfaces; every page audited in Dark and Black."
-  },
   {
    "t": "Rooms solid for the first real use tomorrow",
    "d": "Worker with goal bars deployed and tested; two-person checks, reconnect and server-down behaviour being hardened."
   }
  ],
  "next": [
-  "In-app export and backup, obvious and one tap, before first real use",
   "Accounts, optional: recovery-phrase sign-in, no email, no name, no paid service; everything keeps working without one",
   "Proper sync and server storage: per-record sync, session history kept forever, previous versions kept 30 days, honest free-tier limits (D1 500 MB per database, 100k row writes a day)",
   "Study rooms, stage 4: chat first (7-day retention), then image and PDF sharing with size and quota limits",
@@ -166,7 +165,6 @@
   "Study rooms, stage 6: optional 'friend started studying' nudges, off by default",
   "Study rooms, stage 7: streaks (basic streak already in)",
   "Group study stays nickname-only with no accounts required; video, camera and public rooms are skipped on purpose",
-  "Dark theme consistency: one surface scale across every page, then audit all pages at several widths and zoom levels",
   "Audit the UI between milestones: several widths, 125% and 150% zoom, 390 px phone layouts",
   "Semantic recall XL tier for 8 GB+ GPUs: Qwen3-Embedding-4B with optional reranker",
   "Semantic recall: model picked by detected RAM/CPU/GPU (off on weak machines, opt-in free download); Android reads an index synced from the PC",
@@ -181,8 +179,8 @@
   "iPadOS app, Apple Pencil (side track, after Android tablet; needs a Mac build, free sideload expires every 7 days)"
  ],
  "now": {
-  "t": "v0.3.38 building: full-page Focus + long-history statistics (YPT-style structure)",
-  "since": "2026-11-29T17:19:37Z"
+  "t": "Rooms hardening, then chat and uploads",
+  "since": "2026-11-29T17:28:37Z"
  },
  "history": [
   {
@@ -640,6 +638,10 @@
   {
    "at": "2026-11-29T17:19:37Z",
    "t": "Redid the reference pass with real screenshots (17 viewed); rebuilt Focus statistics; v0.3.38 release dispatched"
+  },
+  {
+   "at": "2026-11-29T17:28:37Z",
+   "t": "Shipped v0.3.38 (Focus + statistics) and v0.3.39 (dark surface scale, backup reminder)"
   }
  ],
  "rules": [
