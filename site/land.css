@@ -144,3 +144,5 @@ footer{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;padding:
 .dl.ghost{box-shadow:4px 5px 0 var(--ink)!important}
 .dls{gap:22px!important}.dl{padding:18px 32px!important}.dl b{font-size:32px!important}.dl .di{width:36px;height:36px}.dl:nth-child(odd){transform:rotate(-.8deg)}.dl:nth-child(even){transform:rotate(.7deg)}.dl:hover{transform:translate(2px,2px) rotate(0)!important}
 .hero,.band,.get{overflow-x:clip}
+.dls{justify-content:center}.dl{justify-content:center;min-width:250px;text-align:left}.dl .dt{align-items:flex-start}.dl small{white-space:nowrap}
+@media(max-width:860px){.dl{min-width:0;width:min(300px,100%)}}
