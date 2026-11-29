@@ -1285,3 +1285,34 @@ html:has(.app.nosb) .titlebar{background:var(--bg)}
 .has-tb .side{border-top:0}
 body,html{background:var(--bg)}
 .has-tb .boot{background:var(--bg)}
+
+/* folders */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12.5px;color:var(--ink-3);padding:2px 2px 0}
+.crumbs span{display:inline-flex;align-items:center;gap:2px}
+.crumbs button{border:0;background:none;color:var(--ink-2);padding:3px 7px;border-radius:7px;cursor:pointer;font:inherit}
+.crumbs button:hover{background:var(--hover);color:var(--ink)}
+.dropping{outline:2px solid var(--brand,#4F6BFF);outline-offset:-2px;background:var(--tint-2)}
+.dirrow .ai{color:var(--brand,#4F6BFF)}
+.dir-in{height:34px;flex:1}
+.dircard .fthumb{display:grid;place-items:center;color:var(--brand,#4F6BFF)}
+
+/* slim title bar: brand left, search pill centre, controls right */
+.titlebar{height:32px;padding:0 0 0 12px;gap:0}
+.titlebar .tbdrag{left:0}
+.titlebar .tbbrand{position:relative;z-index:2;display:flex;align-items:center;height:32px;padding:0 6px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:7px;-webkit-app-region:no-drag}
+.titlebar .tbbrand:hover{background:var(--hover)}
+.titlebar .tbsearch{position:absolute;z-index:2;left:50%;top:4px;transform:translateX(-50%);height:24px;width:min(340px,34vw);display:flex;align-items:center;gap:7px;padding:0 9px;border:1px solid var(--hair-2);background:var(--surface,var(--raised));color:var(--ink-3);border-radius:8px;font:520 12px var(--ui);cursor:pointer;-webkit-app-region:no-drag}
+.titlebar .tbsearch:hover{color:var(--ink-2);border-color:var(--ink-3)}
+.titlebar .tbsearch svg{height:13px;width:13px;color:inherit}
+.titlebar .tbsearch kbd{margin-left:auto;font:520 10.5px var(--ui);color:var(--ink-3);border:0;background:none;padding:0}
+.titlebar .wc{height:32px}.titlebar .wc button{height:32px;width:44px}
+.has-tb .app{height:calc(100% - 32px);margin-top:32px}
+.has-tb .boot{height:calc(100% - 32px)}
+.has-tb .onb{top:32px}
+.has-tb .side>.brand{display:none}
+.has-tb .side{padding-top:10px}
+.has-tb .sbtoggle{top:4px;left:210px}
+.has-tb:has(.app.nosb) .sbtoggle{top:4px;left:108px}
+.titlebar .wc button.x:hover{background:#e5484d;color:#fff}
+@media (max-width:1100px){.titlebar .tbsearch{width:200px}}
+.has-tb .side>.search-btn{display:none}

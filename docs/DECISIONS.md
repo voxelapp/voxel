@@ -66,3 +66,6 @@ The desktop app checks for a new release shortly after launch and every few hour
 
 ## Focus and light theme (0.2.4)
 Focus opens as a calm card: mode, ring, task name, Start. Cycle, durations, rounds, options and sound sit behind one Settings disclosure. The light theme now has tonal layers (grey canvas, darker sidebar, white panels with a soft edge and shadow) so white-on-white no longer flattens the hierarchy. About switch rows keep their toggle in a right column and the brand mark is the locked blue V.
+
+## Title bar and folders (0.2.6)
+The custom title bar is 32px: brand on the left, a search pill in the centre, window controls on the right. The sidebar starts directly under it. Files gain nested folders. A folder is a file record with a directory type, so folders sync, move and rename with the same rules as files.
