@@ -10,7 +10,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-4F6BFF?style=for-the-badge&logo=windows&logoColor=white" /></a>
+  <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-4F6BFF?style=for-the-badge&logo=windows&logoColor=white" /></a>
+  &nbsp;
+  <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-4F6BFF?style=for-the-badge&logo=apple&logoColor=white" /></a>
   &nbsp;
   <a href="https://voxelapp.github.io/voxel/"><img alt="Website" src="https://img.shields.io/badge/Website-141518?style=for-the-badge&logoColor=white" /></a>
 </p>
@@ -134,16 +136,14 @@ Dark, Black and Light, switched live. One signature colour, Cobalt `#4F6BFF`, on
 
 ## Install
 
-1. Download [**Voxel-Installer.exe**](https://github.com/voxelapp/voxel/releases/latest/download/Voxel-Installer.exe), or pick the setup or portable zip from the [latest release](https://github.com/voxelapp/voxel/releases/latest).
-2. Run it. Voxel updates itself when a new release is published.
+Get the latest build from the [releases page](https://github.com/voxelapp/voxel/releases/latest).
 
 | Asset | What it is |
 | --- | --- |
-| `Voxel-Installer.exe` | One-click installer |
-| `Voxel-Setup-<version>.exe` | Standard setup |
-| `Voxel-<version>-win-x64.zip` | Portable build |
+| `Voxel_<version>_x64-setup.exe` | Windows installer |
+| `Voxel_<version>_universal.dmg` | macOS, Apple silicon and Intel |
 
-Builds are made and checked on a real Windows runner in CI. There is no code signing yet, so SmartScreen may warn on first run. Current version and progress live on the [status page](https://voxelapp.github.io/voxel/status/).
+Voxel is built with Tauri, so installs are small and it checks for updates itself. The builds are not code signed yet: on Windows, SmartScreen may warn on first run; on macOS, right-click the app and choose Open the first time. Current version and progress live on the [status page](https://voxelapp.github.io/voxel/status/).
 
 ## Keyboard
 
