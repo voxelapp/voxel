@@ -1244,3 +1244,35 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .updbar svg{color:var(--accent,#4F6BFF)}.updbar b{font-weight:600}
 @keyframes updin{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.updbar{animation:none}}
+/* Focus: calm default, settings behind one disclosure */
+.pomo{grid-template-columns:minmax(0,1fr)!important;justify-items:center;max-width:620px;margin:0 auto 34px!important;padding:36px 32px 22px!important;gap:6px!important;border-radius:22px}
+.pomo-l{gap:20px;width:100%}
+.pomo-l .fx-main{font:500 22px/1.2 var(--ui);letter-spacing:-.025em;text-align:center;width:100%;max-width:420px;border:0;border-bottom:1px solid var(--hair);padding:0 0 10px}
+.pomo-l .fx-main::placeholder{color:var(--ink-3);opacity:.75}
+.pomo-more{width:100%;display:grid;justify-items:center;gap:14px}
+.pomo-tg{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--ink-3);font:500 12.5px var(--ui);padding:6px 8px;border-radius:7px;cursor:pointer;margin-top:4px}
+.pomo-tg:hover{color:var(--ink);background:var(--hover)}.pomo-tg svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.pomo-tg.open svg{transform:rotate(180deg)}
+.pomo-more .pomo-r{width:100%;border-top:1px solid var(--hair);padding-top:16px;animation:pmin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pmin{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.pomo-more .pomo-r{animation:none}}
+.ring{width:260px;height:260px}.ring .rf,.ring .rt{stroke-width:7}.ring .rf{stroke-linecap:round}.ring .rc b{font-size:60px}
+.pomo-dots{opacity:.9}
+.pomo-go{height:46px;padding:0 34px;border-radius:14px;background:var(--brand,#4F6BFF);color:#fff;box-shadow:0 6px 18px -6px rgba(79,107,255,.55)}
+/* Light theme: tonal layers (canvas, sidebar, white panels) with soft edges */
+:root:not([data-theme]){--bg:#F5F6F9;--side:#ECEEF3;--raised:#EEF0F4;--surface:#ffffff;--hair:rgba(15,20,35,.08);--hair-2:rgba(15,20,35,.13);--ink-2:#444b5c;--ink-3:#7c8395;--panel-sh:0 1px 2px rgba(15,20,35,.05),0 8px 22px -12px rgba(15,20,35,.14)}
+:root:not([data-theme]) .card,:root:not([data-theme]) .pomo,:root:not([data-theme]) .fx-top,:root:not([data-theme]) .fx-grid>section,:root:not([data-theme]) .fx>section:last-child{background:var(--surface);box-shadow:var(--panel-sh);border:1px solid var(--hair);border-radius:14px}
+:root:not([data-theme]) .fx-top{padding:4px 0}
+:root:not([data-theme]) .fx-grid>section,:root:not([data-theme]) .fx>section:last-child{padding:6px 20px 16px}
+:root:not([data-theme]) .pomo{border-radius:22px}
+:root:not([data-theme]) .head h1{font-weight:700;letter-spacing:-.03em}
+:root:not([data-theme]) .nav button.on,:root:not([data-theme]) .nav button[aria-current=page]{background:#fff;box-shadow:0 1px 2px rgba(15,20,35,.08),0 0 0 1px var(--hair);color:var(--ink)}
+/* About: switch rows, brand mark, close button */
+.about{padding-top:40px;overflow-y:auto}
+.about-m{color:var(--brand,#4F6BFF)}
+.about-x{position:absolute;top:10px;right:10px;margin:0;background:transparent;z-index:2}
+.rs-row>span{white-space:normal;min-width:0}
+.rs-row:has(>input.sw),.rs-row:has(>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto;gap:18px}
+.rs-row>input.sw{justify-self:end;flex:none}
+.rs-row:has(>input.sw){padding:4px 0}
+.rs-s{margin-top:3px;line-height:1.35}
+.remset .rs-row>.btn{justify-self:end}

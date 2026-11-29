@@ -63,3 +63,6 @@ A fresh install starts empty with one plain space. Sample content is only added 
 
 ## In-app updates
 The desktop app checks for a new release shortly after launch and every few hours, downloads it in the background and shows a "Restart to update" card. About has a "Check for updates" button. Updates are signed and read from the release's latest.json. An update that was downloaded but not applied installs when the app closes.
+
+## Focus and light theme (0.2.4)
+Focus opens as a calm card: mode, ring, task name, Start. Cycle, durations, rounds, options and sound sit behind one Settings disclosure. The light theme now has tonal layers (grey canvas, darker sidebar, white panels with a soft edge and shadow) so white-on-white no longer flattens the hierarchy. About switch rows keep their toggle in a right column and the brand mark is the locked blue V.
