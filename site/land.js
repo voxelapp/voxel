@@ -79,6 +79,19 @@ let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame((
   addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;if(!on){on=true;x=tx;y=ty;document.body.classList.add('hc')}});document.addEventListener('mouseleave',()=>{on=false;document.body.classList.remove('hc')});
   const L=(sel,txt)=>document.addEventListener('pointerover',e=>{const t=e.target.closest(sel);if(t){cur.classList.add('big');lab.textContent=txt}else if(!e.target.closest('a,button,.blk,.swap,.f,.cell,input')){cur.classList.remove('big');lab.textContent=''}});
   document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-dl],.dl');const b=e.target.closest('.blk');const s=e.target.closest('.swap');const f=e.target.closest('.f');const a=e.target.closest('a');const r=e.target.closest('#rst');
-   const txt=s?'Drag':b?(b.classList.contains('on')?'Undo':'Tick'):(t||f)?'Get':r?'Reset':a?'Go':'';if(txt){cur.classList.add('big');lab.textContent=txt}else{cur.classList.remove('big');lab.textContent=''}});
+   const z=e.target.closest('.shot img');const txt=z?'Open':s?'Drag':b?(b.classList.contains('on')?'Undo':'Tick'):(t||f)?'Get':r?'Reset':a?'Go':'';if(txt){cur.classList.add('big');lab.textContent=txt}else{cur.classList.remove('big');lab.textContent=''}});
   const tick=()=>{x+=(tx-x)*.22;y+=(ty-y)*.22;cur.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(tick)};tick()}
+})();
+
+// stage 2: mid row, footer V from cells, lightbox
+(function(){
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const mr=document.querySelector('.midrow');if(mr){for(let i=0;i<24;i++)mr.appendChild(document.createElement('i'));
+  const cs=[...mr.children];const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();let n=0;const t=setInterval(()=>{if(n<cs.length)cs[n].classList.add('on');if(n>=3&&cs[n-3])cs[n-3].classList.remove('on');n++;if(n>cs.length+3){clearInterval(t);cs.forEach(c=>c.classList.add('on'))}},rm?0:45)}},{threshold:.6});io.observe(mr)}
+ const fv=document.getElementById('fv');if(fv){const cols=13,rows=6;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=(c>=r&&c<=r+2)||(c>=10-r&&c<=12-r);const i=document.createElement('i');if(!on)i.className='e';else{i.style.transitionDelay=rm?'0s':((r*.09)+(Math.abs(c-6)*.02))+'s'; if(r>=rows-1)i.className="b"}fv.appendChild(i)}
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){fv.classList.add('on');o.disconnect()}},{threshold:.4}).observe(fv)}
+ const lb=document.getElementById('lb2');if(lb){const im=lb.firstElementChild;
+  document.addEventListener('click',e=>{const s=e.target.closest('.shot img');if(s){im.src=s.src;im.alt=s.alt;lb.classList.add('on')}else if(lb.classList.contains('on'))lb.classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')})}
 })();
