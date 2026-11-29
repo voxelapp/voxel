@@ -86,3 +86,11 @@
 @media(max-width:900px){.lvn,.lva,.lvcir{display:none}}
 .lvn2{right:auto;left:-3%;top:68%}.lva2{right:auto;left:5%;top:76%;transform:scale(.8) rotate(160deg) scaleX(-1)}
 .lvcir{right:236px;bottom:-18px;width:58px;height:44px}
+
+.lv{margin-top:-10px;padding-top:30px}.lvfilm{max-width:1180px;margin:60px auto 0;padding:0 24px;text-align:center}.lvk2{font:600 12.5px Inter;letter-spacing:.09em;text-transform:uppercase;color:#4F6BFF;margin:0 0 18px}
+.pf{max-width:1000px;margin:110px auto 0;padding:0 24px;text-align:center;font-family:Inter,sans-serif}.pfk{font:600 12.5px Inter;letter-spacing:.09em;text-transform:uppercase;color:#5A6070;margin:0 0 22px}
+.pfg{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E3E1D8;border-bottom:1px solid #E3E1D8}.pfg div{padding:28px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}.pfg div+div{border-left:1px solid #E3E1D8}.pfg b{font:640 38px "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:#0F1115}.pfg span{font-size:14px;color:#5A6070}
+@media(max-width:700px){.pfg{grid-template-columns:1fr 1fr}.pfg div:nth-child(3){border-left:0}.pfg div:nth-child(n+3){border-top:1px solid #E3E1D8}}
+
+.lvpt{opacity:0;transition:left 1.1s cubic-bezier(.5,0,.2,1),top 1.1s cubic-bezier(.5,0,.2,1),opacity .4s;left:50%;top:50%}.lvpt svg{transition:transform .12s}.lvpt.dn svg{transform:scale(.8)}
+.lvn2{left:-3%;top:70%}.lva2{left:3%;top:79%;right:auto;transform:scale(.8)}
