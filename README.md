@@ -1,138 +1,121 @@
 <div align="center">
 
-<img src="docs/brand/banner.png" alt="Voxel: study in blocks, see the tower rise" width="100%" />
+<img src="docs/brand/banner.png" alt="Voxel: notes, tasks and the day around them" width="100%" />
 
 <br />
-
-<p>
-  <b>Voxel</b> is a local-first study planner. Every topic you master places a block on its subject's tower,<br />
-  so you can see at a glance what is covered and what still needs you.
-</p>
 
 <p>
   <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download%20for%20Windows-4F6BFF?style=for-the-badge&logo=windows&logoColor=white" /></a>
   &nbsp;
-  <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-4F6BFF?style=for-the-badge&logo=apple&logoColor=white" /></a>
+  <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-15151A?style=for-the-badge&logo=apple&logoColor=white" /></a>
   &nbsp;
-  <a href="https://voxelapp.github.io/voxel/"><img alt="Website" src="https://img.shields.io/badge/Website-141518?style=for-the-badge&logoColor=white" /></a>
+  <a href="https://voxelapp.github.io/voxel/"><img alt="Website" src="https://img.shields.io/badge/Website-15151A?style=for-the-badge" /></a>
 </p>
 
 <p>
   <a href="https://github.com/voxelapp/voxel/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/voxelapp/voxel?style=flat-square&color=4F6BFF&label=release" /></a>
-  <a href="https://github.com/voxelapp/voxel/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/voxelapp/voxel/total?style=flat-square&color=3249c4" /></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-2a2f3d?style=flat-square" /></a>
-  <img alt="Local first" src="https://img.shields.io/badge/data-stays%20on%20your%20PC-2a2f3d?style=flat-square" />
-  <img alt="No account" src="https://img.shields.io/badge/account-none-2a2f3d?style=flat-square" />
+  <a href="https://github.com/voxelapp/voxel/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/voxelapp/voxel/total?style=flat-square&color=15151A" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-15151A?style=flat-square" /></a>
+  <img alt="Local first" src="https://img.shields.io/badge/data-stays%20on%20your%20computer-15151A?style=flat-square" />
+  <img alt="No account" src="https://img.shields.io/badge/account-none-15151A?style=flat-square" />
 </p>
 
 <p>
   <a href="#install">Install</a> ·
-  <a href="#what-you-get">Features</a> ·
+  <a href="#what-is-inside">Features</a> ·
   <a href="#keyboard">Keyboard</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="#roadmap">Roadmap</a> ·
-  <a href="https://voxelapp.github.io/voxel/status/">Build status</a>
+  <a href="https://voxelapp.github.io/voxel/status/">Status</a>
 </p>
 
-<img src="docs/screens/home.png" alt="Voxel home: subject towers, exams, weekly goal" width="100%" />
+<img src="docs/screens/dark-home.png" alt="Voxel home in the dark theme: goal rings, today, up next" width="100%" />
 
 </div>
 
 <br />
 
-## The idea
+## What it is
 
-A syllabus is too big to feel. Voxel cuts it into **blocks you can finish** and stacks them into a **tower for every subject**. A filled block means a topic you are confident in. A hatched block is one you are still learning. A dashed outline is not started yet. Tall towers are covered. Stubs need you.
+Voxel keeps your notes, tasks, calendar and goals in one quiet, fast desktop app. It is free, it has no account, and your data lives in one file on your computer.
 
-Planning, notes, tasks, tests and focus time live next to each other, so the answer to "what should I do next" is always on the Home screen.
+It is built for anyone who plans their days: students, people at work, people running a household. The study parts (goals, tests, flashcards, focus timer) are optional. Pick Student, Work or Personal when you first open it and Voxel only shows what that setup needs. Everything can be switched on or off later in About.
 
-<div align="center">
-<img src="docs/screens/syllabus.png" alt="Syllabus tracker with subject towers" width="100%" />
-</div>
-
-## What you get
+## What is inside
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-### Towers
-Blocks per subject, fed by your syllabus. Click a tower and watch it grow. A weekly block goal keeps you honest.
+### Notes
+Markdown with preview, tags, callouts, tables, `[[backlinks]]`, a canvas view, templates and PDF export. Each day can have its own note.
 
 </td>
 <td width="33%" valign="top">
 
-### Syllabus
-Tap a topic to move it from not started, to learning, to confident. Start from a ready-made preset or build your own.
+### Tasks
+Quick add that understands `tomorrow 3pm`, `p1` and `#tag`. Priorities, due dates, per-task timers, and spaces to keep work and life apart.
 
 </td>
 <td width="33%" valign="top">
 
-### Tests
-Upcoming and past papers, marks per subject, a mistakes-to-fix field and the question paper attached. Insights show trend and your weakest subject.
+### Calendar
+Week, day and month views. Drag a task onto the grid and it becomes a block of time. Resize it when it runs long.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### Timed practice
-Run a paper against the clock with per-subject sections. Results show a tower per subject and land in your tracker.
+### Goals and rings
+Break a goal into topics and tap a dot to move each one from not started, to learning, to confident. Nested rings show how close every goal is. Optional.
 
 </td>
 <td valign="top">
 
 ### Focus
-Subject-tagged sessions, cycles, ambient sound, streaks and per-subject hours.
+A timer that knows which task it is timing. Rounds, breaks, ambient sound, streaks and hours per space. Optional.
 
 </td>
 <td valign="top">
 
-### Tasks and calendar
-Quick add with natural language (`tomorrow`, `p1`, `#tag`), priorities, per-task timers, week, day and month views.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### Notes
-Markdown with preview, tags, callouts, tables, `[[backlinks]]`, a canvas view, templates and PDF export.
-
-</td>
-<td valign="top">
-
-### Cards
-Spaced-repetition decks that schedule themselves, ten minutes a day.
-
-</td>
-<td valign="top">
-
-### Files
-Drop in PDFs, images and audio and read them in the built-in viewer.
+### Tests and cards
+Track marks per subject with a mistakes-to-fix field, and review spaced-repetition decks ten minutes a day. Both optional.
 
 </td>
 </tr>
 </table>
 
 <div align="center">
-<img src="docs/screens/tests.png" alt="Test tracker and insights" width="49%" />
-<img src="docs/screens/focus.png" alt="Focus stats" width="49%" />
+<img src="docs/screens/light-goals.png" alt="Goals page with nested rings and topic dots" width="100%" />
 <br />
-<img src="docs/screens/tasks.png" alt="Tasks" width="49%" />
-<img src="docs/screens/calendar.png" alt="Calendar week view" width="49%" />
+<img src="docs/screens/dark-tasks.png" alt="Tasks with due chips and an open task" width="49%" />
+<img src="docs/screens/dark-calendar.png" alt="Calendar week view" width="49%" />
+<br />
+<img src="docs/screens/dark-focus.png" alt="Focus timer and session stats" width="49%" />
+<img src="docs/screens/light-notes.png" alt="Notes in the light theme" width="49%" />
+</div>
+
+## Spaces, goals and parts
+
+- **Spaces** group everything by area of life. Filter the whole app with one click.
+- **Goals** are the progress trackers. Nested rings on Home and on the Goals page show every goal at once.
+- **Parts of Voxel** (Goals, Tests, Cards, Focus) are switches. A new profile starts with only what its template needs. Existing profiles keep everything on.
+
+## Three themes
+
+Light, Dark and a true Black, switched live. One accent, Cobalt `#4F6BFF`, on paper or graphite. The look is documented in [docs/DESIGN.md](docs/DESIGN.md) and [docs/BRAND.md](docs/BRAND.md).
+
+<div align="center">
+<img src="docs/screens/light-home.png" alt="Voxel home in the light theme" width="100%" />
 </div>
 
 ## Local first, for real
 
 - No account. Open the app and start.
-- Your data lives in one folder on your computer. Nothing is uploaded unless you turn sync on.
-- Export everything as JSON whenever you like.
+- Your data is one database on your computer. Nothing is uploaded unless you turn sync on, and sync (when it ships) is end to end encrypted.
+- Back up everything to a file in one click. Export as JSON whenever you like.
 - AGPL-3.0, so you can read every line.
-
-## Three themes
-
-Dark, Black and Light, switched live. One signature colour, Cobalt `#4F6BFF`, on neutral graphite. See [docs/BRAND.md](docs/BRAND.md).
 
 ## Install
 
@@ -140,10 +123,15 @@ Get the latest build from the [releases page](https://github.com/voxelapp/voxel/
 
 | Asset | What it is |
 | --- | --- |
-| `Voxel_<version>_x64-setup.exe` | Windows installer |
+| `Voxel_<version>_x64-setup.exe` | Windows 10 and 11 installer, about 3 MB |
 | `Voxel_<version>_universal.dmg` | macOS, Apple silicon and Intel |
 
-Voxel is built with Tauri, so installs are small and it checks for updates itself. The builds are not code signed yet: on Windows, SmartScreen may warn on first run; on macOS, right-click the app and choose Open the first time. Current version and progress live on the [status page](https://voxelapp.github.io/voxel/status/).
+**Updates.** From version 0.2.3 Voxel checks for new releases on launch and every few hours. It downloads in the background and shows a "Restart to update" card. About also has a Check for updates button. Updates are signed.
+
+**First run.** The builds are not code signed yet.
+
+- Windows: SmartScreen asks once. Choose More info, then Run anyway.
+- macOS: right-click the app, choose Open, the first time.
 
 ## Keyboard
 
@@ -169,19 +157,33 @@ Stack: Tauri 2, Vite, React 18, zustand, Dexie (IndexedDB), zod.
 
 ## Roadmap
 
-- [x] Windows installer, portable zip and auto-update
-- [x] Syllabus towers, weekly block goal, timed practice with subject towers
-- [x] Reminders, templates, PDF export, test tracker
-- [ ] Full pomodoro timer with rounds, breaks and a session log
-- [ ] Android (Capacitor)
-- [ ] macOS
-- [ ] Code signing
-- [ ] Verified Google Drive and Calendar sync
+No dates, only order. The working list is in [docs/ROADMAP.md](docs/ROADMAP.md) and the live view is the [status page](https://voxelapp.github.io/voxel/status/).
 
-The working list is in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Shipped**
+- Windows installer and macOS build, with signed in-app updates
+- Notes, tasks, calendar, files, flashcards, tests and focus timer
+- Goals with nested rings, spaces, Student, Work and Personal templates
+- Optional parts: turn Goals, Tests, Cards and Focus on or off
+- Light, Dark and Black themes, reminders, templates, PDF export
+
+**In progress**
+- A design pass on the app: shared type, motion and ring animations across every screen
+- Syllabus presets for Indian and international exams from official sources, each labelled with its source and date
+- Landing site art pass
+- Deploying the optional end to end encrypted sync server
+
+**Next ideas**
+- More exam and course presets, and a way to share your own
+- Code signing for Windows and macOS
+- A graph view and resurfacing of old notes
+- Android
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes small, run `npx vitest run` and `npx tsc --noEmit` before you push, and update `docs/` when behavior changes. Design rules are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Credits and license
 
-Adopted patterns and asset sources are logged in [docs/REFERENCES.md](docs/REFERENCES.md) and [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
+Fonts: Bricolage Grotesque, Hanken Grotesk and JetBrains Mono (SIL Open Font License). Adopted patterns and asset sources are logged in [docs/REFERENCES.md](docs/REFERENCES.md) and [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
 
 GNU AGPLv3. Copyright (C) 2026 Voxel contributors. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
