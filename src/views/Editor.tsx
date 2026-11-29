@@ -1,3 +1,5 @@
+import { deleteWithUndo } from '../data/trash'
+import { setPending, flushAll } from '../data/flush'
 import { useEffect, useRef, useState } from 'react'
 import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown } from 'lucide-react'
 import { Item } from '../shared/types'
@@ -33,9 +35,13 @@ export function Editor({ item }: { item: Item }) {
   useEffect(() => {
     if (!dirty) return
     setSaving(true)
-    const t = setTimeout(async () => { await repos.items.update(item.id, { title, body, tags }); setSaving(false) }, 400)
+    const key = 'note:' + item.id
+    const write = async () => { setPending(key, null); await repos.items.update(item.id, { title, body, tags }); setSaving(false) }
+    setPending(key, write)
+    const t = setTimeout(write, 400)
     return () => clearTimeout(t)
   }, [title, body, tags])
+  useEffect(() => () => { void flushAll() }, [item.id])
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e' && !isTask) { e.preventDefault(); setPreview(p => !p) } }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
@@ -64,7 +70,7 @@ export function Editor({ item }: { item: Item }) {
             {!isTask && !canvasOn && <button role="menuitem" onClick={() => { setMore(false); setBody(b => b.replace(/\n*$/, '\n') + CALLOUT_SNIPPET); setPreview(false) }}><Info size={14} />Insert callout</button>}
             {!isTask && !canvasOn && <button role="menuitem" onClick={() => { setMore(false); setBody(b => b.replace(/\n*$/, '\n') + TABLE_SNIPPET); setPreview(false) }}><Table2 size={14} />Insert table</button>}
             {!isTask && !canvasOn && <button role="menuitem" onClick={async () => { setMore(false); const r = await exportPdf(notesHtml([{ ...item, title, body }], items), title || 'Note'); window.dispatchEvent(new CustomEvent('vx-toast', { detail: r.ok ? (r.path ? 'Saved PDF' : 'Opened print view') : r.error === 'cancelled' ? 'Export cancelled' : 'Export failed' })) }}><FileDown size={14} />Export as PDF</button>}
-            <button role="menuitem" className="danger" onClick={() => repos.items.remove(item.id)}><Trash2 size={14} />Delete</button>
+            <button role="menuitem" className="danger" onClick={() => deleteWithUndo(item.id)}><Trash2 size={14} />Delete</button>
           </div></>}
         </div></div>
       {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>

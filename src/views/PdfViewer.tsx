@@ -1,3 +1,4 @@
+import { setPending } from '../data/flush'
 import { palmReject } from '../data/prefs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as pdfjs from 'pdfjs-dist'
@@ -32,7 +33,7 @@ export function PdfViewer({ file }: { file: FileRec }) {
   useEffect(() => { if (file.ann && file.ann !== saved.current) { saved.current = file.ann; setObjs(file.ann.objs); undo.current = []; redo.current = [] } }, [file.ann])
   const persist = useCallback((o: Obj[]) => { const a: AnnDoc = { v: 1, objs: o }; saved.current = a; sharedDb.files.update(file.id, { ann: a, updatedAt: Date.now() } as any) }, [file.id])
   const timer = useRef<any>(0)
-  const commit = useCallback((next: Obj[]) => { setObjs(next); clearTimeout(timer.current); timer.current = setTimeout(() => persist(next), 500) }, [persist])
+  const commit = useCallback((next: Obj[]) => { setObjs(next); clearTimeout(timer.current); setPending('pdf:' + file.id, () => persist(next)); timer.current = setTimeout(() => { setPending('pdf:' + file.id, null); persist(next) }, 500) }, [persist, file.id])
   useEffect(() => () => { clearTimeout(timer.current); if (saved.current?.objs !== objsRef.current && (objsRef.current.length || saved.current)) persist(objsRef.current) }, [persist])
   const ed: Ed = useMemo(() => ({
     tool, color, sw: wi, objs, sel, setSel,

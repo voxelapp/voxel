@@ -40,6 +40,8 @@ import { PlayerBar } from './ui/MiniPlayer'
 import { addFiles } from './data/files'
 import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
+import { installFlush } from './data/flush'
+import { startAutoBackup } from './data/autobackup'
 import './style.css'
 
 function WinButtons() {
@@ -71,7 +73,7 @@ function App() {
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
-  const [drag, setDrag] = useState(false); const [toast, setToast] = useState<{ n: number; t: string } | null>(null)
+  const [drag, setDrag] = useState(false); const [toast, setToast] = useState<{ n: number; t: string; undo?: () => void } | null>(null)
   useEffect(() => {
     let depth = 0
     const has = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
@@ -89,8 +91,8 @@ function App() {
     window.addEventListener('dragenter', enter); window.addEventListener('dragover', over); window.addEventListener('dragleave', leave); window.addEventListener('drop', drop)
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragover', over); window.removeEventListener('dragleave', leave); window.removeEventListener('drop', drop) }
   }, [])
-  useEffect(() => { const f = (e: Event) => setToast({ n: Date.now(), t: (e as CustomEvent).detail }); window.addEventListener('vx-toast', f); return () => window.removeEventListener('vx-toast', f) }, [])
-  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2400); return () => clearTimeout(t) } }, [toast])
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setToast(typeof d === 'string' ? { n: Date.now(), t: d } : { n: Date.now(), t: d.t, undo: d.undo }) }; window.addEventListener('vx-toast', f); return () => window.removeEventListener('vx-toast', f) }, [])
+  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), toast.undo ? 6000 : 2400); return () => clearTimeout(t) } }, [toast])
   const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
   const toggleSb = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
@@ -132,7 +134,7 @@ function App() {
       {ft.focus && <><TimerChip /><StopSummary /></>}
       <SyncDialog /><AgentsDialog /><About /><UpdateBar /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
-      {toast && <div className="toast" key={toast.n}>{toast.t}</div>}
+      {toast && <div className="toast" key={toast.n} style={toast.undo ? { animationDuration: '6s', pointerEvents: 'auto' } : undefined}>{toast.t}{toast.undo && <button className="toast-undo" onClick={() => { toast.undo!(); setToast(null) }}>Undo</button>}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}
       {tour && !welcome && <Tour repos={repos} hasSample={items.some(i => !i.deletedAt && i.data?.sample)} onClose={() => setTour(false)} />}
       {ov === 'cmd' && <CommandPalette items={items} repos={repos} wingId={wing.id || null} onClose={() => setOv(null)} />}
@@ -140,6 +142,7 @@ function App() {
     </DataCtx.Provider>
   )
 }
+installFlush(); startAutoBackup()
 createRoot(document.getElementById('root')!).render(<App />)
 
 applyPrefs()

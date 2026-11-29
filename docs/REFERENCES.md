@@ -61,3 +61,10 @@ Rule: only MIT, Apache, CC0 or CC BY 4.0 material is adapted into Voxel, restyle
 
 ## Fonts (SIL Open Font License 1.1, self-hosted)
 - Bricolage Grotesque (display), Hanken Grotesk (text) and JetBrains Mono (labels), via the Fontsource packages. Used on the landing site and being carried into the app.
+
+## Data safety (v0.3.7)
+- Apple Notes, Recently Deleted: https://support.apple.com/guide/iphone/delete-and-recover-notes-iph904eee369/ios . Took: deletes are recoverable, one calm list, one action per row.
+- Obsidian, File recovery: https://obsidian.md/help/plugins/file-recovery . Took: periodic local snapshots with a fixed retention, restore from a list.
+- Notion, delete and restore: https://www.notion.com/help/duplicate-delete-and-restore-content . Took: restore returns the item to where it was.
+- Bear, backup and restore: https://bear.app/faq/backup-restore/ . Took: keep a safety copy before any restore.
+- Standard Notes, duplicates on conflict: https://github.com/standardnotes/forum/issues/1569 . Took: keep both texts as a clearly named copy, never overwrite silently.

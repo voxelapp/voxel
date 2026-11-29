@@ -1,4 +1,8 @@
-import { useState, useRef, type ReactNode } from 'react'
+import { listSnapshots, takeSnapshot, restoreSnapshot } from '../data/autobackup'
+import { deletedItems, restoreItem } from '../data/trash'
+import { askConfirm } from '../ui/Ask'
+import type { Item } from '../shared/types'
+import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
 import { BRAND } from '../brand'
 import { useUI } from '../store'
@@ -28,6 +32,24 @@ const Group = ({ title, children }: { title?: string; children: ReactNode }) => 
 const Tog = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <input type="checkbox" className="sw" role="switch" aria-label={label} checked={on} onChange={e => set(e.target.checked)} />
 const Seg = ({ value, set, opts }: { value: string; set: (v: string) => void; opts: [string, string][] }) => <div className="sx-seg" role="radiogroup">{opts.map(([v, l]) => <button key={v} role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={() => set(v)}>{l}</button>)}</div>
 
+const agoS = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago` }
+function Snapshots() {
+  const [l, setL] = useState<Awaited<ReturnType<typeof listSnapshots>>>([]); const [m, setM] = useState('')
+  const load = () => { void listSnapshots().then(setL) }; useEffect(load, [])
+  return <>
+    <Row label="Snapshot now" hint="A copy is also taken about once a day and the last 14 are kept on this device"><button className="btn sm" onClick={async () => { await takeSnapshot('manual'); setM('Saved'); load() }}>Take snapshot</button></Row>
+    {l.slice(0, 6).map(s => <Row key={s.id} label={agoS(s.at)} hint={`${s.rows} records${s.reason === 'auto' ? '' : ' (' + s.reason + ')'}`}><button className="btn sm" onClick={async () => { if (!(await askConfirm('Put this snapshot back? Newer edits to the same items are replaced. A snapshot of now is taken first.', 'Restore'))) return; const r = await restoreSnapshot(s.id); setM(`Restored ${r.restored} records`); load() }}>Restore</button></Row>)}
+    {!l.length && <Row label="No snapshots yet" hint="The first one is taken shortly after the app opens"><span /></Row>}
+    {m && <Row label="Result"><span className="muted">{m}</span></Row>}
+  </>
+}
+function Trash() {
+  const [l, setL] = useState<Item[]>([]); const load = () => { void deletedItems().then(setL) }; useEffect(() => { load(); window.addEventListener('palace-synced', load); return () => window.removeEventListener('palace-synced', load) }, [])
+  return <>
+    {l.slice(0, 30).map(i => <Row key={i.id} label={i.title || 'Untitled'} hint={`${i.type} · deleted ${agoS(i.deletedAt ?? 0)}`}><button className="btn sm" onClick={async () => { await restoreItem(i.id); load() }}>Restore</button></Row>)}
+    {!l.length && <Row label="Nothing here" hint="Deleted notes and tasks wait here until you restore them"><span /></Row>}
+  </>
+}
 export function SettingsView() {
   const [sec, setSec] = useState<string>(() => get('voxel-settings-sec', 'general'))
   const go = (id: string) => { setSec(id); try { localStorage.setItem('voxel-settings-sec', id) } catch { /* ignore */ } }
@@ -84,6 +106,8 @@ export function SettingsView() {
       {canUpdate ? <Row label="Check for updates" hint="Updates also download in the background">{up.phase === 'ready' || up.phase === 'installing' ? <button className="btn sm primary" disabled={up.phase === 'installing'} onClick={installUpdate}>{up.phase === 'installing' ? 'Restarting…' : 'Restart to update'}</button> : <button className="btn sm" disabled={up.phase === 'checking'} onClick={() => checkUpdate()}>Check now</button>}</Row> : <Row label="Desktop app" hint="Updates are built into the installed desktop app."><span /></Row>}
       <Row label="Release notes"><a className="lnk" href={`https://github.com/${BRAND.repo}/releases`} target="_blank" rel="noreferrer">GitHub releases</a></Row></Group>,
     data: <>
+      <Group title="Automatic snapshots"><Snapshots /></Group>
+      <Group title="Recently deleted"><Trash /></Group>
       <Group title="Backup"><Row label="Export" hint="Everything as one file you can keep"><button className="btn sm" onClick={async () => { const r = await exportBackup(); setMsg(`Exported ${r.count} items`) }}>Export</button></Row>
         <Row label="Import" hint="Merge a backup into this device"><button className="btn sm" onClick={() => file.current?.click()}>Choose file</button></Row>
         {msg && <Row label="Result"><span className="muted">{msg}</span></Row>}</Group>

@@ -29,8 +29,8 @@ export async function syncNow() {
   set({ phase: 'syncing' })
   const changed = () => ['palace-files', 'palace-time', 'palace-events', 'palace-tracks', 'palace-synced'].forEach(n => window.dispatchEvent(new Event(n)))
   try {
-    if (state.server) await syncOnce(sharedDb, serverRemote(state.server), changed)
-    const a = api(); if (a && state.drive === 'connected') await syncOnce(sharedDb, driveRemote(() => a.token()), changed)
+    if (state.server) await syncOnce(sharedDb, serverRemote(state.server), changed, 'server')
+    const a = api(); if (a && state.drive === 'connected') await syncOnce(sharedDb, driveRemote(() => a.token()), changed, 'drive')
     set({ phase: 'idle', last: Date.now(), error: undefined })
   } catch (e: any) { set({ phase: 'error', error: String(e.message ?? e).slice(0, 120) }) }
 }

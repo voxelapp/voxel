@@ -1,3 +1,4 @@
+import { setPending, flushAll } from '../data/flush'
 import { useEffect, useRef, useState } from 'react'
 import { Plus, StickyNote, Link2, Trash2, FileText, CheckSquare, Paperclip, Minus, Maximize2, X } from 'lucide-react'
 import { Item, uid } from '../shared/types'
@@ -18,9 +19,13 @@ export function Canvas({ item }: { item: Item }) {
   const first = useRef(true); const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    const t = setTimeout(() => repos.items.update(item.id, { data: { ...item.data, canvas: c } }), 400)
+    const key = 'canvas:' + item.id
+    const write = async () => { setPending(key, null); await repos.items.update(item.id, { data: { ...item.data, canvas: c } }) }
+    setPending(key, write)
+    const t = setTimeout(write, 400)
     return () => clearTimeout(t)
   }, [c])
+  useEffect(() => () => { void flushAll() }, [item.id])
   const upd = (id: string, p: Partial<CNode>) => setC(s => ({ ...s, nodes: s.nodes.map(n => n.id === id ? { ...n, ...p } : n) }))
   const center = () => { const r = box.current!.getBoundingClientRect(); return { x: (r.width / 2 - c.view.x) / c.view.z, y: (r.height / 2 - c.view.y) / c.view.z } }
   const add = (n: Partial<CNode>) => { const p = center(), j = (c.nodes.length % 6) * 24; const node = { id: uid(), x: p.x - 110 + j, y: p.y - 50 + j, w: 220, h: 96, ...n }; setC(s => ({ ...s, nodes: [...s.nodes, node] })); setSel(node.id); setPick(false); setQ('') }

@@ -20,6 +20,7 @@ Voxel is a study planner and tracker first, and a notes app second. Study planni
 | Focus | Timer with cycles (free, 25/5, 50/10), sounds, daily goal, streaks, history. A timer chip is shown on every page. Stopping a session opens a summary card (subject, topic, notes). |
 | Subjects | One flat workspace. Every note, task, test and syllabus carries an optional subject; a filter bar and the sidebar narrow any view to one subject (wings in the data model). |
 | Sync | Optional server sync and Google Drive backup. |
+| Data safety | Saves on every edit and when you switch away or close. Recently deleted with a 6 second Undo. Daily local snapshots (last 14) with restore. A conflicting edit from another device is kept as a "(conflict copy)" note. Manual backup file in Settings, Data. |
 
 ## Platforms
 1. Windows (Electron). Ships as a one-click installer plus a portable zip. Auto-updates from GitHub releases.
