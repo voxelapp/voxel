@@ -63,6 +63,7 @@ export function Together() {
         <span className="tg-act"><button className="tg-code-b" title="Copy room code" onClick={() => { void navigator.clipboard?.writeText(r.code); setCopied(true); setTimeout(() => setCopied(false), 1400) }}><b>{r.code}</b><Copy size={12} />{copied ? 'Copied' : ''}</button>
           <button className="iconbtn" aria-label="Leave room" title="Leave room" onClick={() => r.leave()}><LogOut size={15} /></button></span></header>
       {r.error && <div className="tg-err">{r.error}</div>}
+      <div className="tg-grid"><div className="tg-side">
       <div className="tg-rg"><button className="tg-rgh" aria-expanded={ge} aria-label="Edit your daily goal" onClick={() => setGe(v => !v)}><span>Room goal today<small>sum of everyone's daily goals</small></span><b>{fmtH(together)} <em>of {roomGoal ? fmtH(roomGoal) : 'no goals set'}</em></b><Pencil size={13} /></button>
         <div className="gb" title={r.members.filter(m => m.goal).map(m => `${m.nick}: ${fmtH(m.today)} of ${fmtH((m.goal ?? 0) * 60000)}`).join('\n')}><i className={roomGoal && together >= roomGoal ? 'ok' : ''} style={{ width: roomGoal ? Math.min(100, (together / roomGoal) * 100) + '%' : '0%' }} /></div>
         {ge && <GoalEdit members={r.members} me={r.id} onClose={() => setGe(false)} />}</div>
@@ -77,7 +78,8 @@ export function Together() {
           {by === 'today' && m.goal ? <span className="tg-bar" title={`Daily goal ${fmtH(m.goal * 60000)}`}><i style={{ width: Math.min(100, (m.today / 60000 / m.goal) * 100) + '%', background: hue(m.id) }} /></span> : null}
         </div>
       })}{!list.length && <div className="muted" style={{ padding: '14px 0' }}>Connecting...</div>}</div>
-      <Chat />
+      </div>
+      <div className="tg-chatcol"><div className="tg-ch-h"><span className="eyebrow">Room chat</span><small>Messages stay for 7 days</small></div><Chat /></div></div>
       <div className="tg-foot"><label className="tg-chk"><input type="checkbox" checked={r.shareLabel} onChange={e => r.setShareLabel(e.target.checked)} />Show what I am working on</label><span className="muted">Share the code <b>{r.code}</b> with friends.</span></div>
     </section>)
 }

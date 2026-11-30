@@ -2057,3 +2057,21 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .tg-compose .tg-in{height:44px;font-size:15px;padding:0 14px;border-radius:12px}
 .tg-send{width:44px;height:44px}
 @media(max-width:560px){.tg-m span{font-size:15px;max-width:86%}.tg-msgs{max-height:52vh}}
+/* rooms: two columns, roomy members and chat */
+.tg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start;margin-top:6px}
+.tg-side{display:grid;gap:16px;align-content:start;min-width:0}.tg-side .tg-rg,.tg-side .tg-sum{margin:0}
+.tg-chatcol{min-width:0;display:grid;gap:14px;border-radius:18px;background:color-mix(in srgb,var(--ink) 3.5%,transparent);padding:20px;position:sticky;top:14px}
+.tg-ch-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tg-ch-h small{font:500 12.5px var(--ui);color:var(--ink-3)}
+.tg-chatcol .tg-msgs{background:none;padding:2px 2px 2px 0;height:clamp(320px,calc(100vh - 400px),600px);max-height:none}
+.tg-chatcol .tg-m span{background:color-mix(in srgb,var(--ink) 9%,transparent)}.tg-chatcol .tg-m.me span{background:var(--ink);color:var(--bg)}
+.tg-chatcol .tg-in{background:var(--surface)}
+.tg-row{grid-template-columns:48px minmax(0,1fr) auto auto;gap:14px;padding:16px 18px}
+.tg-av{width:48px;height:48px;font-size:17px}.tg-dot{width:12px;height:12px}
+.tg-n b{font-size:15.5px}.tg-n small,.tg-s small{font-size:13px}.tg-t{font-size:20px}.tg-s b{font-size:15px}
+.tg-bar{left:80px;right:18px;bottom:7px}
+.tg-sum{font-size:14px}
+.tg-foot{font-size:14px}.tg-foot .tg-chk{font-size:14px}
+@media(max-width:1000px){.tg-grid{grid-template-columns:1fr}.tg-chatcol{position:static}.tg-chatcol .tg-msgs{height:clamp(300px,50vh,480px)}}
+@media(max-width:640px){.tg-row{grid-template-columns:44px minmax(0,1fr) auto;padding:14px}.tg-av{width:44px;height:44px}.tg-bar{left:72px;right:14px}.tg-chatcol{padding:14px}}
+/* analytics empty state */
+.fs-es{display:grid;gap:6px;justify-items:start;padding:22px 4px 6px}.fs-es b{font:620 17px var(--ui);color:var(--ink)}.fs-es span{font:450 14px/1.45 var(--ui);color:var(--ink-2);max-width:42ch}.fs-es .btn{margin-top:10px}

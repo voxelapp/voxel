@@ -71,7 +71,7 @@ export function Focus() {
           </div>}</div>
         </section>}
         {tab === 'rooms' && <Together />}
-        {tab === 'stats' && <FocusStats goal={goal} onGoal={setG} />}
+        {tab === 'stats' && <FocusStats goal={goal} onGoal={setG} onStart={() => setTab('timer')} />}
       </div></div>
     </div>
   )

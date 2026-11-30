@@ -36,7 +36,7 @@ function title(r: Range, a: number, b: number, today: number) {
 }
 
 type Piece = { t: number; ms: number; w: string; s: number; e: number }
-export function FocusStats({ goal, onGoal }: { goal: number; onGoal: () => void }) {
+export function FocusStats({ goal, onGoal, onStart }: { goal: number; onGoal: () => void; onStart?: () => void }) {
   const entries = useEntries(); const { items, wings } = useData()
   const today = dayStart(Date.now()); const goalMs = goal * 60000
   const wcolor = (id: string) => wings.find(x => x.id === id)?.color ?? 'var(--ink-3)'
@@ -179,6 +179,7 @@ export function FocusStats({ goal, onGoal }: { goal: number; onGoal: () => void 
         <div className="fs-sum">
           <div className="fs-rng"><span>{title(range, a, b, today)}</span>{range !== 'all' && <div className="fs-n sm"><button aria-label="Previous" onClick={() => setAnchor(step(range, anchor, -1))}><ChevronLeft size={15} /></button><button className="fs-t" disabled={isNow} onClick={() => setAnchor(Date.now())}>Today</button><button aria-label="Next" disabled={!canNext} onClick={() => setAnchor(step(range, anchor, 1))}><ChevronRight size={15} /></button></div>}</div>
 
+          {total === 0 && <div className="fs-es"><b>{range === 'day' && isNow ? 'Nothing studied yet today' : range === 'all' ? 'No focus time recorded yet' : 'No focus time in this period'}</b><span>{isNow && range !== 'all' ? 'Start a timer and your time, subjects and streak show up here.' : range === 'all' ? 'Run your first focus session and your history starts here.' : 'Pick another day on the left, or start a session.'}</span>{onStart && <button className="btn primary sm" onClick={onStart}>Start a timer</button>}</div>}
           {cum && (cum.cur.some(v => v > 0) || cum.old.some(v => v > 0)) && <div className="fs-cmp"><div className="cl"><span>Compared to last {range}{cum.idx < cum.n - 1 ? ' at this point' : ''}</span><b className={cum.diff >= 0 ? 'up' : 'dn'}>{cum.diff >= 0 ? '+' : '-'}{dur(Math.abs(cum.diff))}</b>
             <div className="lg"><i className="o" />This {range}<i className="g" />Last {range}</div></div>
             <svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path className="old" d={`M0,70 ${cum.old.map((v, i) => `L${(i / cum.n) * 200},${68 - (v / cum.mx) * 64} L${((i + 1) / cum.n) * 200},${68 - (v / cum.mx) * 64}`).join(' ')} L200,70 Z`} /><polyline className="cur" vectorEffect="non-scaling-stroke" points={cum.cur.map((v, i) => `${(i / cum.n) * 200},${68 - (v / cum.mx) * 64} ${((i + 1) / cum.n) * 200},${68 - (v / cum.mx) * 64}`).join(' ')} /></svg></div>}
