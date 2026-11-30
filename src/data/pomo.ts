@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { useEffect } from 'react'
 import { useTimer } from './time'
 import { notify } from './reminders'
+import { sget, sset, touchSettings } from '../sync/settingkeys'
 
 /* Pomodoro: focus, short break and long break with a round counter. Only focus time is recorded in the session log. */
 export type Mode = 'focus' | 'short' | 'long'
@@ -26,8 +27,14 @@ export interface P { cfg: Cfg; mode: Mode; status: 'idle' | 'running' | 'paused'
   setCfg(c: Partial<Cfg>): void; setMode(m: Mode): void; setSubject(label: string, wingId: string | null): void
   start(): Promise<void>; pause(): Promise<void>; skip(): Promise<void>; reset(): Promise<void>; tick(): Promise<void> }
 const KEY = 'voxel.pomo'
-const load = (): Partial<P> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
-const persist = () => { const s = usePomo.getState(); localStorage.setItem(KEY, JSON.stringify({ cfg: s.cfg, mode: s.mode, status: s.status, endAt: s.endAt, left: s.left, round: s.round, label: s.label, wingId: s.wingId, done: s.done, day: new Date().toDateString() })) }
+const load = (): Partial<P> => { try { return JSON.parse(sget(KEY) || '{}') } catch { return {} } }
+const persist = () => { const s = usePomo.getState(); sset(KEY, JSON.stringify({ cfg: s.cfg, mode: s.mode, status: s.status, endAt: s.endAt, left: s.left, round: s.round, label: s.label, wingId: s.wingId, done: s.done, day: new Date().toDateString() })); touchSettings() }
+/** Re-read the stored state after a sync pull changed it (e.g. a session started on another device). */
+export function reloadPomo() {
+  const s = load() as any; if (!s || !s.status) return
+  const cfg = clampCfg({ ...DEFAULT_CFG, ...(s.cfg || {}) })
+  usePomo.setState({ cfg, mode: s.mode || 'focus', status: s.status === 'running' && s.endAt && s.endAt < Date.now() ? 'paused' : s.status || 'idle', endAt: s.endAt || 0, left: s.left ?? cfg.focus * 60000, round: s.round || 1, label: s.label || '', wingId: s.wingId ?? null, done: s.day === new Date().toDateString() ? s.done || 0 : 0 })
+}
 const saved: any = load()
 const cfg0 = clampCfg({ ...DEFAULT_CFG, ...(saved.cfg || {}) })
 const fresh = saved.day === new Date().toDateString()

@@ -62,3 +62,15 @@ describe('settings sync', () => {
     expect(await syncOnce(B.db, remote, undefined, 'kb')).toEqual({ pushed: 0, pulled: 0 })
   })
 })
+
+it('remote pomodoro state applies to the live store', async () => {
+  const { sset } = await import('./settingkeys')
+  const { usePomo } = await import('../data/pomo')
+  const endAt = Date.now() + 25 * 60000
+  const doc = { v: { 'voxel.pomo': JSON.stringify({ cfg: { focus: 25, short: 5, long: 15, rounds: 4, auto: true, sound: true }, mode: 'focus', status: 'running', endAt, left: 25 * 60000, round: 1, label: 'Physics', wingId: null, done: 0, day: new Date().toDateString() }) }, ts: Date.now() }
+  const { applySettings } = await import('./settings')
+  applySettings(doc as any)
+  const s = usePomo.getState()
+  expect(s.status).toBe('running'); expect(s.label).toBe('Physics'); expect(s.endAt).toBe(endAt)
+  sset('voxel.pomo', JSON.stringify({ status: 'idle' }))
+})

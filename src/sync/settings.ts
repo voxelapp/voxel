@@ -2,6 +2,7 @@ import { SETTING_KEYS, SETTINGS_TS, LEGACY_TS, sget, sset, settingsTs } from './
 import { applyPrefs } from '../data/prefs'
 import { applyStoredTheme } from '../data/theme'
 import { reloadFeatures } from '../data/features'
+import { reloadPomo } from '../data/pomo'
 
 export interface SettingsDoc { v: Record<string, string>; ts: number }
 
@@ -42,6 +43,7 @@ export function applySettings(d: SettingsDoc): boolean {
     sset(k, val)
   }
   sset(SETTINGS_TS, String(d.ts > LEGACY_TS ? d.ts : changed ? Date.now() : LEGACY_TS))
+  if ('voxel.pomo' in d.v) reloadPomo()
   if (typeof window === 'undefined') return changed
   reloadFeatures(); applyStoredTheme(); applyPrefs()
   window.dispatchEvent(new Event('vx-prefs'))

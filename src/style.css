@@ -2217,7 +2217,7 @@ textarea.sx-field{resize:vertical;min-height:44px;line-height:1.5}
 .fxb-range{margin-top:8px;background:var(--raised);border:1px solid var(--hair);border-radius:999px;padding:4px 12px;font-size:11px;color:var(--ink-2);font-feature-settings:'tnum' 1}
 .fxb-go{margin:15px auto 0;width:225px;padding:13px 0;border:none;border-radius:999px;background:var(--ink);color:var(--bg);font:600 12px/1 var(--ui);letter-spacing:.09em;cursor:pointer}
 .fxb-go:hover{opacity:.92}
-.fxb-go.alt{background:var(--raised);color:var(--ink);border:1px solid var(--hair)}
+.fxb-go.alt{background:var(--raised);color:var(--ink);border:1px solid var(--hair);width:auto;padding:9px 26px;font-size:11px;letter-spacing:.08em;margin-top:14px}
 .fxb-bar{margin:14px auto 0;display:flex;gap:2px;background:var(--raised);border:1px solid var(--hair);border-radius:999px;padding:5px 8px}
 .fxb-bar button{width:36px;height:32px;border:none;background:none;color:var(--ink-3);display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer}
 .fxb-bar button:hover{color:var(--ink);background:var(--hover)}
