@@ -1,6 +1,6 @@
 [package]
 name = "voxel"
-version = "0.3.73"
+version = "0.3.74"
 description = "Voxel, study planner and tracker"
 edition = "2021"
 license = "AGPL-3.0-only"
