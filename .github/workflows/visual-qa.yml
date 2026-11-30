@@ -1,0 +1,82 @@
+name: Visual QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb xdotool scrot imagemagick
+      - run: npm ci
+      - name: Build (QA flag seeds generic sample content; release builds never set it)
+        env:
+          VITE_QA: '1'
+        run: npm run tauri build -- --no-bundle
+      - name: Drive under X11 (Xvfb + xdotool)
+        run: bash scripts/visual-qa/linux.sh
+      - name: Wayland attempt (headless cage + grim)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y cage grim wtype || true
+          bash scripts/visual-qa/linux-wayland.sh || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-linux
+          path: shots/*.png
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build (QA flag)
+        env:
+          VITE_QA: '1'
+        run: npm run tauri build -- --no-bundle
+      - name: Drive and screenshot
+        shell: powershell
+        run: scripts/visual-qa/windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-windows
+          path: shots/*.png
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build (QA flag)
+        env:
+          VITE_QA: '1'
+        run: npm run tauri build -- --bundles app
+      - name: Drive and screenshot
+        run: bash scripts/visual-qa/macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-macos
+          path: shots/*.png
