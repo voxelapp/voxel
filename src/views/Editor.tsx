@@ -1,7 +1,7 @@
 import { deleteWithUndo } from '../data/trash'
 import { setPending, flushAll } from '../data/flush'
 import { useEffect, useRef, useState } from 'react'
-import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown, Maximize2, Minimize2 } from 'lucide-react'
+import { Timer, Play, Square, Eye, Pencil, Link2, Trash2, Check, Calendar, Tag, X, LayoutDashboard, Plus, ChevronDown, Info, Table2, MoreHorizontal, Flag, FileDown, Maximize2, Minimize2, Clock } from 'lucide-react'
 import { Item } from '../shared/types'
 import { useData, ago, dueLabel, isOverdue } from '../ctx'
 import { useUI } from '../store'
@@ -86,12 +86,13 @@ export function Editor({ item }: { item: Item }) {
             <input ref={dueRef} type="date" className="date-hid" aria-label="Due date" value={item.dueAt ? new Date(item.dueAt - new Date(item.dueAt).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''} onChange={e => repos.items.update(item.id, { dueAt: e.target.value ? new Date(e.target.value + 'T00:00').getTime() : null })} />
             {item.dueAt && <button className="iconbtn sm" aria-label="Clear date" onClick={() => repos.items.update(item.id, { dueAt: null })}><X size={12} /></button>}</span></div>}
           {isTask && <div className="prop"><span><Flag size={14} />Priority</span><span className="pvwrap">{[1, 2, 3, 4].map(n => <button key={n} className={'pv pri' + n + ((item.data?.pri ?? 4) === n ? ' sel' : '')} onClick={() => repos.items.update(item.id, { data: { ...item.data, pri: n } })}><Flag size={12} />{n === 4 ? 'None' : 'P' + n}</button>)}</span></div>}
+          {isTask && <div className="prop"><span><Clock size={14} />Estimate</span><span className="pvwrap">{[15, 30, 45, 60, 120].map(n => <button key={n} className={'pv' + ((item.data?.est ?? 45) === n ? ' sel' : '')} onClick={() => repos.items.update(item.id, { data: { ...item.data, est: n } })}>{n < 60 ? n + 'm' : n / 60 + 'h'}</button>)}</span></div>}
           {isTask && <div className="prop"><span><Check size={14} />Status</span><span className="pvwrap" style={{ position: 'relative' }}><button className={'pv st-' + item.status} onClick={() => setMenu(m => !m)}><i className="sd" />{STATUS[item.status] ?? 'Open'}<ChevronDown size={12} /></button>
             {menu && <><div className="pm-scrim" onClick={() => setMenu(false)} /><div className="pm">{Object.entries(STATUS).map(([k, v]) => <button key={k} className={item.status === k ? 'on' : ''} onClick={() => { repos.items.update(item.id, { status: k }); setMenu(false) }}><i className={'sd st-' + k} />{v}{item.status === k && <Check size={12} />}</button>)}</div></>}</span></div>}
           <div className="prop"><span><Timer size={14} />Time</span><span className="pvwrap"><button className={'pv primary' + (running ? ' live' : '')} onClick={() => running ? timer.stop() : timer.start(item.id, item.title || 'Untitled')}>{running ? <><Square size={11} />Stop<b className="mono">{fmt(tnow - timer.active!.start)}</b></> : <><Play size={11} />Start timer</>}</button><span className="muted">{total ? fmtH(total) + ' tracked' : 'None yet'}</span></span></div>
           <div className="prop faint"><span><Link2 size={14} />Created</span><span>{created} · edited {ago(item.updatedAt).toLowerCase()}</span></div>
         </div>
-        {preview && !isTask
+        {preview
           ? <div className="md" ref={mdRef} onBlur={cellEdit} onClick={wl} dangerouslySetInnerHTML={{ __html: renderMd(body, items) }} />
           : <textarea className="ed-body" style={isTask ? { minHeight: 140, flex: 'none' } : undefined} value={body} onChange={e => setBody(e.target.value)} aria-label="Body"
               placeholder={isTask ? 'Add details…' : 'Write in Markdown. Link notes with [[Note title]].'} autoFocus={!!item.title && !isTask && !item.body} />}

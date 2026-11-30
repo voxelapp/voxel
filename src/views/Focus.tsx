@@ -25,7 +25,7 @@ export function Focus() {
   const [setOpen, setSetOpen] = useState(false)
   const rooms = useFeatures().rooms; const [tab0, setTabS] = useState<Tab>(() => { const v = localStorage.getItem('voxel-fx-tab'); return TABS.some(t => t.id === v) ? v as Tab : 'timer' }); const tab: Tab = tab0 === 'rooms' && !rooms ? 'timer' : tab0
   const setTab = (t: Tab) => { localStorage.setItem('voxel-fx-tab', t); setTabS(t) }
-  const po = usePomo()
+  const po = usePomo(); const wk = useWeek()
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
   const go = () => { if (po.status === 'running') void po.pause(); else { po.setSubject(intent.trim() || 'Study session', subj); void po.start() } }
   const [goal, setGoal] = useState(() => +(localStorage.getItem(GOAL_KEY) || 180))
@@ -36,10 +36,12 @@ export function Focus() {
         <header className="head fx-head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div></header>
         <nav className="fx-tabs" role="tablist" aria-label="Focus sections">{TABS.filter(t => t.id !== 'rooms' || rooms).map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}</nav>
         {tab !== 'timer' && <MiniTimer onOpen={() => setTab('timer')} />}
-        {tab === 'timer' && active && <NowRunning active={active} now={Math.max(now, Date.now())} stop={stop} wings={wings} />}
-        {tab === 'timer' && !active && <section className={'pomo ' + po.mode}>
+        {tab === 'timer' && active && po.status === 'idle' && <NowRunning active={active} now={Math.max(now, Date.now())} stop={stop} wings={wings} />}
+        {tab === 'timer' && (!active || po.status !== 'idle') && <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
-            <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
+            <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}><span>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</span><small>{po.cfg[m]} min</small></button>)}</div>
+            {po.status === 'idle' && <div className="pomo-hint">{po.mode === 'focus' ? `Focus ${po.cfg.focus} min, rest ${po.cfg.short} min. After ${po.cfg.rounds} rounds, a ${po.cfg.long} min long break. Only focus time counts.` : po.mode === 'short' ? `A ${po.cfg.short} min rest between focus rounds. Breaks never count toward your totals.` : `A ${po.cfg.long} min rest after ${po.cfg.rounds} focus rounds.`}</div>}
+            <div className="pomo-today"><b>{fmtH(wk.today) === '0m' ? 'No time' : fmtH(wk.today)}</b> focused today{wk.streak > 1 ? ` · ${wk.streak}-day streak` : ''}</div>
             <Ring />
             <input className="fx-intent fx-main" value={po.status === 'idle' ? intent : po.label} disabled={po.status !== 'idle'} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
             <div className="pomo-subj" role="group" aria-label="Subject">{(po.status === 'idle' ? wings : wings.filter(x => x.id === po.wingId)).map(x => <button key={x.id} className={'sj' + ((po.status === 'idle' ? subj : po.wingId) === x.id ? ' on' : '')} disabled={po.status !== 'idle'} onClick={() => setSubj(subj === x.id ? null : x.id)}><i style={{ background: x.color }} />{x.name}</button>)}</div>
@@ -82,11 +84,11 @@ export function Focus() {
 function NowRunning({ active, now, stop, wings }: { active: { itemId: string | null; label: string; start: number; wingId?: string | null }; now: number; stop: () => Promise<void>; wings: { id: string; name: string; color: string }[] }) {
   const wing = wings.find(w => w.id === active.wingId)
   return <section className="fx-now" aria-live="off">
-    <div className="eyebrow">Timer running</div>
+    <div className="eyebrow">Task timer running</div>
     <b className="fx-now-t mono">{fmt(Math.max(0, now - active.start))}</b>
     <div className="fx-now-l">{active.label}</div>
     {wing && <div className="fx-now-w"><i style={{ background: wing.color }} />{wing.name}</div>}
-    <div className="muted">Started {clock(active.start)}</div>
+    <div className="muted">Started {clock(active.start)}. Times one task, separate from focus rounds.</div>
     <div className="pomo-ctl"><button className="pomo-go" onClick={() => void stop()}><Square size={16} />Stop</button></div>
   </section>
 }

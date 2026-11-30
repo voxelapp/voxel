@@ -31,7 +31,8 @@ export function Onboarding({ repos, onDone }: { repos: Repos; onDone: (wingId: s
   const [i, setI] = useState(0), [name, setName] = useState(userName()), [spaces, setSpaces] = useState<string[]>([]), [custom, setCustom] = useState('')
   const [pre, setPre] = useState<string[]>([]), [sample, setSample] = useState(false), [tpl, setTpl] = useState<string[]>([]), [ft, setFt] = useState<Features>({ goals: false, tests: false, cards: false, focus: false, rooms: false }), [theme, setT] = useState<ThemeId>(getTheme()), [busy, setBusy] = useState(false)
   const finish = async (go: boolean) => { setBusy(true); const w = await applyPrefs(repos, { name, spaces, presetIds: ft.goals ? pre : [], sample }); setFeatures(ft); localStorage.setItem(WELCOME_KEY, '1'); if (!go) localStorage.setItem('voxel.tour', '1'); onDone(w) }
-  const skip = () => { setFeatures({ goals: false, tests: false, cards: false, focus: false, rooms: false }); localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
+  // Skipping setup keeps everything on: hiding the core tools behind a skip punishes the impatient.
+  const skip = () => { setFeatures({ goals: true, tests: true, cards: true, focus: true, rooms: true }); localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem('voxel.tour', '1'); onDone(null) }
   const next = () => setI(x => Math.min(total - 1, x + 1)), back = () => setI(x => Math.max(0, x - 1))
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; if (e.key === 'ArrowRight' || e.key === 'Enter') { if (i < SLIDES.length) next() } else if (e.key === 'ArrowLeft') back() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [i])
   const tog = (arr: string[], v: string, set: (a: string[]) => void) => set(arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v])

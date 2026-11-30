@@ -36,7 +36,13 @@ export async function gradeCard(c: Card, g: Grade, conf: DeckConf, now = Date.no
   await sharedDb.cards.update(c.id, { ...n, updatedAt: now })
   await sharedDb.reviews.add({ id: uid(), cardId: c.id, deckId: c.deckId, t: now, grade: g, prev: c.state, ivl: n.ivl }); bump(); return { ...c, ...n }
 }
-export async function undoGrade(before: Card) { await sharedDb.cards.put({ ...before, updatedAt: Date.now() }); bump() }
+export async function undoGrade(before: Card) {
+  await sharedDb.cards.put({ ...before, updatedAt: Date.now() })
+  // Undo also removes the review it logged, or daily caps and retention stats drift.
+  const last = (await sharedDb.reviews.where('cardId').equals(before.id).toArray()).sort((a, b) => b.t - a.t)[0]
+  if (last) await sharedDb.reviews.delete(last.id)
+  bump()
+}
 
 export interface Counts { new: number; learn: number; due: number }
 export function buildQueue(cards: Card[], reviews: Review[], conf: DeckConf, now = Date.now()): { queue: Card[]; counts: Counts } {
