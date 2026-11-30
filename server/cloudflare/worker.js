@@ -4,6 +4,7 @@
 import { handleMcp, manage } from './mcp.js'
 import { route as roomRoute, d1Store } from './rooms.js'
 import { authRoute, resolveNs } from './auth.js'
+import { adminRoute } from './admin.js'
 const LIMIT = 60_000_000
 const CH = 900_000
 const NAME = /^[A-Za-z0-9._-]{1,200}$/
@@ -22,6 +23,11 @@ export default {
         const raw = await req.text(); if (raw.length > 4096) return send(413, { error: 'too-large' })
         let b = {}; try { b = raw ? JSON.parse(raw) : {} } catch { return send(400, { error: 'bad-json' }) }
         const r = await roomRoute(d1Store(env.DB), req.method, url.pathname, b); if (r) return send(r.code, r.body)
+      }
+      if (url.pathname.startsWith('/v1/admin/')) {
+        const b = req.method === 'GET' ? {} : await req.json().catch(() => ({}))
+        const r = await adminRoute(env, req.method, url.pathname, b, (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''))
+        if (r) return send(r.code, r.body)
       }
       if (url.pathname.startsWith('/v1/auth/')) {
         const raw = await req.text(); if (raw.length > 4096) return send(413, { error: 'too-large' })

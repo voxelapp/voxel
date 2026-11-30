@@ -30,7 +30,11 @@ export async function resolveNs(DB, tok, now = Date.now()) {
   if (!tok) return null
   const h = await sha(tok)
   const s = await DB.prepare('SELECT ns,expires FROM sessions WHERE hash=?').bind(h).first()
-  if (s) return s.expires > now ? s.ns : null
+  if (s) {
+    if (s.expires <= now) return null
+    const a = await DB.prepare('SELECT disabled FROM accounts WHERE ns=?').bind(s.ns).first()
+    return a && a.disabled ? null : s.ns
+  }
   return (await DB.prepare('SELECT 1 AS x FROM tokens WHERE hash=?').bind(h).first()) ? h : null
 }
 /** Auth routes. Returns {code, body} or null when the path is not an auth route. */
@@ -45,13 +49,16 @@ export async function authRoute(env, method, path, body, ip, ua, bearer, now = D
   const ipk = 'ip:' + await sha(ip || 'none'), uk = 'u:' + await sha(user)
   if (await limited(DB, [ipk, uk], now)) return { code: 429, body: { error: 'too-many-attempts' } }
   if (act === 'signup') {
-    const openSignup = env.SIGNUP_MODE === 'open'
-    if (!openSignup && !env.SIGNUP_CODE) return { code: 403, body: { error: 'signup-closed' } }
+    const sMode = await DB.prepare('SELECT v FROM settings WHERE k=?').bind('signup.mode').first()
+    const sCode = await DB.prepare('SELECT v FROM settings WHERE k=?').bind('signup.code').first()
+    const mode = sMode ? sMode.v : env.SIGNUP_MODE, code = sCode ? sCode.v : env.SIGNUP_CODE
+    const openSignup = mode === 'open'
+    if (!openSignup && !code) return { code: 403, body: { error: 'signup-closed' } }
     if (!USER.test(user)) return { code: 400, body: { error: 'bad-username' } }
     if (pw.length < 10 || pw.length > 200) return { code: 400, body: { error: 'weak-password' } }
     const n = await DB.prepare('SELECT COUNT(*) AS n FROM accounts WHERE ip=? AND created>?').bind(ipk, now - 864e5).first()
     if ((n?.n || 0) >= MAX_SIGNUPS_PER_IP) return { code: 429, body: { error: 'too-many-attempts' } }
-    if (!openSignup && !eq(await sha(String(body?.invite || '')), await sha(env.SIGNUP_CODE))) { await fail(DB, [ipk], now); return { code: 403, body: { error: 'bad-invite' } } }
+    if (!openSignup && !eq(await sha(String(body?.invite || '')), await sha(code))) { await fail(DB, [ipk], now); return { code: 403, body: { error: 'bad-invite' } } }
     if (await DB.prepare('SELECT 1 AS x FROM accounts WHERE user=?').bind(user).first()) return { code: 409, body: { error: 'taken' } }
     const salt = rnd(16), ns = 'a' + rnd(18), rec = recoveryCode()
     await DB.prepare('INSERT INTO accounts(user,ns,salt,hash,iter,rec_salt,rec_hash,created,ip) VALUES(?,?,?,?,?,?,?,?,?)').bind(user, ns, salt, await pbkdf2(pw, salt), ITER, 'r' + salt, await pbkdf2(rec, 'r' + salt), now, ipk).run()
@@ -63,6 +70,7 @@ export async function authRoute(env, method, path, body, ip, ua, bearer, now = D
     // run the hash even for unknown users so timing does not reveal which usernames exist
     const h = await pbkdf2(pw, acc ? acc.salt : 'x'.repeat(22), acc ? acc.iter : ITER)
     if (!acc || !eq(h, acc.hash)) return bad()
+    if (acc.disabled) return { code: 403, body: { error: 'account-disabled' } }
     return { code: 200, body: { token: await open(DB, acc.ns, ua, now) } }
   }
   if (act === 'password') {
