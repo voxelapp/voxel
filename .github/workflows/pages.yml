@@ -16,9 +16,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r site /tmp/publish
           git checkout --orphan gh-pages-tmp
           git rm -rf . >/dev/null 2>&1 || true
-          cp -r site/. .
+          cp -r /tmp/publish/. .
           git add -A
           git commit -m "site update" || true
           git push -f origin gh-pages-tmp:gh-pages
