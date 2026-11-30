@@ -267,12 +267,12 @@ kbd{font:500 12px var(--ui);background:var(--raised);border-radius:4px;padding:1
 
 /* dark theme */
 :root[data-theme=dark]{
-  --bg:#0c1019; --side:#10141f; --surface:#131827; --surface-a:rgba(12,16,25,.92); --raised:#1a2030; --hover:rgba(160,180,255,.06); --active:rgba(160,180,255,.10);
-  --ink:#e8ebf4; --ink-2:#9aa2b6; --ink-3:#656d82; --hair:rgba(160,180,255,.10); --hair-2:rgba(160,180,255,.17);
-  --accent-rgb:238,241,250; --accent:#eef1fa; --accent-2:#fff; --accent-ink:#fff; --on-accent:#0c1019; --tint:#1a2030; --tint-2:#131827; --blue:#8aa4e8;
+  --bg:#211f1d; --side:#1d1b1a; --surface:#292726; --surface-a:rgba(33,31,29,.92); --raised:#3b3835; --hover:rgba(230,227,222,.05); --active:rgba(230,227,222,.09);
+  --ink:#e6e3de; --ink-2:#b3aea7; --ink-3:#6e6963; --hair:rgba(230,227,222,.09); --hair-2:rgba(230,227,222,.15);
+  --accent-rgb:230,227,222; --accent:#e6e3de; --accent-2:#f2efe9; --accent-ink:#fff; --on-accent:#211f1d; --tint:#3b3835; --tint-2:#2b2927; --blue:#8695c4;
   --ok:#4dab9a; --warn:#cb912f; --danger:#ff7369; --purple:#9a6dd7; --orange:#d9730d; --red-bg:rgba(255,115,105,.16); --green-bg:rgba(77,171,154,.18); --blue-bg:rgba(138,164,232,.16); --warn-bg:rgba(203,145,47,.18); --purple-bg:rgba(154,109,215,.18);
-  --bar:#3a4258; --track:rgba(160,180,255,.14); --cb:#4a526a; --navy:#1a2030; color-scheme:dark;
-  --shadow-pop:0 12px 36px rgba(0,0,0,.45),0 0 0 1px rgba(160,180,255,.12);
+  --bar:#4a4642; --track:rgba(230,227,222,.12); --cb:#55514c; --navy:#2b2927; color-scheme:dark;
+  --shadow-pop:0 12px 36px rgba(0,0,0,.5),0 0 0 1px rgba(230,227,222,.12);
 }
 :root[data-theme=dark] ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);background-clip:padding-box}
 :root[data-theme=dark] .brand img{filter:invert(1)}
@@ -457,12 +457,12 @@ body{letter-spacing:-.011em;font-weight:430}
   --shadow-pop:0 2px 6px rgba(20,20,30,.06),0 22px 56px rgba(20,20,30,.16),0 0 0 1px rgba(30,30,40,.06);
 }
 :root[data-theme=dark]{ /* dark: sidebar < canvas < panels < raised < floating */
-  --side:#10141f; --bg:#0c1019; --surface:#131827; --surface-a:rgba(12,16,25,.92); --raised:#1a2030; --float:#212839;
-  --hover:rgba(160,180,255,.06); --active:rgba(160,180,255,.10); --tint:#1a2030; --tint-2:#131827;
-  --ink:#e8ebf4; --ink-2:#9aa2b6; --ink-3:#656d82; --body:#cdd2e0;
-  --hair:rgba(160,180,255,.09); --hair-2:rgba(160,180,255,.15);
+  --side:#1d1b1a; --bg:#211f1d; --surface:#292726; --surface-a:rgba(33,31,29,.92); --raised:#3b3835; --float:#3f3b38;
+  --hover:rgba(230,227,222,.05); --active:rgba(230,227,222,.09); --tint:#3b3835; --tint-2:#2b2927;
+  --ink:#e6e3de; --ink-2:#b3aea7; --ink-3:#6e6963; --body:#d9d5ce;
+  --hair:rgba(230,227,222,.09); --hair-2:rgba(230,227,222,.15);
   --e1:0 1px 2px rgba(0,0,0,.3); --e2:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.35); --e3:0 2px 8px rgba(0,0,0,.4),0 28px 70px rgba(0,0,0,.6);
-  --shadow-pop:var(--e3),0 0 0 1px rgba(160,180,255,.10);
+  --shadow-pop:var(--e3),0 0 0 1px rgba(230,227,222,.10);
 }
 :root[data-theme=dark] .side{background:var(--side)}
 .cmd,.pm,.cv-pick,.cv-bar,.cv-tools{background:var(--float)}
@@ -1011,9 +1011,9 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;b
 /* ===== Voxel brand: Cobalt =====
    Signature var(--mu) on a neutral graphite base. See docs/BRAND.md. */
 :root{--mu:#4F6BFF;--brand:#4F6BFF;--brand-ink:#3550E8;--accent-rgb:79,107,255;--accent:#4F6BFF;--accent-2:#6079FF;--accent-ink:#3550E8;--on-accent:#fff;--blue:#3550E8;--blue-bg:rgba(79,107,255,.12);--tint:#eef1ff;--tint-2:#f6f7ff;--bar:#4F6BFF;--mark-bg:rgba(79,107,255,.16)}
-:root[data-theme=dark]{--mu:#6F86FF;--accent-rgb:79,107,255;--accent:#4F6BFF;--accent-2:#6079FF;--bg:#0D0E10;--side:#141518;--surface:#141518;--surface-a:rgba(13,14,16,.92);--raised:#1E2024;--float:#25282D;--tint:#1E2024;--tint-2:#141518;
-  --ink:#ECEEF3;--ink-2:#9A9EA8;--ink-3:#686C76;--body:#CDD0D8;--hover:rgba(255,255,255,.055);--active:rgba(255,255,255,.095);--hair:rgba(255,255,255,.08);--hair-2:rgba(255,255,255,.14);
-  --accent-ink:#8FA2FF;--blue:#7189FF;--blue-bg:rgba(79,107,255,.20);--on-accent:#fff;--bar:var(--mu);--track:rgba(255,255,255,.12);--cb:#4a4e58;--navy:#1E2024;--mark-bg:rgba(var(--accent-rgb),.28)}
+:root[data-theme=dark]{--mu:#6F86FF;--accent-rgb:79,107,255;--accent:#4F6BFF;--accent-2:#6079FF;--bg:#211F1D;--side:#1D1B1A;--surface:#292726;--surface-a:rgba(33,31,29,.92);--raised:#3B3835;--float:#3F3B38;--tint:#3B3835;--tint-2:#2B2927;
+  --ink:#E6E3DE;--ink-2:#B3AEA7;--ink-3:#6E6963;--body:#D9D5CE;--hover:rgba(230,227,222,.05);--active:rgba(230,227,222,.09);--hair:rgba(230,227,222,.09);--hair-2:rgba(230,227,222,.15);
+  --accent-ink:#8FA2FF;--blue:#7189FF;--blue-bg:rgba(79,107,255,.20);--on-accent:#fff;--bar:var(--mu);--track:rgba(255,255,255,.12);--cb:#55514C;--navy:#2B2927;--mark-bg:rgba(var(--accent-rgb),.28)}
 :root[data-theme=dark][data-variant=oled]{--bg:#000;--side:#08090A;--surface:#0E0F11;--surface-a:rgba(0,0,0,.92);--raised:#16171A;--float:#1B1C20;--tint:#16171A;--tint-2:#0E0F11}
 :root[data-theme=dark] .btn.primary,:root .btn.primary{box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 1px 3px rgba(0,0,0,.35)}
 :root[data-theme=dark] .btn.primary kbd{background:rgba(0,0,0,.18);color:#e6eaff}
@@ -1952,9 +1952,9 @@ html:has(.app.nosb) .titlebar,body:has(.rd.fs) .titlebar{background:var(--s-base
 .planbtn{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 /* qa: muted text meets 4.5:1 */
 :root,:root:not([data-theme]){--ink-3:#686f80}
-:root[data-theme=dark],:root[data-theme=black]{--ink-3:#8a8f9b}
+:root[data-theme=dark],:root[data-theme=black]{--ink-3:#9a948e}
 :root,:root:not([data-theme]){--ink-3:#5f6676}
-:root[data-theme=dark],:root[data-theme=black]{--ink-3:#9298a4}
+:root[data-theme=dark],:root[data-theme=black]{--ink-3:#9a948e}
 /* tests list: row actions */
 .ut-r{grid-template-columns:10px 1fr auto 76px 28px!important;cursor:pointer;text-align:left;font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;position:relative}
 .ut-r input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--accent)}
