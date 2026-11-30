@@ -70,9 +70,11 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
-      - name: Build (QA flag)
+      - name: Build (QA flag; signing key only so the updater tarball step does not fail the build)
         env:
           VITE_QA: '1'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run tauri build -- --bundles app
       - name: Drive and screenshot
         run: bash scripts/visual-qa/macos.sh
