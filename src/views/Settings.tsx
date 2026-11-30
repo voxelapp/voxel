@@ -129,7 +129,7 @@ export function SettingsView() {
       </Group></>,
     study: <>
       <Group title="Parts of Voxel" >{FEATURES.map(f => <Row key={f.id} label={f.label} hint={f.hint}><Tog on={!!ft[f.id]} set={v => setFeatures({ [f.id]: v })} label={f.label} /></Row>)}</Group>
-      <Group title="Exam presets"><Row label="Presets" hint="Syllabus templates built from official sources. Pick them when you add a goal."><span /></Row></Group></>,
+      <Group title="Exam presets"><Row label="Presets" hint="Syllabus templates built from official sources. Pick them when you add a goal."><button className="btn sm" onClick={() => useUI.getState().go('syllabus')}>Open Goals</button></Row></Group></>,
     calendar: <>
       <Group title="Planner">
         <Row label="Day capacity" hint="How much planned time makes a full day"><Select value={get('voxel-cap', '360')} onChange={v => P('voxel-cap', v)} options={[180, 240, 300, 360, 420, 480, 540, 600].map(m => ({ value: String(m), label: m / 60 + ' hours' }))} label="Day capacity" /></Row>
@@ -169,7 +169,7 @@ export function SettingsView() {
   const cur = SECTIONS.find(s => s.id === sec) ?? SECTIONS[0]
   return <div className="view settings">
     <nav className="sx-nav" aria-label="Settings sections"><h1>Settings</h1>{SECTIONS.map(s => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => go(s.id)}><s.icon size={15} />{s.label}</button>)}</nav>
-    <div className="sx-body"><div className="sx-field"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
+    <div className="sx-body"><div className="sx-in"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
   </div>
 }
 
