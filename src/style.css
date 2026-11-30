@@ -2133,8 +2133,10 @@ html:has(.app.nosb) .subbar{padding-left:104px}
 /* Reader and quick-look overlays sit under the fixed back/forward buttons: hide them while open. */
 body:has(.rd) .navbtns,body:has(.rd) .sbtoggle{display:none!important}
 /* On web there is no titlebar, so view heads need clearance from the fixed nav buttons. */
-html:not(.has-tb) .view>.head:first-child{padding-top:52px}
-html:not(.has-tb) .settings{padding-top:44px}
+@media(min-width:761px){html:not(.has-tb) .view>.head:first-child{padding-top:52px}}
+@media(min-width:761px){html:not(.has-tb) .settings{padding-top:44px}}
+/* Single-column grids must not size to the widest child's max-content. */
+.syl{grid-template-columns:minmax(0,1fr)}
 /* Focus KPI tiles: keep long uppercase labels inside their tile. */
 .fs-tile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 /* Long note titles stay bounded in the editor and in settings rows. */
@@ -2146,6 +2148,6 @@ html:not(.has-tb) .settings{padding-top:44px}
 /* Phone: page content clears the fixed bottom nav. */
 @media(max-width:760px){.scroll{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 /* Section and card header links are buttons now. */
-.sec>header button{background:none;border:0;padding:0;font:500 12px var(--ui);color:var(--ink-3);cursor:pointer}
+.sec>header button{margin-left:auto;background:none;border:0;padding:0;font:500 12px var(--ui);color:var(--ink-3);cursor:pointer}
 .sec>header button:hover{color:var(--ink)}
 button.cardgo{background:none;border:0;padding:0}
