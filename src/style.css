@@ -2272,3 +2272,5 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
 @media(min-width:761px){.study .st-top{padding-left:68px}}
 .pp-row{grid-template-columns:minmax(0,1fr) 128px 14px 128px 28px}
 @media(max-width:700px){.pp-row{grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 28px;row-gap:6px;margin-bottom:12px}.pp-row>input{grid-column:1/4}.pp-row>.iconbtn{grid-column:4;grid-row:1}.pp-sub-h{flex-direction:column;gap:2px}}
+.pp-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.pp-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
