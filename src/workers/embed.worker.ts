@@ -31,7 +31,7 @@ async function load(t: 'small' | 'large') {
       dtype: cfg.dtype,
       device: cfg.device,
       progress_callback: (p: any) => {
-        if (p.status === 'progress' && p.file?.endsWith?.('.onnx')) post({ type: 'progress', loaded: p.loaded, total: p.total })
+        if (p.status === 'progress' && p.file?.endsWith?.('.onnx')) post({ type: 'progress', file: p.file, loaded: p.loaded, total: p.total })
       },
     }
     try { ex = await pipeline('feature-extraction', cfg.id, opts) }

@@ -20,20 +20,26 @@ import { exportBackup, importBackup } from '../data/backup'
 import { ACCENTS, get, put } from '../data/prefs'
 import { ago, useData } from '../ctx'
 import { SyncPanel } from '../ui/SyncPanel'
-import { embedPref, setEmbedPref, embedState, onEmbedState, indexVectors } from '../data/embed'
+import { embedPref, setEmbedPref, embedState, onEmbedState, indexVectors, clearVectors, resolveTier, type Tier } from '../data/embed'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
+const TIERS: { id: Tier; label: string }[] = [{ id: 'auto', label: 'Auto' }, { id: 'large', label: 'Qwen' }, { id: 'small', label: 'Small' }, { id: 'off', label: 'Off' }]
 function SemanticRow() {
   const [, tick] = useState(0)
   useEffect(() => onEmbedState(() => tick(n => n + 1)), [])
   const st = embedState
-  const hint = !embedPref() ? 'Find PDF passages by meaning, not just matching words. Downloads a 23 MB model once; it runs fully on this device.'
-    : st.status === 'downloading' ? `Downloading the model… ${Math.round(st.progress * 100)}%`
-    : st.status === 'loading' ? 'Starting the model…'
-    : st.status === 'ready' ? `Ready. ${st.vectors ? st.vectors + ' passages indexed. ' : ''}Search from the command palette as usual.`
+  const t = embedPref()
+  const model = st.active === 'large' ? 'Qwen3 0.6B (540 MB) plus a reranker (950 MB), on the GPU' : 'MiniLM (23 MB)'
+  const hint = t === 'off' ? 'Find PDF passages by meaning, not just matching words. Models download once and run fully on this device.'
+    : st.status === 'downloading' ? `Downloading ${model}… ${Math.round(st.progress * 100)}%`
+    : st.status === 'loading' ? `Starting ${model}…`
+    : st.status === 'ready' ? `Ready with ${model}. ${st.rr === 'downloading' ? 'Reranker downloading… ' : st.rr === 'ready' ? 'Reranker ready. ' : ''}${st.vectors ? st.vectors + ' passages indexed. ' : ''}Search from the command palette as usual.`
     : st.status === 'error' ? 'Could not load the model. Keyword search still works.' : ''
-  return <Row label="Semantic search" hint={hint}><Tog on={embedPref()} set={v => { setEmbedPref(v); if (v) setTimeout(() => void indexVectors().catch(() => {}), 2500) }} label="Semantic search" /></Row>
+  return <>
+    <Row label="Semantic search" hint={hint}><div className="seg">{TIERS.map(x => <button key={x.id} className={t === x.id ? 'on' : ''} onClick={() => { setEmbedPref(x.id); if (resolveTier(x.id) !== 'off') setTimeout(() => void indexVectors().catch(() => {}), 2500) }}>{x.label}</button>)}</div></Row>
+    {t !== 'off' && st.vectors > 0 && <Row label="Search index" hint="Rebuilt automatically when you change model."><button className="btn sm" onClick={() => void clearVectors()}>Clear vectors</button></Row>}
+  </>
 }
 const SECTIONS = [
   { id: 'general', label: 'General', icon: Settings2 }, { id: 'appearance', label: 'Appearance', icon: Palette }, { id: 'study', label: 'Study', icon: GraduationCap },
