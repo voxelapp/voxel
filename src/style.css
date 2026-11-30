@@ -2134,7 +2134,7 @@ html:has(.app.nosb) .subbar{padding-left:104px}
 body:has(.rd) .navbtns,body:has(.rd) .sbtoggle{display:none!important}
 /* On web there is no titlebar, so view heads need clearance from the fixed nav buttons. */
 @media(min-width:761px){html:not(.has-tb) .view>.head:first-child{padding-top:52px}}
-@media(min-width:761px){html:not(.has-tb) .settings{padding-top:44px}}
+@media(min-width:761px){html:not(.has-tb) .settings{padding-top:44px!important}}
 /* Single-column grids must not size to the widest child's max-content. */
 .syl{grid-template-columns:minmax(0,1fr)}
 /* Focus KPI tiles: keep long uppercase labels inside their tile. */
