@@ -2274,3 +2274,5 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
 @media(max-width:700px){.pp-row{grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 28px;row-gap:6px;margin-bottom:12px}.pp-row>input{grid-column:1/4}.pp-row>.iconbtn{grid-column:4;grid-row:1}.pp-sub-h{flex-direction:column;gap:2px}}
 .pp-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.pp-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr)}
+@media(max-width:760px){.btn kbd,button kbd{display:none}.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-stats>.fc{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--hair)}.cd-stats>div{padding:12px 12px}}
