@@ -2097,3 +2097,35 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .row .chip,.up-row .chip,.sec .chip{height:22px;font-size:12px;padding:0 8px}
 .cw-hours span,.cw-head span,.cw-head em,.cw-all,.cal-dow span,.cd-f,.cd-n,.cd-n.wide,.ev .more,.row .meta,.row .when,.legend,.small,.fs-se,.fs-tile span,.hm-leg,.fs-pg,.fs-cmp .lg,.fs-facts small,.fs-big span,.cap-head,.an small,.pb-t small,.tg-n small,.tg-s small,.tg-m small,.step small,.mh-grid em,.fmeta,.ad,.ev-b span,.cv-pick em{font-size:12px}
 .cd-n{height:22px}
+/* design pass: 14px floor, cobalt accent, roomier controls, unified radii */
+:root{--cobalt:#3a52e0;--cobalt-h:#2f44c4;--r-s:6px;--r-m:8px;--r-l:10px;--r-xl:14px}
+:root[data-theme=dark],:root[data-theme=black]{--cobalt:#4560ee;--cobalt-h:#5a74ff}
+body{font-size:14px}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px;border-radius:var(--r-s)}
+.btn{height:40px;padding:0 16px;font-size:14px;gap:8px}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.primary:hover{background:var(--cobalt-h);border-color:var(--cobalt-h)}
+.btn.primary kbd{background:rgba(255,255,255,.2);color:#fff}
+:root[data-theme=dark] .btn.primary kbd,:root[data-theme=black] .btn.primary kbd{background:rgba(255,255,255,.2);color:#fff}
+.iconbtn{width:32px;height:32px}
+.field{height:40px;font-size:14px;padding:0 12px}
+input[type=checkbox]{width:18px;height:18px}
+input[type=checkbox]:checked{background:var(--cobalt);border-color:var(--cobalt)}
+input[type=checkbox]:hover{border-color:var(--cobalt)}
+.nav button{height:36px;padding:0 10px;font-size:14px;gap:10px}
+.nav button svg{width:18px;height:18px}
+.nav button.on svg{color:var(--cobalt)}
+.spaces button{height:32px;font-size:13.5px}
+.search-btn{padding:8px 10px}
+.seg button{height:30px;font-size:13px;padding:0 12px}
+.chip{height:24px;font-size:12.5px;padding:0 9px}
+.row .chip,.up-row .chip,.sec .chip{height:24px;font-size:12.5px}
+.eyebrow,.sect,.group,.card h3,.stat .k{font-size:12px}
+.card{border-color:transparent;background:var(--raised);padding:6px 18px 14px}
+.card h3{border-bottom-color:var(--hair)}
+.dlg{border-radius:14px}
+.dlg-h b{font-size:18px}
+kbd{font-size:11.5px}
+.small{font-size:12.5px}
+@media(max-width:700px){.btn{height:44px}.btn.sm{height:36px}.nav button{height:44px}.iconbtn{width:40px;height:40px}.field{height:44px}}
