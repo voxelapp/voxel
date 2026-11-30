@@ -70,7 +70,7 @@ export function WeekGrid(p: Props) {
         const open = moreDay === t; const shown = open ? chips : chips.slice(0, 2)
         return <div key={t}>{shown.map(c => c.node)}
           {chips.length > 2 && <button className="ad-more" onClick={() => setMoreDay(open ? null : t)}>{open ? 'Show less' : `+${chips.length - 2} more`}</button>}
-          <button className={'cd-n wide' + (p.daily(k) ? ' has' : '')} onClick={() => p.openDaily(t)}>{p.daily(k) ? <><FileText size={12} />Note</> : <><Plus size={12} />Note</>}</button></div> })}</div>
+          <button className={'cd-n wide' + (p.daily(k) ? ' has' : '')} onClick={() => p.openDaily(t)}>{p.daily(k) ? <><FileText size={12} /><span>Note</span></> : <><Plus size={12} /><span>Note</span></>}</button></div> })}</div>
       <div className="cw-body" ref={body}><div className="cw-inner" style={{ ['--n' as any]: days.length, height: (H1 - H0) * HOUR }}>
         <div className="cw-hours">{Array.from({ length: H1 - H0 }, (_, n) => <span key={n} style={{ height: HOUR }}>{n === 0 ? '' : new Date(2000, 0, 1, H0 + n).toLocaleTimeString('en-US', { hour: 'numeric' })}</span>)}</div>
         <div className="cw-cols">{days.map((t, di) => { const k = p.keyOf(t); const list = events.filter(e => !wide(e) && p.keyOf(evOf(e).start) === k).map(evOf); const lay = layout(list)
