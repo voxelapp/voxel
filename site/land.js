@@ -7,7 +7,8 @@ const nav=document.querySelector('.top')
 // downloads from the latest release
 fetch('https://api.github.com/repos/voxelapp/voxel/releases/latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=j.assets||[],v=(j.tag_name||'').replace(/^v/,'')
  const set=(k,re,extra)=>{const x=a.find(y=>re.test(y.name));if(!x)return;$('[data-dl='+k+']').forEach(e=>{e.href=x.browser_download_url;const s=e.querySelector('small');if(s)s.textContent='Version '+v+(extra?' · '+extra:'')+' · '+(x.size/1048576).toFixed(1)+' MB'})}
- set('win',/setup\.exe$/);set('mac',/\.dmg$/,'universal');set('linux',/\.AppImage$/,'AppImage')}).catch(()=>{})
+ set('win',/setup\.exe$/);set('mac',/\.dmg$/,'universal');set('linux',/\.AppImage$/,'AppImage')
+ if(!a.some(y=>/\.dmg$/.test(y.name)))fetch('https://api.github.com/repos/voxelapp/voxel/releases?per_page=20').then(r=>r.ok?r.json():[]).then(L=>{const r=L.find(x=>(x.assets||[]).some(y=>/\.dmg$/.test(y.name)));if(!r)return;const x=r.assets.find(y=>/\.dmg$/.test(y.name));$('[data-dl=mac]').forEach(e=>{e.href=x.browser_download_url;const s=e.querySelector('small');if(s)s.textContent='Version '+r.tag_name.replace(/^v/,'')+' · universal · '+(x.size/1048576).toFixed(1)+' MB'})}).catch(()=>{})}).catch(()=>{})
 // static final states for reduced motion
 if(rm){$('.tp,.tp2').forEach(e=>e.textContent=e.dataset.t);$('.chk li').forEach(l=>l.classList.add('ok'));$('mark.y').forEach(m=>m.classList.add('on'));$('.scene').forEach(s=>s.classList.add('go'));$('.cur').forEach(c=>c.style.display='none');return}
 // scribbles + reveals
