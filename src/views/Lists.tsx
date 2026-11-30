@@ -19,7 +19,12 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
   const fl = (i: Item) => flt === 'all' || (flt === 'p1' ? i.data?.pri === 1 && i.status !== 'done' : flt === 'today' ? !!i.dueAt && dueLabel(i.dueAt) === 'Today' : !!i.dueAt && isOverdue(i.dueAt, i.status === 'done'))
   const list = all.filter(i => (!isTask || fl(i)) && (!q || (i.title + ' ' + i.body + ' ' + i.tags.join(' ')).toLowerCase().includes(q.toLowerCase())))
   const cur = all.find(i => i.id === sel) ?? null
-  useEffect(() => { if (!cur && list[0] && !q) useUI.setState({ sel: list[0].id }) }, [cur, all.length, wing.id])
+  const raw = sel ? items.find(i => i.id === sel) : null
+  // Auto-pick the first row only when nothing is selected, the selection was deleted, or it left this scope.
+  // A selected id missing from the list is usually a just-created item the live query has not delivered yet (wikilink create); wait for it instead of clobbering the selection.
+  const gone = !!(sel && raw && raw.deletedAt)
+  const outOfScope = !!(sel && raw && !raw.deletedAt && (raw.type !== kind || !inScope(raw.wingId, wing.id)))
+  useEffect(() => { if (!cur && list[0] && !q && (!sel || gone || outOfScope)) useUI.setState({ sel: list[0].id }) }, [cur, all.length, wing.id, sel, gone, outOfScope])
   const pv = isTask && text.trim() ? parseTaskInput(text) : null
   const add = async () => { const t = text.trim(); if (!t) return; const it = pv ? await repos.items.create({ type: 'task', title: pv.title, wingId: wing.id || null, dueAt: pv.dueAt, tags: pv.tags, data: pv.pri < 4 ? { pri: pv.pri } : {} }) : await repos.items.create({ type: kind, title: t, wingId: wing.id || null }); setText(''); useUI.setState({ sel: it.id }) }
   const done = list.filter(i => i.status === 'done')

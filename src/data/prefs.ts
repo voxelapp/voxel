@@ -21,5 +21,7 @@ export function applyPrefs() {
     d.style.setProperty('--accent', g); d.style.setProperty('--accent-rgb', hexRgb(g)); d.style.setProperty('--accent-2', g); d.style.setProperty('--accent-ink', shade(g, .82)); d.style.setProperty('--on-accent', dark ? '#10131A' : '#fff')
   }
   d.dataset.density = get('voxel-density', 'comfortable')
-  ;(document.body.style as any).zoom = ({ small: '.94', default: '1', large: '1.08' } as Record<string, string>)[get('voxel-fs', 'default')] ?? '1'
+  const fs = get('voxel-fs', 'default')
+  document.body.dataset.fs = fs
+  ;(document.body.style as any).zoom = ({ small: '.94', default: '1', large: '1.08' } as Record<string, string>)[fs] ?? '1'
 }
