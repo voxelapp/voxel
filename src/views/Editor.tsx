@@ -30,6 +30,18 @@ export function Editor({ item }: { item: Item }) {
     const ci = [...tr.children].indexOf(c); const next = setCell(body, ti, ri, ci, c.textContent ?? ''); if (next !== body) setBody(next)
   }
   const dueRef = useRef<HTMLInputElement>(null); const [menu, setMenu] = useState(false); const [more, setMore] = useState(false)
+  const titleRef = useRef<HTMLTextAreaElement | null>(null)
+  useEffect(() => {
+    const el = titleRef.current; if (!el) return
+    const fit = () => { if (!el.isConnected) return; el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = el.scrollHeight + 'px' }
+    fit()
+    const t = setTimeout(fit, 300)
+    document.fonts?.ready?.then(() => fit()).catch(() => {})
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    window.addEventListener('resize', fit)
+    return () => { clearTimeout(t); ro.disconnect(); window.removeEventListener('resize', fit) }
+  }, [title, canvasOn])
   const [saving, setSaving] = useState(false); const zenOn = useUI(u => u.zen)
   const dirty = title !== item.title || body !== item.body || tags.join() !== item.tags.join()
   useEffect(() => {
@@ -77,7 +89,7 @@ export function Editor({ item }: { item: Item }) {
         </div></div>
       {canvasOn && !isTask ? <Canvas key={item.id} item={item} /> : <>
       <div className="doc">
-        <textarea className="ed-title" rows={1} value={title} onChange={e => setTitle(e.target.value.replace(/\n/g, ' '))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur() } }} ref={el => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />
+        <textarea className="ed-title" rows={1} value={title} onChange={e => setTitle(e.target.value.replace(/\n/g, ' '))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur() } }} ref={titleRef} placeholder="Untitled" aria-label="Title" autoFocus={!item.title} />
         <div className="props">
           {daily && <div className="prop"><span><Calendar size={14} />Today</span><div className="chips">{dueToday.map(t => <span key={t.id} className="chip" style={{ cursor: 'pointer', textDecoration: t.status === 'done' ? 'line-through' : 'none' }} onClick={() => { useUI.setState({ sel: t.id, view: 'tasks' }) }}>{t.title}</span>)}{!dueToday.length && <span style={{ color: 'var(--ink-3)' }}>No tasks due</span>}<span style={{ color: 'var(--ink-2)' }}>{wk.today ? fmtH(wk.today) + ' focused' : 'No focus yet'}</span></div></div>}
           <div className="prop"><span><Tag size={14} />Tags</span><div className="chips">{tags.map(t => <span className="chip tok" key={t}>{t}<button aria-label={'Remove ' + t} onClick={() => setTags(tags.filter(x => x !== t))}><X size={10} /></button></span>)}
