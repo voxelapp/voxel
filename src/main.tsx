@@ -42,6 +42,7 @@ import { UpdateBar } from './ui/UpdateBar'
 import { SplitPane } from './ui/SplitPane'
 import { PlayerBar } from './ui/MiniPlayer'
 import { useRoomBeat } from './data/room'
+import { WebGate } from './web/WebGate'
 import { addFiles } from './data/files'
 import { SubjectBar } from './ui/SubjectBar'
 import { CommandPalette, QuickCapture } from './panels/Overlays'
@@ -112,7 +113,7 @@ function App() {
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
-  const [nosb, setNosb] = useState(() => localStorage.getItem('voxel.nosb') === '1')
+  const [nosb, setNosb] = useState(() => { const v = localStorage.getItem('voxel.nosb'); return v === null ? window.innerWidth < 1024 && window.innerWidth > 700 : v === '1' })
   const nav = useNavState(); useEffect(() => { startNav(); installNavKeys() }, [])
   const toggleSb = () => toggleSbApp()
   const toggleSbApp = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
@@ -168,7 +169,7 @@ function App() {
 }
 installFlush(); startAutoBackup()
 installKeyGuard()
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<WebGate><App /></WebGate>)
 
 applyPrefs()
 syncChrome()

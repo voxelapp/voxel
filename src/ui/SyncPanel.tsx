@@ -5,9 +5,24 @@ import { DriveImport } from './DriveImport'
 import { useSync, saveServer, clearServer, testServer, syncNow, connectDrive, disconnectDrive } from '../sync/service'
 import { ago } from '../ctx'
 import { exportBackup, importBackup } from '../data/backup'
+import { IS_WEB, getSession, signOut, changePassword } from '../web/account'
+import { AccountForm } from '../web/WebGate'
 
 const Row = ({ label, hint, children }: { label: string; hint?: ReactNode; children?: ReactNode }) => <div className="sx-row"><div className="sx-l"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="sx-c">{children}</div></div>
 const Group = ({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) => <section className="sx-g"><h3>{title}</h3>{note && <p className="sx-note">{note}</p>}<div className="sx-card">{children}</div></section>
+
+function AccountGroup() {
+  const s = getSession(); const [open, setOpen] = useState(false); const [a, setA] = useState(''), [b, setB] = useState(''), [m, setM] = useState('')
+  const [confirm, setConfirm] = useState<null | 'one' | 'all'>(null)
+  const change = async () => { const r = await changePassword(a, b); setM(r.ok ? 'Password changed. Other devices were signed out.' : r.error || 'Failed'); if (r.ok) { setA(''); setB('') } }
+  return <Group title="Account" note="Your data is stored under this account and syncs to every device you sign in on.">
+    <Row label="Signed in as" hint={IS_WEB ? "Signing out removes this device's copy. Your data stays in your account." : "Signing out stops syncing. Your data stays on this device and in your account."}><b>{s?.user}</b></Row>
+    <Row label="Sign out"><button className="btn" onClick={() => setConfirm('one')}>Sign out</button><button className="btn" onClick={() => setConfirm('all')}>Sign out everywhere</button></Row>
+    {confirm && <div className="sx-form"><p className="muted">{confirm === 'all' ? 'This signs out every device.' : 'This signs out this device.'}{IS_WEB ? ' The copy of your data on this device is cleared, so make sure sync shows a recent time first.' : ' Your data stays on this device.'}</p><div className="sx-fa"><button className="btn primary" onClick={() => void signOut(confirm === 'all')}>Sign out</button><button className="btn" onClick={() => setConfirm(null)}>Cancel</button></div></div>}
+    <Row label="Password"><button className="btn" onClick={() => setOpen(v => !v)}>{open ? 'Close' : 'Change password'}</button></Row>
+    {open && <div className="sx-form"><label className="fld"><span>Current password</span><input type="password" autoComplete="current-password" value={a} onChange={e => setA(e.target.value)} /></label><label className="fld"><span>New password (10+ characters)</span><input type="password" autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} /></label>{m && <p className="muted">{m}</p>}<div className="sx-fa"><button className="btn primary" disabled={!a || b.length < 10} onClick={() => void change()}>Change password</button></div></div>}
+  </Group>
+}
 
 /** The one place for everything about syncing, backing up and moving data. */
 export function SyncPanel() {
@@ -20,11 +35,12 @@ export function SyncPanel() {
   const save = async () => { if (await test()) { await saveServer(cfg); setMsg({ ok: true, t: 'Saved. Syncing now.' }) } }
   const state = sy.phase === 'off' ? 'Off' : sy.phase === 'syncing' ? 'Syncing' : sy.phase === 'error' ? 'Problem' : 'On'
   return <>
+    {getSession() ? <AccountGroup /> : !IS_WEB && <Group title="Account" note="Sign in to sync with the web app and your other devices. Your data on this device is kept and merged into the account."><AccountForm inline onDone={() => location.reload()} /></Group>}
     <Group title="Status">
       <Row label="Sync" hint={sy.server ? sy.server.url.replace(/^https?:\/\//, '') : 'Everything stays on this device until you connect a server.'}><span className={'sx-pill ' + sy.phase}>{state}</span></Row>
       <Row label="Last synced" hint={sy.error ? 'Error: ' + sy.error : undefined}><span className="muted">{sy.last ? ago(sy.last) : sy.phase === 'off' ? 'Not syncing' : 'Pending'}</span><button className="btn sm" disabled={!sy.server || sy.phase === 'syncing'} onClick={() => syncNow()}>Sync now</button></Row>
     </Group>
-    <Group title={BRAND.name + ' server'} note={<>Your own small server. Syncs notes, tasks, calendar, files and focus across devices. <a className="lnk" href={`https://github.com/${BRAND.repo}/tree/main/server`} target="_blank" rel="noreferrer">Deploy guide<ArrowUpRight size={12} /></a></>}>
+    {!IS_WEB && !getSession() && <Group title={BRAND.name + ' server'} note={<>Your own small server. Syncs notes, tasks, calendar, files and focus across devices. <a className="lnk" href={`https://github.com/${BRAND.repo}/tree/main/server`} target="_blank" rel="noreferrer">Deploy guide<ArrowUpRight size={12} /></a></>}>
       <div className="sx-form">
         <label className="fld"><span>Server URL</span><input value={url} placeholder={`https://${BRAND.exampleHost}`} onChange={e => setUrl(e.target.value)} spellCheck={false} /></label>
         <label className="fld"><span>Token</span><input type="password" value={token} placeholder="Paste your token" onChange={e => setToken(e.target.value)} /></label>
@@ -37,7 +53,7 @@ export function SyncPanel() {
           <button className="btn" disabled={!url || !token || busy} onClick={test}>Test</button>
           <button className="btn primary" disabled={!url || !token || busy} onClick={save}>Save</button></div>
       </div>
-    </Group>
+    </Group>}
     <Group title="Google Drive backup">
       <Row label={sy.drive === 'connected' ? 'Connected' : 'Back up to your Drive'} hint={sy.reconnect ? 'Google asked you to sign in again. Nothing was lost: your notes, tasks and files on this device are untouched. Connect to resume.' : sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'Needs a Google client ID in this build. See the README.' : `Stores a copy in a ${BRAND.name} folder only this app can see.`}>
         {sy.drive === 'connected' ? <button className="btn quiet" onClick={() => disconnectDrive()}>Disconnect</button> : sy.drive === 'signed-out' ? <button className="btn" onClick={() => connectDrive()}>{sy.reconnect ? 'Reconnect Google Drive' : 'Connect Google Drive'}</button> : null}</Row>
