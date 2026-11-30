@@ -2097,6 +2097,18 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .row .chip,.up-row .chip,.sec .chip{height:22px;font-size:12px;padding:0 8px}
 .cw-hours span,.cw-head span,.cw-head em,.cw-all,.cal-dow span,.cd-f,.cd-n,.cd-n.wide,.ev .more,.row .meta,.row .when,.legend,.small,.fs-se,.fs-tile span,.hm-leg,.fs-pg,.fs-cmp .lg,.fs-facts small,.fs-big span,.cap-head,.an small,.pb-t small,.tg-n small,.tg-s small,.tg-m small,.step small,.mh-grid em,.fmeta,.ad,.ev-b span,.cv-pick em{font-size:12px}
 .cd-n{height:22px}
+.gb .gb-seg{display:flex;height:100%;width:100%;gap:1px;overflow:hidden;border-radius:inherit}.gb .gb-seg i{display:block;height:100%;flex:none;border-radius:0}
+/* web sign-in */
+.wg{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--bg);overflow:auto;position:fixed;inset:0;z-index:300}
+.wg-c{width:min(380px,100%);display:grid;gap:14px;color:var(--ink)}
+.wg-c h1{margin:14px 0 0;font:640 24px/1.2 var(--ui);letter-spacing:-.02em}.wg-c p{margin:0;font-size:14px;line-height:1.5}
+.wg-c label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--ink-2)}.wg-c .field{height:42px;font-size:15px}
+.wg-c small{font-weight:400;font-size:12.5px}.wg-b{height:44px;justify-content:center;font-size:15px;width:100%}
+.wg-err{font-size:13.5px;color:var(--danger);background:var(--red-bg);border-radius:var(--r-m);padding:9px 12px}
+.wg-alt{display:flex;justify-content:space-between;gap:12px}.wg-alt button{background:none;border:0;color:var(--ink-2);font-size:13.5px;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.wg-code{font:600 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px;border-radius:var(--r-l);background:var(--raised);word-break:break-all}
+.wg-chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px!important;font-size:14px!important}
+.wg-i{padding:18px}.wg-i .wg-c{width:min(420px,100%)}.wg-i .wg-c h1{margin:0;font-size:17px}
 /* design pass: 14px floor, cobalt accent, roomier controls, unified radii */
 :root{--cobalt:#3a52e0;--cobalt-h:#2f44c4;--r-s:6px;--r-m:8px;--r-l:10px;--r-xl:14px}
 :root[data-theme=dark],:root[data-theme=black]{--cobalt:#4560ee;--cobalt-h:#5a74ff}
@@ -2129,3 +2141,25 @@ input[type=checkbox]:hover{border-color:var(--cobalt)}
 kbd{font-size:11.5px}
 .small{font-size:12.5px}
 @media(max-width:700px){.btn{height:44px}.btn.sm{height:36px}.nav button{height:44px}.iconbtn{width:40px;height:40px}.field{height:44px}}
+/* bolder pass */
+body{font-size:15px}
+.head{padding:36px 48px 20px}.head h1{font-size:34px;line-height:1.1;letter-spacing:-.03em}.head .sub{font-size:15px;margin-top:6px}
+@media(min-width:701px){.head{padding:36px 48px 20px}}
+.eyebrow,.sect,.group,.card h3,.stat .k{font-size:12.5px;letter-spacing:.07em}
+.row{padding:16px 20px;gap:14px}.row .tt{font-size:16px;font-weight:560}.row .ex{font-size:14px}.row .meta{font-size:13px}
+.nav button{height:42px;font-size:15px;padding:0 12px}.nav button svg{width:20px;height:20px}
+.spaces button{height:36px;font-size:14.5px}
+.btn{height:44px;padding:0 20px;font-size:15px;border-radius:var(--r-l)}.btn.sm{height:36px;font-size:14px}
+.field{height:44px;font-size:15px;border-radius:var(--r-l)}
+.chip{height:28px;font-size:13.5px;padding:0 11px}.row .chip,.up-row .chip,.sec .chip{height:28px;font-size:13.5px;padding:0 10px}
+.card{padding:10px 24px 20px;border-radius:var(--r-xl);background:var(--raised)}
+.card h3{padding:18px 0 12px;font-size:12.5px}
+.muted,.when{font-size:14px}.small{font-size:13.5px}
+.seg button{height:34px;font-size:14px;padding:0 14px}
+.search-btn{padding:11px 12px;font-size:14.5px}
+.brand{font-size:17px}
+input[type=checkbox]{width:20px;height:20px}
+.dlg{border-radius:18px}.dlg-h b{font-size:20px}
+.cw-hours span,.cw-head span,.cw-head em,.cd-f,.cd-n,.ev-b span,.small,.fs-se,.fs-tile span,.tg-n small,.tg-s small{font-size:13px}
+.side{padding:16px 12px 10px;background:var(--side)}
+@media(max-width:700px){.head{padding:20px 18px 12px}.head h1{font-size:30px}.row{padding:15px 16px}.btn{height:48px}.nav button{height:48px}}
