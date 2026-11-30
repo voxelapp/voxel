@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T11:14:22Z",
+ "updated": "2026-11-30T11:44:14Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Recent: full-page Focus with long-history statistics, one dark surface scale, study rooms. Current work: rooms hardening, chat, accounts and sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -212,7 +212,7 @@
  ],
  "now": {
   "t": "Auditing Tests with seeded data",
-  "since": "2026-11-30T11:14:22Z"
+  "since": "2026-11-30T11:44:14Z"
  },
  "history": [
   {
@@ -934,6 +934,10 @@
   {
    "at": "2026-11-30T11:14:22Z",
    "t": "v0.3.89: PDF annotation palette swapped green for orange; Files uploads and previews verified"
+  },
+  {
+   "at": "2026-11-30T11:44:14Z",
+   "t": "v0.3.90: Add-test form marks fields fixed on desktop and phone"
   }
  ],
  "rules": [
