@@ -2253,3 +2253,9 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
   .cd .more{font-size:11px;padding:0 2px}
 }
 @media(max-width:700px){.cd .more .more-w{display:none}.cd .more{white-space:nowrap}}
+/* planner capacity: full-width bar row on phones */
+@media(max-width:700px){
+  .pl-cap{grid-template-columns:auto auto 1fr;gap:14px;padding:0 16px}
+  .pl-cap .pl-nums.r{grid-column:3;grid-row:1}
+  .pl-cap .pl-bar{grid-column:1 / -1;grid-row:2}
+}
