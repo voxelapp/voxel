@@ -1,4 +1,4 @@
-import{n as e,t}from"./index-DFKv011f.js";var n=864e5;function r(e){return()=>{e|=0,e=e+0x6d2b79f5|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}var i=()=>[{w:`Biology`,t:`Welcome to `+t.name,tags:[`guide`],made:1095,edit:3,pin:!0,body:t.name+` keeps your notes, tasks, files and focus time in one calm place.
+import{n as e,t}from"./index-B1m2JWjn.js";var n=864e5;function r(e){return()=>{e|=0,e=e+0x6d2b79f5|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}var i=()=>[{w:`Biology`,t:`Welcome to `+t.name,tags:[`guide`],made:1095,edit:3,pin:!0,body:t.name+` keeps your notes, tasks, files and focus time in one calm place.
 
 ## The basics
 
