@@ -2244,3 +2244,12 @@ textarea.sx-field{resize:vertical;min-height:44px;line-height:1.5}
 /* Small text size zooms the page .94, which would pull the 12px floor down to ~11.3px; lift floor classes to 13px so they still render at least 12px. */
 body[data-fs=small] .cw-hours span,body[data-fs=small] .cw-head span,body[data-fs=small] .cw-head em,body[data-fs=small] .cw-all,body[data-fs=small] .cal-dow span,body[data-fs=small] .cd-f,body[data-fs=small] .cd-n,body[data-fs=small] .cd-n.wide,body[data-fs=small] .ev .more,body[data-fs=small] .row .meta,body[data-fs=small] .row .when,body[data-fs=small] .legend,body[data-fs=small] .small,body[data-fs=small] .fs-se,body[data-fs=small] .fs-tile span,body[data-fs=small] .hm-leg,body[data-fs=small] .fs-pg,body[data-fs=small] .fs-cmp .lg,body[data-fs=small] .fs-facts small,body[data-fs=small] .fs-big span,body[data-fs=small] .cap-head,body[data-fs=small] .an small,body[data-fs=small] .pb-t small,body[data-fs=small] .tg-n small,body[data-fs=small] .tg-s small,body[data-fs=small] .tg-m small,body[data-fs=small] .step small,body[data-fs=small] .mh-grid em,body[data-fs=small] .fmeta,body[data-fs=small] .ad,body[data-fs=small] .ev-b span,body[data-fs=small] .cv-pick em{font-size:13px}
 body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-l h3,body[data-fs=small] .row .chip,body[data-fs=small] .up-row .chip,body[data-fs=small] .sec .chip,body[data-fs=small] .mnav button{font-size:13px}
+/* month view on phones: calm dots instead of one-letter chips */
+@media(max-width:700px){
+  .cd .ev{background:none;padding:0;min-height:0;width:8px;height:8px;min-width:0;gap:0;flex:none}
+  .cd .ev .ev-t{display:none}
+  .cd .ev i{width:8px;height:8px}
+  .cd .ev:hover{background:none}
+  .cd .more{font-size:11px;padding:0 2px}
+}
+@media(max-width:700px){.cd .more .more-w{display:none}.cd .more{white-space:nowrap}}
