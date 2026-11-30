@@ -68,3 +68,40 @@ jobs:
           prerelease: ${{ inputs.prerelease }}
           uploadUpdaterJson: true
           args: --target universal-apple-darwin --bundles dmg,app
+  linux:
+    needs: mac
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb libfuse2
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VOXEL_GOOGLE_CLIENT_ID: ${{ secrets.VOXEL_GOOGLE_CLIENT_ID }}
+          VOXEL_GOOGLE_CLIENT_SECRET: ${{ secrets.VOXEL_GOOGLE_CLIENT_SECRET }}
+        with:
+          tagName: ${{ inputs.tag }}
+          releaseName: ${{ inputs.tag }}
+          releaseDraft: false
+          prerelease: ${{ inputs.prerelease }}
+          uploadUpdaterJson: true
+      - name: Smoke test the AppImage (best effort)
+        continue-on-error: true
+        run: |
+          IMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -1)
+          echo "testing $IMG"
+          chmod +x "$IMG"
+          code=0; timeout 25 xvfb-run -a "$IMG" --appimage-extract-and-run >/tmp/appimg.log 2>&1 || code=$?
+          echo "exit code: $code (124 means it stayed running, a pass)"
+          tail -5 /tmp/appimg.log || true

@@ -10,7 +10,7 @@ import type { Repos } from '../data/repo'
 const Bar = ({ w, on }: { w: number; on?: boolean }) => <i className={'ob-bar' + (on ? ' on' : '')} style={{ width: w + '%' }} />
 const Key = ({ k }: { k: string }) => <kbd className="ob-kbd">{k}</kbd>
 const SLIDES: { eyebrow: string; title: string; body: string; art: () => JSX.Element }[] = [
-  { eyebrow: 'Welcome', title: 'One calm place for everything you have to know and do.', body: 'Notes, tasks, calendar, planner and a PDF reader that work together. Free, offline first, no account. Your data stays on this device unless you turn sync on.',
+  { eyebrow: 'Welcome', title: 'One calm place for everything you have to know and do.', body: 'Notes, tasks, calendar, planner and a PDF reader that work together. Free and offline first. Your data stays on this device unless you sign in and sync it.',
     art: () => <div className="ob-hero"><Mark size={84} /></div> },
   { eyebrow: 'Capture', title: 'Write it down the moment it comes to you.', body: 'Press Ctrl+N anywhere to capture a note or a task. Type "tomorrow" or "friday 5pm" in a task and Voxel sets the date. Drop PDFs and images straight into a note.',
     art: () => <div className="ob-art one"><div className="ob-card wide"><span className="ob-eye">Quick capture <Key k="Ctrl N" /></span><b className="ob-h">Submit problem set tomorrow 5pm</b><div className="ob-row"><span className="ob-pill">Due tomorrow 5:00 PM</span><span className="ob-pill">homework</span></div><span className="ob-line" style={{ width: '70%' }} /></div></div> },

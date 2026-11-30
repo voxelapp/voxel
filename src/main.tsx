@@ -34,7 +34,8 @@ import { SyllabusView } from './views/Syllabus'
 import { TestsView } from './views/Tests'
 import { Onboarding } from './ui/Onboarding'
 import { Tour } from './ui/Tour'
-import { needsWelcome, needsTour } from './data/onboard'
+import { needsWelcome, needsTour, WELCOME_KEY, TOUR_KEY } from './data/onboard'
+import { getSession } from './web/account'
 import { useReminders } from './data/reminders'
 import { useEvents } from './data/events'
 import { TimerChip, StopSummary } from './ui/FocusBits'
@@ -119,7 +120,8 @@ function App() {
   const toggleSb = () => toggleSbApp()
   const toggleSbApp = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
-  const [welcome, setWelcome] = useState(needsWelcome), [tour, setTour] = useState(false)
+  // A signed-in device already has an account: never send it through first-run setup.
+  const [welcome, setWelcome] = useState(() => { if (needsWelcome() && getSession()) { try { localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(TOUR_KEY, '1') } catch { /* ignore */ } return false } return needsWelcome() }), [tour, setTour] = useState(false)
   useEffect(() => { if (!welcome && needsTour()) setTour(true) }, [welcome])
   useEffect(() => { const f = (e: Event) => setOv((e as CustomEvent).detail); window.addEventListener('vx-ov', f); return () => window.removeEventListener('vx-ov', f) }, [])
   useEffect(() => { const w = () => setWelcome(true), t = () => setTour(true); window.addEventListener('vx-welcome', w); window.addEventListener('vx-tour', t); return () => { window.removeEventListener('vx-welcome', w); window.removeEventListener('vx-tour', t) } }, [])
