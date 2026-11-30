@@ -12,7 +12,7 @@ export interface Obj {
 }
 export interface AnnDoc { v: 1; objs: Obj[] }
 export const emptyAnn = (): AnnDoc => ({ v: 1, objs: [] })
-export const COLORS = ['#FFD84D', '#4F6BFF', '#E5533D', '#2FB36E', '#A15BFF', '#1B1F2A']
+export const COLORS = ['#FFD84D', '#4F6BFF', '#E5533D', '#F08A3C', '#A15BFF', '#1B1F2A']
 export const nid = () => Math.random().toString(36).slice(2, 10)
 
 export type Box = { x: number; y: number; w: number; h: number }
