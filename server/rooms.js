@@ -4,6 +4,7 @@
 export const CODE = /^[A-HJ-NP-Z2-9]{6}$/
 const ID = /^[a-z0-9]{8,32}$/
 export const MSG_KEEP_MS = 7 * 86400_000, MSG_ROOM_MAX = 400, MSG_LEN = 500
+export const GOAL_ID = 'roomgoal0'
 export const MAX_MEMBERS = 12, ONLINE_MS = 120_000, KEEP_MS = 12 * 3600_000
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n)
 const int = (v, lo, hi) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo }
@@ -15,12 +16,13 @@ export async function heartbeat(store, code, body, now = Date.now()) {
   const id = String(body?.id ?? ''); if (!ID.test(id)) return { code: 400, body: { error: 'bad-id' } }
   const nick = clean(body.nick, 20); if (!nick) return { code: 400, body: { error: 'bad-nick' } }
   const rows = await store.list(code)
-  if (!rows.some(r => r.id === id) && rows.filter(r => now - r.seen < KEEP_MS).length >= MAX_MEMBERS) return { code: 409, body: { error: 'full' } }
+  if (!rows.some(r => r.id === id) && rows.filter(r => r.id !== GOAL_ID && now - r.seen < KEEP_MS).length >= MAX_MEMBERS) return { code: 409, body: { error: 'full' } }
   const st = ['studying', 'break', 'idle'].includes(body.status) ? body.status : 'idle'
   const el = int(body.el, 0, 6 * 3600_000)
   await store.upsert(code, { id, nick, status: st, since: now - el, label: clean(body.label, 40), today: int(body.today, 0, 24 * 3600_000), week: int(body.week, 0, 7 * 24 * 3600_000), streak: int(body.streak, 0, 9999), goal: int(body.goal, 0, 1440), seen: now })
   if (Math.random() < 0.02) await store.purge(now - KEEP_MS)
   if (Math.random() < 0.02 && store.purgeMsgs) await store.purgeMsgs(now - MSG_KEEP_MS).catch(() => {})
+  const g = rows.find(r => r.id === GOAL_ID); if (g) await store.upsert(code, { ...g, seen: now })
   const v = await view(store, code, now)
   if (store.msgs) v.msgs = await store.msgs(code, int(body.since, 0, 2 ** 40)).catch(() => [])
   return { code: 200, body: v }
@@ -34,18 +36,25 @@ export async function say(store, code, body, now = Date.now()) {
   await store.addMsg(code, { uid: id, nick, text, ts: now }, MSG_ROOM_MAX)
   return { code: 200, body: { ok: true, msgs: await store.msgs(code, int(body.since, 0, 2 ** 40)) } }
 }
+export async function setGoal(store, code, body, now = Date.now()) {
+  if (!CODE.test(code)) return { code: 400, body: { error: 'bad-code' } }
+  const id = String(body?.id ?? ''); if (!ID.test(id)) return { code: 400, body: { error: 'bad-id' } }
+  const rows = await store.list(code), me = rows.find(r => r.id === id); if (!me) return { code: 403, body: { error: 'join-first' } }
+  await store.upsert(code, { id: GOAL_ID, nick: '_', status: 'idle', since: now, label: me.nick, today: 0, week: 0, streak: 0, goal: int(body.min, 0, 99 * 60), seen: now })
+  return { code: 200, body: await view(store, code, now) }
+}
 export async function view(store, code, now = Date.now()) {
-  const rows = (await store.list(code)).filter(r => now - r.seen < KEEP_MS)
-  return { now, members: rows.map(r => ({ id: r.id, nick: r.nick, status: r.status, el: r.status === 'idle' ? 0 : Math.max(0, now - r.since), label: r.label, today: r.today, week: r.week, streak: r.streak, goal: r.goal || 0, online: now - r.seen < ONLINE_MS })) }
+  const all = (await store.list(code)).filter(r => now - r.seen < KEEP_MS), rows = all.filter(r => r.id !== GOAL_ID), g = all.find(r => r.id === GOAL_ID)
+  return { now, roomGoal: { min: g ? g.goal || 0 : 0, by: g ? g.label : '', at: g ? g.since : 0 }, members: rows.map(r => ({ id: r.id, nick: r.nick, status: r.status, el: r.status === 'idle' ? 0 : Math.max(0, now - r.since), label: r.label, today: r.today, week: r.week, streak: r.streak, goal: r.goal || 0, online: now - r.seen < ONLINE_MS })) }
 }
 export async function leave(store, code, id) { if (!CODE.test(code) || !ID.test(String(id))) return { code: 400, body: { error: 'bad-request' } }; await store.remove(code, id); return { code: 200, body: { ok: true } } }
 
 /** Routes shared by both servers. Returns null when the path is not a room path. */
 export async function route(store, method, path, body, now) {
-  const m = /^\/v1\/room\/([A-Za-z0-9]{6})\/(hb|leave|say)$/.exec(path); if (!m) return null
+  const m = /^\/v1\/room\/([A-Za-z0-9]{6})\/(hb|leave|say|goal)$/.exec(path); if (!m) return null
   if (method !== 'POST') return { code: 405, body: { error: 'method' } }
   const code = m[1].toUpperCase()
-  return m[2] === 'hb' ? heartbeat(store, code, body, now) : m[2] === 'say' ? say(store, code, body, now) : leave(store, code, body?.id)
+  return m[2] === 'hb' ? heartbeat(store, code, body, now) : m[2] === 'say' ? say(store, code, body, now) : m[2] === 'goal' ? setGoal(store, code, body, now) : leave(store, code, body?.id)
 }
 export const memoryStore = () => { const m = new Map(); return {
   async upsert(c, r) { (m.get(c) ?? m.set(c, new Map()).get(c)).set(r.id, r) },

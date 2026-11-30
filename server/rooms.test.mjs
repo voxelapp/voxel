@@ -40,3 +40,17 @@ for (const [name, mk] of [['memory', () => memoryStore()], ['sqlite', () => sqli
     assert.equal(await route(st, 'POST', '/v1/other', {}, 1), null)
   })
 }
+import { setGoal, GOAL_ID } from './rooms.js'
+test('shared room goal', async () => {
+  const st = memoryStore(), code = 'ABCDEF', T = 9_000_000
+  const a = { id: 'aaaaaaaa1', nick: 'Sam', goal: 60 }, b = { id: 'bbbbbbbb1', nick: 'Alex' }
+  await heartbeat(st, code, a, T); await heartbeat(st, code, b, T)
+  assert.equal((await setGoal(st, code, { id: 'zzzzzzzz1', min: 300 }, T)).code, 403)
+  const r = await setGoal(st, code, { id: a.id, min: 300 }, T + 1000)
+  assert.equal(r.body.roomGoal.min, 300); assert.equal(r.body.roomGoal.by, 'Sam'); assert.equal(r.body.members.length, 2)
+  assert.ok(!r.body.members.some(m => m.id === GOAL_ID))
+  assert.equal((await heartbeat(st, code, b, T + 5000)).body.roomGoal.min, 300)
+  const later = T + 11 * 3600_000; await heartbeat(st, code, b, later); await heartbeat(st, code, b, later + 3600_000)
+  assert.equal((await heartbeat(st, code, b, later + 3600_000 + 10)).body.roomGoal.min, 300)
+  assert.equal((await setGoal(st, code, { id: b.id, min: 99999 }, later)).body.roomGoal.min, 5940)
+})
