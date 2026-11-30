@@ -3,8 +3,14 @@ import { Pencil, Users, Copy, LogOut, Plus, LogIn, Crown, ArrowUp } from 'lucide
 import { useRoom, makeCode, cleanCode, setMyGoal, myGoal, setRoomGoal, type Member } from '../data/room'
 import { useNow, fmt, fmtH } from '../data/time'
 
-const COLORS = ['#4F6BFF', '#E5534B', '#2FA37A', '#E39B2B', '#8A5CF6', '#1F9CB5']
-const hue = (id: string) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]
+const COLORS = ['#4F6BFF', '#E5534B', '#2FA37A', '#E39B2B', '#8A5CF6', '#1F9CB5', '#C65DA1', '#8C9B3A']
+/* Each member gets a distinct color, assigned in sorted-id order so every client in
+   the room sees the same assignment and it stays stable while the roster is stable. */
+export const palette = (members: Member[]) => {
+  const map = new Map<string, string>()
+  ;[...members].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).forEach((m, i) => map.set(m.id, COLORS[i % COLORS.length]))
+  return map
+}
 const LABEL = { studying: 'Focusing', break: 'On a break', idle: 'Not studying' } as const
 
 const hm = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
@@ -53,6 +59,7 @@ export function Together() {
     </section>)
   const since = (m: Member) => m.el + (now - r.at > 0 && m.status !== 'idle' && m.online ? now - r.at : 0)
   const list = [...r.members].sort((a, b) => b[by] - a[by])
+  const colors = palette(r.members)
   const top = list[0]?.[by] >= 60000 ? list[0].id : ''
   const together = r.members.reduce((s, m) => s + m.today, 0)
   const shared = r.roomGoal ? r.roomGoal.min : undefined
@@ -66,17 +73,17 @@ export function Together() {
       {r.error && <div className="tg-err">{r.error}</div>}
       <div className="tg-grid"><div className="tg-side">
       <div className="tg-rg"><button className="tg-rgh" aria-expanded={ge} aria-label="Edit the room goal" onClick={() => setGe(v => !v)}><span>Room goal today<small>{shared === undefined ? "sum of everyone's daily goals" : shared > 0 ? (r.roomGoal?.by ? `set by ${r.roomGoal.by}` : 'one goal everyone adds to') : 'one goal everyone adds to'}</small></span><b>{fmtH(together)} <em>of {roomGoal ? fmtH(roomGoal) : shared === 0 ? 'no goal yet. Set one' : 'no goals set'}</em></b><Pencil size={13} /></button>
-        <div className="gb" title={r.members.map(m => `${m.nick}: ${fmtH(m.today)}`).join('\n')}>{shared !== undefined && roomGoal ? <span className="gb-seg">{r.members.filter(m => m.today > 0).map(m => <i key={m.id} className={together >= roomGoal ? 'ok' : ''} style={{ width: Math.min(100, (m.today / roomGoal) * 100) + '%', background: hue(m.id) }} />)}</span> : <i className={roomGoal && together >= roomGoal ? 'ok' : ''} style={{ width: roomGoal ? Math.min(100, (together / roomGoal) * 100) + '%' : '0%' }} />}</div>
+        <div className="gb" title={r.members.map(m => `${m.nick}: ${fmtH(m.today)}`).join('\n')}>{shared !== undefined && roomGoal ? <span className="gb-seg">{r.members.filter(m => m.today > 0).map(m => <i key={m.id} className={together >= roomGoal ? 'ok' : ''} style={{ width: Math.min(100, (m.today / roomGoal) * 100) + '%', background: colors.get(m.id) }} />)}</span> : <i className={roomGoal && together >= roomGoal ? 'ok' : ''} style={{ width: roomGoal ? Math.min(100, (together / roomGoal) * 100) + '%' : '0%' }} />}</div>
         {ge && <GoalEdit members={r.members} me={r.id} shared={shared} onClose={() => setGe(false)} />}</div>
       <div className="tg-sum"><span><b>{fmtH(together)}</b> together today{studying ? ` · ${studying} focusing now` : ''}</span><div className="seg sm2"><button className={by === 'today' ? 'on' : ''} onClick={() => setBy('today')}>Today</button><button className={by === 'week' ? 'on' : ''} onClick={() => setBy('week')}>Week</button></div></div>
       <div className="tg-list">{list.map(m => {
         const on = m.online, st = on ? m.status : 'idle'
         return <div key={m.id} className={'tg-row ' + st + (m.id === r.id ? ' me' : '')}>
-          <span className="tg-av" style={{ background: hue(m.id) }}>{m.nick.slice(0, 1).toUpperCase()}<i className="tg-dot" /></span>
+          <span className="tg-av" style={{ background: colors.get(m.id) }}>{m.nick.slice(0, 1).toUpperCase()}<i className="tg-dot" /></span>
           <span className="tg-n"><b>{m.nick}{m.id === r.id ? ' (you)' : ''}</b><small>{on ? (st === 'studying' && m.label ? m.label : LABEL[st]) : 'Offline'}</small></span>
           <span className="tg-t">{st !== 'idle' ? fmt(since(m)) : ''}</span>
           <span className="tg-s"><b>{top === m.id && <Crown size={12} />}{fmtH(m[by])}</b><small>{by === 'today' ? 'today' : 'this week'}{m.streak > 1 ? ` · ${m.streak} day streak` : ''}</small></span>
-          {by === 'today' && m.goal && shared === undefined ? <span className="tg-bar" title={`Daily goal ${fmtH(m.goal * 60000)}`}><i style={{ width: Math.min(100, (m.today / 60000 / m.goal) * 100) + '%', background: hue(m.id) }} /></span> : null}
+          {by === 'today' && m.goal && shared === undefined ? <span className="tg-bar" title={`Daily goal ${fmtH(m.goal * 60000)}`}><i style={{ width: Math.min(100, (m.today / 60000 / m.goal) * 100) + '%', background: colors.get(m.id) }} /></span> : null}
         </div>
       })}{!list.length && <div className="muted" style={{ padding: '14px 0' }}>Connecting...</div>}</div>
       </div>

@@ -35,7 +35,8 @@ export function Focus() {
         <header className="head fx-head"><div><h1>Focus</h1><div className="sub">Where your study time goes</div></div></header>
         <nav className="fx-tabs" role="tablist" aria-label="Focus sections">{TABS.filter(t => t.id !== 'rooms' || rooms).map(t => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>)}</nav>
         {tab !== 'timer' && <MiniTimer onOpen={() => setTab('timer')} />}
-        {tab === 'timer' && <section className={'pomo ' + po.mode}>
+        {tab === 'timer' && active && <NowRunning active={active} now={Math.max(now, Date.now())} stop={stop} wings={wings} />}
+        {tab === 'timer' && !active && <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
             <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
             <Ring />
@@ -77,8 +78,24 @@ export function Focus() {
   )
 }
 
+function NowRunning({ active, now, stop, wings }: { active: { itemId: string | null; label: string; start: number; wingId?: string | null }; now: number; stop: () => Promise<void>; wings: { id: string; name: string; color: string }[] }) {
+  const wing = wings.find(w => w.id === active.wingId)
+  return <section className="fx-now" aria-live="off">
+    <div className="eyebrow">Timer running</div>
+    <b className="fx-now-t mono">{fmt(Math.max(0, now - active.start))}</b>
+    <div className="fx-now-l">{active.label}</div>
+    {wing && <div className="fx-now-w"><i style={{ background: wing.color }} />{wing.name}</div>}
+    <div className="muted">Started {clock(active.start)}</div>
+    <div className="pomo-ctl"><button className="pomo-go" onClick={() => void stop()}><Square size={16} />Stop</button></div>
+  </section>
+}
+
 function MiniTimer({ onOpen }: { onOpen: () => void }) {
   const po = usePomo(); const now = useNow(po.status === 'running')
+  const { active, stop } = useTimer(); const snow = useNow(!!active)
+  if (active) {
+    return <div className="fx-mini"><button className="fx-mini-o" onClick={onOpen} aria-label="Open the timer"><b>{fmt(Math.max(0, Math.max(snow, Date.now()) - active.start))}</b><span>{active.label || 'Session'} · running</span></button><button className="fx-mini-p" aria-label="Stop" onClick={() => void stop()}><Square size={14} /></button></div>
+  }
   if (po.status === 'idle') return null
   const left = po.status === 'running' ? Math.max(0, po.endAt - Math.max(now, Date.now())) : po.left
   const sec = Math.ceil(left / 1000), t = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')

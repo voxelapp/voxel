@@ -2113,3 +2113,11 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .wg-i{padding:18px}.wg-i .wg-c{width:min(420px,100%)}.wg-i .wg-c h1{margin:0;font-size:17px}
 /* search hit highlight inside the PDF text layer */
 .tlayer span.vx-hl{background:color-mix(in srgb,#4F6BFF 32%,transparent);border-radius:2px}
+
+/* Focus timer tab while a plain stopwatch session is running */
+.fx-now{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 0 28px;text-align:center}
+.fx-now .fx-now-t{font-size:64px;letter-spacing:-1px;line-height:1}
+.fx-now .fx-now-l{font-size:16px;font-weight:650}
+.fx-now .fx-now-w{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2,var(--muted))}
+.fx-now .fx-now-w i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.fx-now .pomo-ctl{margin-top:14px}
