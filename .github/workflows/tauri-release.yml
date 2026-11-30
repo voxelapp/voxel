@@ -69,7 +69,7 @@ jobs:
           uploadUpdaterJson: true
           args: --target universal-apple-darwin --bundles dmg,app
   linux:
-    needs: mac
+    needs: win
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
