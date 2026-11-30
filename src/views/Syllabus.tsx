@@ -23,7 +23,7 @@ export function SyllabusView() {
       <div className="scroll"><div className="syl">
         {addEx && <AddExam onClose={() => setAddEx(false)} onDone={id => { setAddEx(false); go(id) }} />}
         {open ? <ExamDetail id={open} onBack={() => go(null)} /> : <>
-          <ExamOverview onOpen={go} onAdd={() => setAddEx(true)} />
+          <ExamOverview onOpen={go} onAdd={() => setAddEx(true)} slim={list.length > 0} />
           {(list.length > 0 || adding) && <div className="ex-sep"><span>Other syllabi</span></div>}
           {list.map(s => <SyllabusCard key={s.id} item={s} />)}
           {adding && <AddSyllabus onClose={() => setAdding(false)} onCreate={async (title, secs, source) => { await repos.items.create({ type: 'goal', title, wingId: wing.id || null, data: newSyllabusData(secs, source) as any }); setAdding(false) }} />}</>}

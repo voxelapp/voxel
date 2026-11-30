@@ -46,10 +46,10 @@ function Bar({ c, thin }: { c: ReturnType<typeof counts>; thin?: boolean }) {
   return <div className={'ex-bar' + (thin ? ' thin' : '')}><i className="d" style={{ width: c.pct + '%' }} /><i className="l" style={{ width: Math.max(0, c.started - c.pct) + '%' }} /></div>
 }
 
-export function ExamOverview({ onOpen, onAdd }: { onOpen: (id: string) => void; onAdd: () => void }) {
+export function ExamOverview({ onOpen, onAdd, slim }: { onOpen: (id: string) => void; onAdd: () => void; slim?: boolean }) {
   const { items } = useData(); const { events } = useEvents()
   const exams = items.filter(isExam).sort((a, b) => a.createdAt - b.createdAt)
-  if (!exams.length) return <div className="ex-empty"><Target size={20} /><div><b>No goals yet</b><span>A goal holds its date, its parts and steps, linked tests and your focus time in one place. Start from an exam or a ready-made plan.</span></div><button className="btn primary" onClick={onAdd}><Plus size={14} />Add goal</button></div>
+  if (!exams.length) return <div className={slim ? "ex-empty slim" : "ex-empty"}><Target size={20} /><div><b>No goals yet</b><span>A goal holds its date, its parts and steps, linked tests and your focus time in one place. Start from an exam or a ready-made plan.</span></div><button className="btn primary" onClick={onAdd}><Plus size={14} />Add goal</button></div>
   return <div className="ex-list">{exams.map(e => {
     const subs = subjectsOf(e, items), c = examCounts(e, items), d = examDate(e, events), dl = d ? daysTo(d) : null
     return <button key={e.id} className="ex-card" onClick={() => onOpen(e.id)}>
