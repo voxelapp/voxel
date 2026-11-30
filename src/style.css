@@ -2268,3 +2268,5 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
   .ut-empty div{flex:1 1 calc(100% - 40px)}
   .ut-empty>.btn{margin-left:32px}
 }
+.dc .d,.legend .d{color:var(--ink-2)!important}
+@media(min-width:761px){.study .st-top{padding-left:68px}}

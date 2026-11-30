@@ -8,7 +8,7 @@ import { useEvents } from '../data/events'
 import { upcomingExams, catsOf, OTHER_CAT, daysText, isCatItem, catOf } from '../data/exams'
 import { useUI } from '../store'
 
-const COLORS = ['#4F6BFF', '#7C5CFF', '#0E9F8E', '#2FA36B', '#E8743B', '#E0507A', '#D4A23A']
+const COLORS = ['#4F6BFF', '#7C5CFF', '#0E9F8E', '#A39A8F', '#E8743B', '#E0507A', '#D4A23A']
 
 export function UpcomingTests() {
   const { items, repos } = useData(); const { events } = useEvents(); const [sel, setSel] = useState<string>('all'); const [manage, setManage] = useState(false); const [multi, setMulti] = useState(false); const [picked, setPicked] = useState<Set<string>>(new Set()); const [det, setDet] = useState<string | null>(null)

@@ -8,7 +8,7 @@ const COACH_RE = /\b(dmt|dpt|mock|mocks|test series|part test|major test|grand t
 const SCHOOL_RE = /\b(half-yearly|half yearly|quarterly|annual|pre-board|board|unit test|periodic|terminal|midterm|mid-term|final|finals|class)\b/i
 
 export interface TestCat { id: string; name: string; color: string; builtin?: boolean }
-export const BUILTIN_CATS: TestCat[] = [{ id: 'entrance', name: 'College entrance', color: '#4F6BFF', builtin: true }, { id: 'coaching', name: 'Coaching tests', color: '#E08A2E', builtin: true }, { id: 'school', name: 'School exam', color: '#2FA36B', builtin: true }]
+export const BUILTIN_CATS: TestCat[] = [{ id: 'entrance', name: 'College entrance', color: '#4F6BFF', builtin: true }, { id: 'coaching', name: 'Coaching tests', color: '#E08A2E', builtin: true }, { id: 'school', name: 'School exam', color: '#A39A8F', builtin: true }]
 export const OTHER_CAT: TestCat = { id: 'other', name: 'Other tests', color: '#8b8f99', builtin: true }
 export const isCatItem = (i: Item) => i.type === 'goal' && i.data?.kind === 'testcat' && !i.deletedAt
 export const catsOf = (items: Item[]): TestCat[] => [...BUILTIN_CATS, ...items.filter(isCatItem).map(i => ({ id: i.id, name: i.title, color: String(i.data?.color || '#8b8f99') }))]
