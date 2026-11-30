@@ -1532,7 +1532,7 @@ body:has(.rd.fs) .titlebar,body:has(.rd.fs) .sbtoggle{display:none!important}
 
 .pdf.inv .phl{mix-blend-mode:screen;opacity:.8}
 
-.navbtns{position:fixed;top:14px;left:236px;z-index:95;display:flex;gap:2px;-webkit-app-region:no-drag}
+.navbtns{position:fixed;top:14px;left:252px;z-index:95;display:flex;gap:2px;-webkit-app-region:no-drag} /* right of the 244px sidebar edge so the back arrow is not sliced */
 .navbtns button{width:24px;height:24px;border-radius:6px;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
 .navbtns button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
 .navbtns button:disabled{color:var(--ink-3);opacity:.4;cursor:default}

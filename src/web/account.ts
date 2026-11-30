@@ -17,6 +17,9 @@ async function call(path: string, body: unknown, token?: string): Promise<{ ok: 
   } catch { return { ok: false, error: 'Could not reach the server. Check your connection.' } }
 }
 async function start(user: string, data: any) {
+  // Switching accounts (or upgrading from a pasted sync token) changes the remote namespace:
+  // drop the old sync baseline so stale versions cannot cause false conflict copies.
+  try { const prev = JSON.parse(localStorage.getItem('slate.sync.server') || 'null'); if (prev?.token && prev.token !== data.token) localStorage.removeItem('voxel.syncbase.server') } catch { /* ignore */ }
   localStorage.setItem(K, JSON.stringify({ user, token: data.token })); await saveServer({ url: API, token: data.token })
 }
 export async function signIn(user: string, password: string) { const r = await call('/v1/auth/login', { user, password }); if (r.ok) await start(user.trim().toLowerCase(), r.data); return r }
