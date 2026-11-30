@@ -49,7 +49,7 @@ export function parseTaskInput(text: string, now = Date.now()): { title: string;
   t = t.replace(/(^|\s)(?:p|!)([1-3])(?=\s|$)/i, (_m, a, n) => { pri = +n; return a })
   t = t.replace(/(^|\s)#([\w-]+)/g, (_m, a, g) => { tags.push(g); return a })
   const q = parseQuick(t.trim() + ' ', now)
-  if (q) { const d = new Date(q.start); const timeGiven = /\d\s*(am|pm)|\d:\d\d/i.test(t); if (!timeGiven) d.setHours(0, 0, 0, 0); return { title: q.title, dueAt: d.getTime(), pri, tags } }
+  if (q) { const d = new Date(q.start); const timeGiven = /\d\s*(am|pm)|\d:\d\d|\bat \d{1,2}\b/i.test(t); if (!timeGiven) d.setHours(0, 0, 0, 0); return { title: q.title, dueAt: d.getTime(), pri, tags } }
   return { title: t.replace(/\s+/g, ' ').trim(), dueAt: null, pri, tags }
 }
 

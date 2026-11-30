@@ -13,7 +13,7 @@ export function AskHost() {
   const close = (val: any) => { r?.resolve(val); setR(null) }
   const tip = useTip()
   return <>
-    {r && <div className="dlg-bg" onMouseDown={e => e.target === e.currentTarget && close(r.kind === 'confirm' ? false : null)} onKeyDown={e => { if (e.key === 'Escape') close(r.kind === 'confirm' ? false : null); if (e.key === 'Enter') close(r.kind === 'confirm' ? true : v) }}>
+    {r && <div className="dlg-bg" onMouseDown={e => e.target === e.currentTarget && close(r.kind === 'confirm' ? false : null)} onKeyDown={e => { if (e.key === 'Escape') close(r.kind === 'confirm' ? false : null); if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) close(r.kind === 'confirm' ? true : v) }}>
       <div className="dlg ask" role="dialog"><div className="ask-b"><b>{r.msg}</b>{r.kind === 'prompt' && <input ref={inp} value={v} onChange={e => setV(e.target.value)} />}</div>
         <div className="dlg-a ask-a"><span style={{ flex: 1 }} /><button className="btn quiet sm" onClick={() => close(r.kind === 'confirm' ? false : null)}>Cancel</button><button autoFocus={r.kind === 'confirm'} className="btn primary sm" onClick={() => close(r.kind === 'confirm' ? true : v)}>{r.ok}</button></div></div></div>}
     {tip && <div className="tip" style={{ left: tip.x, top: tip.y }}>{tip.t}</div>}

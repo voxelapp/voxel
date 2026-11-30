@@ -40,7 +40,8 @@ export function Papers() {
   const edit = (i: Item, marks = false) => { const p = dataOf(i); setFiles([]); setDraft({ id: i.id, title: i.title, wingId: i.wingId ?? null, date: iso(p.date), type: p.type, subjects: p.subjects.map(s => ({ name: s.name, score: s.score === null ? '' : String(s.score), max: String(s.max) })), durationMin: p.durationMin ? String(p.durationMin) : '', rank: p.rank ?? '', notes: p.notes ?? '', mistakes: p.mistakes ?? '' }); if (marks) window.scrollTo?.(0, 0) }
   const save = async () => {
     if (!draft) return
-    const subjects: SubjectMark[] = draft.subjects.filter(s => s.name.trim() && Number(s.max) > 0).map(s => ({ name: s.name.trim(), score: num(s.score) === null ? null : Math.min(num(s.score)!, Number(s.max)), max: Number(s.max) }))
+    // A scored row with no subject name becomes "Total" instead of vanishing on save.
+    const subjects: SubjectMark[] = draft.subjects.map(s => ({ ...s, name: s.name.trim() || (s.score !== '' && Number(s.max) > 0 ? 'Total' : '') })).filter(s => s.name && Number(s.max) > 0).map(s => ({ name: s.name, score: num(s.score) === null ? null : Math.min(num(s.score)!, Number(s.max)), max: Number(s.max) }))
     const data: PaperData = { kind: 'paper', date: fromIso(draft.date), type: draft.type, subjects, durationMin: Number(draft.durationMin) || undefined, rank: draft.rank.trim() || undefined, notes: draft.notes.trim() || undefined, mistakes: draft.mistakes.trim() || undefined }
     const title = draft.title.trim() || draft.type
     let id = draft.id
@@ -57,7 +58,7 @@ export function Papers() {
   return (
     <div className="scroll"><div className="syl">
       <div className="pp-top">
-        <div className="muted small">{papers.length ? `${upcoming.length} upcoming · ${past.length} scored${awaiting.length ? ` · ${awaiting.length} awaiting marks` : ''}` : 'Plan tests, enter marks per subject and watch the trend.'}</div>
+        <div className="muted small">{papers.length ? `${upcoming.length} planned · ${past.length} scored${awaiting.length ? ` · ${awaiting.length} awaiting marks` : ''}` : 'Plan tests, enter marks per subject and watch the trend.'}</div>
         <button className="btn primary" onClick={() => { setFiles([]); setDraft(blank()) }}><Plus size={14} />Add test</button>
       </div>
 

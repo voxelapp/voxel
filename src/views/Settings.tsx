@@ -78,11 +78,11 @@ function Trash() {
 function ClearData() {
   const { repos } = useData()
   const [counts, setCounts] = useState<Record<ClearKind, number> | null>(null)
-  const [on, setOn] = useState<Record<ClearKind, boolean>>({ events: false, tasks: false, notes: false, goals: false })
+  const [on, setOn] = useState<Record<ClearKind, boolean>>({ events: false, tasks: false, notes: false, goals: false, tests: false })
   const [msg, setMsg] = useState('')
   const load = () => { clearCounts(repos).then(setCounts) }
   useEffect(load, [])
-  const labels: [ClearKind, string][] = [['events', 'Calendar events'], ['tasks', 'Tasks'], ['notes', 'Notes'], ['goals', 'Goals']]
+  const labels: [ClearKind, string][] = [['events', 'Calendar events'], ['tasks', 'Tasks'], ['notes', 'Notes'], ['goals', 'Goals'], ['tests', 'Logged tests']]
   const picked = labels.filter(([k]) => on[k]).map(([k]) => k)
   const total = counts ? picked.reduce((n, k) => n + counts[k], 0) : 0
   const go = async () => {
@@ -91,7 +91,7 @@ function ClearData() {
     const t = await askText(`This removes ${total} item${total === 1 ? '' : 's'}. Files, PDFs and settings are not touched. Type CLEAR to continue.`, '', 'Clear')
     if (t !== 'CLEAR') { setMsg('Nothing was removed'); return }
     await clearData(repos, picked)
-    setMsg(`Removed ${total}. You can restore them from Recently deleted.`); setOn({ events: false, tasks: false, notes: false, goals: false }); load()
+    setMsg(`Removed ${total}. You can restore them from Recently deleted.`); setOn({ events: false, tasks: false, notes: false, goals: false, tests: false }); load()
   }
   return <>{labels.map(([k, l]) => <Row key={k} label={l} hint={counts ? `${counts[k]} now` : ''}><input type="checkbox" checked={on[k]} onChange={e => setOn({ ...on, [k]: e.target.checked })} /></Row>)}
     <Row label="Clear selected" hint={picked.length ? `${total} will be removed` : 'Pick what to clear'}><button className="btn sm danger" disabled={!total} onClick={go}>Clear data</button></Row>
@@ -128,7 +128,7 @@ export function SettingsView() {
       </Group></>,
     study: <>
       <Group title="Parts of Voxel" >{FEATURES.map(f => <Row key={f.id} label={f.label} hint={f.hint}><Tog on={!!ft[f.id]} set={v => setFeatures({ [f.id]: v })} label={f.label} /></Row>)}</Group>
-      <Group title="Exam presets"><Row label="Presets" hint="Syllabus templates built from official sources. Not available yet."><span className="sx-soon">Coming</span></Row></Group></>,
+      <Group title="Exam presets"><Row label="Presets" hint="Syllabus templates built from official sources. Pick them when you add a goal."><span /></Row></Group></>,
     calendar: <>
       <Group title="Planner">
         <Row label="Day capacity" hint="How much planned time makes a full day"><Select value={get('voxel-cap', '360')} onChange={v => P('voxel-cap', v)} options={[180, 240, 300, 360, 420, 480, 540, 600].map(m => ({ value: String(m), label: m / 60 + ' hours' }))} label="Day capacity" /></Row>

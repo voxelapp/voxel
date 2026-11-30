@@ -5,8 +5,8 @@ import { Item } from '../shared/types'
 export const WIKI = /\[\[([^\[\]\n]+?)\]\]/g
 const norm = (s: string) => s.trim().toLowerCase()
 export function linksIn(body: string): string[] { const out: string[] = []; for (const m of body.matchAll(WIKI)) out.push(m[1].split('|')[0].trim()); return out }
-export function findByTitle(items: Item[], title: string) { return items.find(i => i.type === 'note' && norm(i.title) === norm(title)) }
-export function backlinks(items: Item[], self: Item) { return items.filter(i => i.id !== self.id && linksIn(i.body).some(t => norm(t) === norm(self.title))) }
+export function findByTitle(items: Item[], title: string) { return items.find(i => i.type === 'note' && !i.deletedAt && norm(i.title) === norm(title)) }
+export function backlinks(items: Item[], self: Item) { return items.filter(i => i.id !== self.id && !i.deletedAt && linksIn(i.body).some(t => norm(t) === norm(self.title))) }
 export function renderMd(body: string, items: Item[]): string {
   const pre = body.replace(WIKI, (_, inner: string) => {
     const [t, label] = inner.split('|'); const ok = !!findByTitle(items, t)
@@ -16,7 +16,7 @@ export function renderMd(body: string, items: Item[]): string {
   const html = marked.parse(pre, { async: false, gfm: true, breaks: true }) as string
   let n = 0
   const live = DOMPurify.sanitize(html, { ADD_ATTR: ['data-wl'] }).replace(/<input (checked="" )?disabled="" type="checkbox">/g, (_m, c) => `<input type="checkbox" data-ck="${n++}"${c ? ' checked' : ''}>`)
-  return callouts(live)
+  return marks(callouts(live))
 }
 const ICON: Record<string, string> = {
   note: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
@@ -24,11 +24,22 @@ const ICON: Record<string, string> = {
   accent: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg>',
 }
 const LABEL: Record<string, string> = { note: 'Note', warn: 'Heads up', accent: 'Key idea' }
-// "> [!warn] Title" starts a callout. Tones: note, warn, accent. ==text== is a marker highlight.
+// "> [!warn] Title" starts a callout. Tones: note, warn, accent (aliases: info, warning, danger, tip). ==text== is a marker highlight.
+const ALIAS: Record<string, string> = { info: 'note', warning: 'warn', danger: 'warn', tip: 'accent' }
 function callouts(html: string): string {
-  html = html.replace(/<blockquote>\s*<p>\[!(note|warn|accent)\][ \t]*([^<\n]*?)(?:<br>\s*|<\/p>)/g, (_m, tone: string, title: string, end: string) =>
-    `<blockquote class="callout ${tone}"><div class="co-t">${ICON[tone]}<b>${title.trim() || LABEL[tone]}</b></div><p>${end === '</p>' ? '</p>' : ''}`)
-  return html.replace(/<p><\/p>/g, '').replace(/==([^=<\n]+?)==/g, '<mark>$1</mark>')
+  html = html.replace(/<blockquote>\s*<p>\[!(note|warn|accent|info|warning|danger|tip)\][ \t]*([^<\n]*?)(?:<br>\s*|<\/p>)/gi, (_m, raw: string, title: string, end: string) => {
+    const tone = ALIAS[raw.toLowerCase()] ?? raw.toLowerCase()
+    return `<blockquote class="callout ${tone}"><div class="co-t">${ICON[tone]}<b>${title.trim() || LABEL[tone]}</b></div><p>${end === '</p>' ? '</p>' : ''}`
+  })
+  return html.replace(/<p><\/p>/g, '')
+}
+// ==mark== runs on text nodes only, never inside tags or links, so URLs like ?x==y survive.
+function marks(html: string): string {
+  let a = 0
+  return html.split(/(<[^>]+>)/g).map(part => {
+    if (part.startsWith('<')) { if (/^<a[\s>]/i.test(part)) a++; else if (/^<\/a>/i.test(part)) a = Math.max(0, a - 1); return part }
+    return a ? part : part.replace(/==([^=\n]+?)==/g, '<mark>$1</mark>')
+  }).join('')
 }
 const rowCells = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim())
 // Edit one cell of the Nth markdown table (row 0 is the header). Used by the editable preview.

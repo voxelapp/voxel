@@ -29,7 +29,7 @@ function Practice({ back }: { back: (() => void) | null }) {
       <header className="head"><div><h1>Timed practice</h1><div className="sub">A countdown for a paper. Log the score after, if you want.</div></div>{back && <div className="act"><div className="seg"><button onClick={back}>Tracker</button><button className="on">Timed practice</button></div></div>}</header>
       <div className="scroll"><div className="syl">
         {live && !ended && <Countdown s={live} save={save} end={(used) => { setEnded({ s: live, used }); save(null) }} />}
-        {ended && <LogResult e={ended} wings={wings} onDone={async (subject, score, max) => { if (score !== null || subject) await repos.items.create({ type: 'goal', title: ended.s.title, wingId: null, data: sittingPaper(ended.s, subject, score, max, ended.used) as any }); setEnded(null) }} />}
+        {ended && <LogResult e={ended} wings={wings} onDone={async (subject, score, max) => { if (score !== null || subject) await repos.items.create({ type: 'goal', title: ended.s.title, wingId: wing.id || null, data: sittingPaper(ended.s, subject, score, max ?? 0, ended.used) as any }); setEnded(null) }} />}
         {!live && !ended && <Pick onStart={(t, m) => save(startSitting(t, m))} />}
         {!live && !ended && old.length > 0 && <section className="card syc"><h2>Earlier runs</h2>
           {old.map(i => { const r = i.data as TestRun, sc = score(r); return <div className="th" key={i.id}>
@@ -79,5 +79,5 @@ function LogResult({ e, wings, onDone }: { e: { s: Sitting; used: number }; wing
       <label>Score<NumberField min={0} value={score} onChange={setScore} placeholder="Optional" /></label>
       <label>Out of<NumberField min={0} value={max} onChange={setMax} placeholder="Optional" /></label>
     </div>
-    <div className="sy-foot"><button className="btn" onClick={() => onDone('', null, null)}>Skip</button><button className="btn primary" disabled={(sc !== null && Number.isNaN(sc)) || (mx !== null && Number.isNaN(mx))} onClick={() => onDone(subject, sc, mx)}>Save to tracker</button></div></section>
+    <div className="sy-foot"><button className="btn" onClick={() => onDone('', null, null)}>Skip</button><button className="btn primary" disabled={(sc !== null && Number.isNaN(sc)) || (mx !== null && Number.isNaN(mx)) || (sc !== null && !(mx && mx > 0))} title={sc !== null && !(mx && mx > 0) ? 'Add an Out of value for the score' : ''} onClick={() => onDone(subject, sc, mx)}>Save to tracker</button></div></section>
 }

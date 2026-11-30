@@ -173,7 +173,8 @@ function App() {
   )
 }
 installFlush(); startAutoBackup()
-installKeyGuard()
+// The key guard makes the desktop app feel native; in a real browser Ctrl+F/R/L and F12 belong to the user.
+if ((window as any).slate?.tauri) installKeyGuard()
 createRoot(document.getElementById('root')!).render(<WebGate><App /></WebGate>)
 
 applyPrefs()

@@ -22,10 +22,11 @@ export async function addNote(deckId: string, kind: CardKind, front: string, bac
 }
 export async function editNote(noteId: string, kind: CardKind, front: string, back: string) {
   const now = Date.now(); const cs: Card[] = (await sharedDb.cards.where('noteId').equals(noteId).toArray()).filter(c => !c.deletedAt); if (!cs.length) return
-  const want = kind === 'cloze' ? clozeNums(front) : kind === 'reversed' ? [0, 1] : [0]
-  for (const c of cs) { if (kind === 'cloze' && !want.includes(c.ord)) await sharedDb.cards.update(c.id, { deletedAt: now, updatedAt: now }); else await sharedDb.cards.update(c.id, { front, back, kind, updatedAt: now }) }
-  if (kind === 'cloze') for (const o of want) if (!cs.some(c => c.ord === o)) await sharedDb.cards.add({ ...cs[0], id: uid(), ord: o, front, back, kind, ...newSched(now), createdAt: now, updatedAt: now, deletedAt: null })
-  if (kind === 'reversed' && cs.length === 1) await sharedDb.cards.add({ ...cs[0], id: uid(), ord: 1, front, back, kind, ...newSched(now), createdAt: now, updatedAt: now, deletedAt: null })
+  // Any type change keeps only the cards the new type needs; extras are retired, missing ones created.
+  const w = kind === 'cloze' ? clozeNums(front) : kind === 'reversed' ? [0, 1] : [0]
+  const want = w.length ? w : [1]
+  for (const c of cs) { if (!want.includes(c.ord)) await sharedDb.cards.update(c.id, { deletedAt: now, updatedAt: now }); else await sharedDb.cards.update(c.id, { front, back, kind, updatedAt: now }) }
+  for (const o of want) if (!cs.some(c => c.ord === o)) await sharedDb.cards.add({ ...cs[0], id: uid(), ord: o, front, back, kind, ...newSched(now), createdAt: now, updatedAt: now, deletedAt: null })
   bump()
 }
 export async function deleteNote(noteId: string) { const now = Date.now(); await sharedDb.cards.where('noteId').equals(noteId).modify({ deletedAt: now, updatedAt: now }); bump() }

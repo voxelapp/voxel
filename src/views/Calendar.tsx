@@ -11,6 +11,7 @@ import { useEvents, addEvent, importIcsText } from '../data/events'
 import { toast } from '../ui/FocusBits'
 import { WeekGrid } from './WeekGrid'
 import { eventsByDay } from '../data/calIndex'
+import { openDailyNote } from '../data/daily'
 import { BUILTIN_CATS, isTestEvent, catOf } from '../data/exams'
 import { useEffect } from 'react'
 
@@ -32,7 +33,8 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
     const tasks = new Map<string, Item[]>(), daily = new Map<string, Item>()
     for (const i of items) { if (i.deletedAt) continue
       if (i.type === 'task' && i.dueAt != null) { const k = key(i.dueAt); tasks.set(k, [...(tasks.get(k) ?? []), i]) }
-      if (i.data?.daily) daily.set(i.data.daily, i) }
+      if (i.data?.daily) daily.set(i.data.daily, i)
+      else if (i.type === 'note' && /^Daily \d{4}-\d{2}-\d{2}$/.test(i.title)) daily.set(i.title.slice(6), i) }
     const sess = new Map<string, typeof entries>()
     for (const e of entries) { const k = key(e.start); sess.set(k, [...(sess.get(k) ?? []), e]) }
     const evd = eventsByDay(events)
@@ -45,12 +47,8 @@ export function CalendarView({ planner = false }: { planner?: boolean } = {}) {
   const step = (n: number) => { const d = new Date(cur); if (mode === 'month') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + (mode === 'day' ? 1 : mode === 'agenda' ? 30 : 7) * n); setCur(dayStart(d.getTime())) }
   const title = mode === 'agenda' ? 'Next 30 days' : mode === 'month' ? new Date(cur).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : mode === 'day' ? new Date(cur).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : new Date(days[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' to ' + new Date(days[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const openTask = (i: Item) => useUI.setState({ sel: i.id, view: 'tasks' })
-  const openDaily = async (t: number) => {
-    const k = key(t); const ex = idx.daily.get(k)
-    const it = ex ?? await repos.items.create({ type: 'note', title: new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: '## Plan\n\n## Notes\n\n', tags: ['daily'], data: { daily: k }, wingId: wing.id || null })
-    useUI.setState({ sel: it.id, view: 'notes' })
-  }
-  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'c') { e.preventDefault(); if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) } else if (e.key === 't') setCur(today); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'd') setMode('day'); else if (e.key === 'w') setMode('week'); else if (e.key === 'm') setMode('month') }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) })
+  const openDaily = async (t: number) => { await openDailyNote(repos, items, wing.id || null, t) }
+  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'c') { e.preventDefault(); if (mode === 'month') setMode('week'); setFocusNew(n => n + 1) } else if (e.key === 't') setCur(today); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (!planner && e.key === 'd') setMode('day'); else if (!planner && e.key === 'w') setMode('week'); else if (!planner && e.key === 'm') setMode('month') }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) })
   const taskOf = (id: string | null | undefined) => id ? items.find(i => i.id === id && !i.deletedAt) : undefined
   const toggleTask = (i: Item, row?: Element | null) => i.status === 'done' ? repos.items.update(i.id, { status: 'todo' } as any) : completeTask(repos, i.id, i.title, row, i.status)
   const startFocus = (e: { title: string; itemId?: string | null; wingId?: string | null }) => { const t = taskOf(e.itemId); useUI.getState().setFocusPre({ wingId: t?.wingId ?? e.wingId ?? wing.id, intent: t?.title ?? e.title }); useUI.getState().go('focus') }

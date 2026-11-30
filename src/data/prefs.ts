@@ -15,6 +15,11 @@ export function applyPrefs() {
   const d = document.documentElement, a = get('voxel-accent', '')
   for (const p of ['--accent', '--accent-rgb', '--accent-2', '--accent-ink', '--on-accent']) d.style.removeProperty(p)
   if (a) { d.style.setProperty('--accent', a); d.style.setProperty('--accent-rgb', hexRgb(a)); d.style.setProperty('--accent-2', shade(a, .88)); d.style.setProperty('--accent-ink', shade(a, .78)); d.style.setProperty('--on-accent', '#fff') }
+  else if (localStorage.getItem('voxel-accent') !== null) {
+    // Graphite was picked on purpose: neutral monochrome, not the Cobalt fallback.
+    const dark = d.dataset.theme === 'dark', g = dark ? '#9AA3B2' : '#2A2D36'
+    d.style.setProperty('--accent', g); d.style.setProperty('--accent-rgb', hexRgb(g)); d.style.setProperty('--accent-2', g); d.style.setProperty('--accent-ink', shade(g, .82)); d.style.setProperty('--on-accent', dark ? '#10131A' : '#fff')
+  }
   d.dataset.density = get('voxel-density', 'comfortable')
   ;(document.body.style as any).zoom = ({ small: '.94', default: '1', large: '1.08' } as Record<string, string>)[get('voxel-fs', 'default')] ?? '1'
 }

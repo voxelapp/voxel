@@ -38,7 +38,11 @@ export async function signOut(everywhere = false, wipe = IS_WEB) {
   if (s) await call(everywhere ? '/v1/auth/logout-all' : '/v1/auth/logout', {}, s.token)
   clearServer()
   if (!wipe) { localStorage.removeItem(K); location.reload(); return }
-  try { const dbs = await (indexedDB as any).databases?.(); for (const d of dbs || []) if (d.name) indexedDB.deleteDatabase(d.name) } catch { /* ignore */ }
+  try { const { sharedDb } = await import('../data/repo'); sharedDb.close() } catch { /* ignore */ }
+  try {
+    const dbs = await (indexedDB as any).databases?.()
+    for (const d of dbs || []) if (d.name) await new Promise<void>(res => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = () => res() })
+  } catch { /* ignore */ }
   const keep = ['slate-theme', 'voxel-variant']; const k: Record<string, string> = {}; keep.forEach(x => { const v = localStorage.getItem(x); if (v) k[x] = v })
   localStorage.clear(); Object.entries(k).forEach(([a, b]) => localStorage.setItem(a, b)); location.reload()
 }

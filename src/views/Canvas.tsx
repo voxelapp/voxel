@@ -51,7 +51,7 @@ export function Canvas({ item }: { item: Item }) {
     if (n.ref?.kind === 'file') { const f = files.find(x => x.id === n.ref!.id); return <><div className="cv-h"><Paperclip size={13} /><b>{f?.name ?? 'Missing file'}</b></div><span className="muted">{f ? kind(f.mime).toUpperCase() : ''}</span>{f && <button className="btn sm" onPointerDown={e => e.stopPropagation()} onClick={() => useUI.getState().openFile(f.id)}>Open</button>}</> }
     const it = items.find(x => x.id === n.ref?.id); if (!it || it.deletedAt) return <span className="muted">Deleted item</span>
     const task = it.type === 'task'
-    return <><div className="cv-h">{task ? <CheckSquare size={13} /> : <FileText size={13} />}<b style={it.status === 'done' ? { textDecoration: 'line-through' } : undefined}>{it.title || 'Untitled'}</b></div><p>{excerpt(it.body) || (task ? 'Task' : 'Empty note')}</p><button className="btn sm" onPointerDown={e => e.stopPropagation()} onClick={() => useUI.getState().open(it.id)}>Open</button></>
+    return <><div className="cv-h">{task ? <CheckSquare size={13} /> : <FileText size={13} />}<b style={it.status === 'done' ? { textDecoration: 'line-through' } : undefined}>{it.title || 'Untitled'}</b></div><p>{excerpt(it.body) || (task ? 'Task' : 'Empty note')}</p><button className="btn sm" onPointerDown={e => e.stopPropagation()} onClick={() => useUI.getState().open(it.id, it.type as 'note' | 'task')}>Open</button></>
   }
   return (
     <div className="cv" ref={box} onWheel={onWheel} tabIndex={0} onKeyDown={e => { if ((e.key === 'Delete' || e.key === 'Backspace') && !(e.target instanceof HTMLTextAreaElement)) del(); if (e.key === 'Escape') { setLinkFrom(null); setSel(null) } }}

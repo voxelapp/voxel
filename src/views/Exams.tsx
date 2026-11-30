@@ -64,6 +64,7 @@ export function ExamOverview({ onOpen, onAdd }: { onOpen: (id: string) => void; 
 export function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { items, repos, wings } = useData(); const { events } = useEvents(); const entries = useEntries()
   const exam = items.find(i => i.id === id && isExam(i)); const [sel, setSel] = useState<string | null>(null)
+  const [newName, setNewName] = useState(''); const [paste, setPaste] = useState(false), [text, setText] = useState('')
   const subs = exam ? subjectsOf(exam, items) : []
   const cur = subs.find(s => s.item.id === sel) ?? subs[0]
   useEffect(() => { if (!exam) onBack() }, [exam])
@@ -76,7 +77,6 @@ export function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const del = async () => { if (await askConfirm(`Delete "${exam.title}" and all its subjects?`, 'Delete')) { subs.forEach(s => repos.items.update(s.item.id, { deletedAt: Date.now() } as any)); repos.items.update(exam.id, { deletedAt: Date.now() } as any) } }
   const rm = async (sid: string) => { const it = items.find(i => i.id === sid); if (it && await askConfirm(`Remove ${it.title} from this exam?`, 'Remove')) { await patch({ subjects: data.subjects.filter(s => s.id !== sid) }); repos.items.update(sid, { deletedAt: Date.now() } as any); setSel(null) } }
   const totalFocus = subs.reduce((a, s) => a + focusMs(entries, s.ref.wingId), 0), weekFocus = subs.reduce((a, s) => a + focusMs(entries, s.ref.wingId, wk), 0)
-  const [newName, setNewName] = useState(''); const [paste, setPaste] = useState(false), [text, setText] = useState('')
   return <div className="ex">
     <button className="linkbtn ex-back" onClick={onBack}><ChevronLeft size={14} />All goals</button>
     <header className="ex-h"><div><h2>{exam.title}</h2><span className="muted small">{subs.length} {subs.length === 1 ? 'part' : 'parts'} · {c.n} steps · {c.done} done{c.learning ? ` · ${c.learning} in progress` : ''}</span></div>

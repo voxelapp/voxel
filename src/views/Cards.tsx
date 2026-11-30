@@ -104,6 +104,8 @@ function Study({ deck }: { deck: Deck }) {
   const open = useUI.getState().openDeck; const all = useCards(); const reviews = useReviews()
   const [queue, setQueue] = useState<Card[] | null>(null); const [i, setI] = useState(0); const [show, setShow] = useState(false); const [done, setDone] = useState(0); const [undo, setUndo] = useState<Card | null>(null); const total = useRef(0)
   useEffect(() => { if (!queue && all.some(c => c.deckId === deck.id)) { const q = buildQueue(all.filter(c => c.deckId === deck.id), reviews.filter(r => r.deckId === deck.id), deck.conf).queue; setQueue(q); total.current = q.length } }, [all, reviews])
+  // A deck with no cards at all never satisfies the guard above: give the tables a moment to load, then show the empty state instead of a blank view.
+  useEffect(() => { if (queue) return; const t = setTimeout(() => { if (!all.some(c => c.deckId === deck.id)) setQueue([]) }, 800); return () => clearTimeout(t) }, [queue, all, deck.id])
   const cur = queue?.[i]; const now = Date.now()
   const grade = async (g: Grade) => {
     if (!cur || !queue) return; setUndo(cur); const n = await gradeCard(cur, g, deck.conf)
@@ -123,8 +125,8 @@ function Study({ deck }: { deck: Deck }) {
     }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   })
-  if (!queue) return <div className="view" />
-  if (!cur) return <div className="view cards study"><div className="fin"><Layers size={26} /><b>{done ? 'Session complete' : 'Nothing due'}</b><span>{done ? `You reviewed ${done} card${done === 1 ? '' : 's'}. Come back tomorrow, the schedule will have ready the ones you are about to forget.` : 'All caught up for today.'}</span><div className="dlg-a"><button className="btn primary" onClick={() => open(deck.id)}>Back to deck</button></div></div></div>
+  if (!queue) return <div className="view cards study"><div className="fin"><Layers size={26} /><b>Loading cards</b></div></div>
+  if (!cur) return <div className="view cards study"><div className="fin"><Layers size={26} /><b>{done ? 'Session complete' : total.current === 0 && !all.some(c => c.deckId === deck.id) ? 'No cards in this deck' : 'Nothing due'}</b><span>{done ? `You reviewed ${done} card${done === 1 ? '' : 's'}. Come back tomorrow, the schedule will have ready the ones you are about to forget.` : 'All caught up for today.'}</span><div className="dlg-a"><button className="btn primary" onClick={() => open(deck.id)}>Back to deck</button></div></div></div>
   const pv = preview(cur, now, deck.conf); const left = queue.length - i
   return <div className="view cards study">
     <div className="st-top"><button className="iconbtn" aria-label="End session" onClick={() => open(deck.id)}><X size={16} /></button><span className="muted">{deck.name}</span>

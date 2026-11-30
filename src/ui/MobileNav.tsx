@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Home, FileText, CheckSquare, CalendarDays, Timer, Layers, ListChecks, ClipboardCheck, Paperclip, Search, Cloud, Info, X, MoreHorizontal } from 'lucide-react'
+import { Home, FileText, CheckSquare, CalendarDays, Timer, Layers, ListChecks, ClipboardCheck, Paperclip, Search, Cloud, Info, X, MoreHorizontal, ListTodo, Settings as SettingsIc } from 'lucide-react'
 import { useUI, View } from '../store'
 import { useData } from '../ctx'
 import { useFeatures, viewFeature } from '../data/features'
@@ -8,7 +8,7 @@ const MAIN: { v: View; label: string; icon: any }[] = [
   { v: 'home', label: 'Home', icon: Home }, { v: 'tasks', label: 'Tasks', icon: CheckSquare }, { v: 'focus', label: 'Focus', icon: Timer }, { v: 'syllabus', label: 'Goals', icon: ListChecks },
 ]
 const MORE: { v: View; label: string; icon: any }[] = [
-  { v: 'notes', label: 'Notes', icon: FileText }, { v: 'calendar', label: 'Calendar', icon: CalendarDays }, { v: 'tests', label: 'Tests', icon: ClipboardCheck }, { v: 'cards', label: 'Cards', icon: Layers }, { v: 'files', label: 'Files', icon: Paperclip },
+  { v: 'notes', label: 'Notes', icon: FileText }, { v: 'planner', label: 'Planner', icon: ListTodo }, { v: 'calendar', label: 'Calendar', icon: CalendarDays }, { v: 'tests', label: 'Tests', icon: ClipboardCheck }, { v: 'cards', label: 'Cards', icon: Layers }, { v: 'files', label: 'Files', icon: Paperclip }, { v: 'settings', label: 'Settings', icon: SettingsIc },
 ]
 /** Bottom tab bar for narrow screens (phones). Hidden by CSS on desktop widths. */
 export function MobileNav() {

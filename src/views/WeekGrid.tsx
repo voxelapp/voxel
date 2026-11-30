@@ -24,11 +24,12 @@ export function WeekGrid(p: Props) {
   const body = useRef<HTMLDivElement>(null); const [now, setNow] = useState(Date.now()); const [pop, setPop] = useState<string | null>(null); const [moreDay, setMoreDay] = useState<number | null>(null)
   const [drag, setDrag] = useState<{ id: string; start: number; end: number } | null>(null)
   const [draft, setDraft] = useState<{ day: number; a: number; b: number } | null>(null); const [over, setOver] = useState<number | null>(null)
+  const [fresh, setFresh] = useState<string | null>(null)
   const calOf = (id: string) => cals.find(c => c.id === id)
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i) }, [])
   useEffect(() => { if (!body.current) return; const nh = (Date.now() - today) / 3600000; body.current.scrollTop = p.planner && days.includes(today) ? Math.max(0, (nh - 2) * HOUR) : 7 * HOUR - 8 }, [days[0]])
   useEffect(() => { if (p.focusNew) newAt(Math.ceil((Date.now() - new Date(today).getTime()) / 3600000) * 3600000 + today, 60) }, [p.focusNew])
-  const newAt = async (start: number, mins: number) => { const e = await addEvent({ title: 'New event', start, end: start + mins * 60000, calId: cals[0]?.id ?? '' }); setPop(e.id) }
+  const newAt = async (start: number, mins: number) => { const e = await addEvent({ title: 'New event', start, end: start + mins * 60000, calId: cals[0]?.id ?? '' }); setFresh(e.id); setPop(e.id) }
   const snap = (ms: number) => Math.round(ms / (SNAP * 60000)) * SNAP * 60000
   const colAt = (x: number) => { const r = body.current!.querySelector('.cw-cols')!.getBoundingClientRect(); return Math.min(days.length - 1, Math.max(0, Math.floor((x - r.left) / (r.width / days.length)))) }
   const yMs = (y: number) => { const r = body.current!.querySelector('.cw-cols')!.getBoundingClientRect(); return ((y - r.top) / HOUR) * 3600000 }
@@ -79,22 +80,31 @@ export function WeekGrid(p: Props) {
             {list.map(e => { const tk = p.taskOf(e.itemId); const [c, n] = lay.get(e.id)!; const top = evTop(e.start, t), h = evHeight(e.start, e.end); const cal = calOf(e.calId)
               return <div key={e.id} data-evid={e.id} className={'ev-b' + (tk ? ' task' : '') + (tk?.status === 'done' ? ' done' : '') + (drag?.id === e.id ? ' dragging' : '') + (pop === e.id ? ' on' : '')} style={{ top, height: h - 2, left: `calc(${(c / n) * 100}% + 3px)`, width: `calc(${100 / n}% - 6px)`, ['--c' as any]: tk ? p.color(tk.wingId) : cal?.color ?? 'var(--ink-3)' }} onContextMenu={ev => showMenu(ev, [{ label: 'Open', run: () => setPop(e.id) }, ...(tk ? [{ label: tk.status === 'done' ? 'Mark not done' : 'Mark task done', run: () => p.toggleTask(tk) }] : []), ...(tk ? [] : [{ label: 'Delete event', danger: true, run: () => deleteEvent(e.id) }])])} onPointerDown={ev => startMove(ev, e, 'move')}>
                 {tk && <button className="tk-c" aria-label={tk.status === 'done' ? 'Mark not done' : 'Mark done'} onPointerDown={ev => ev.stopPropagation()} onClick={ev => { ev.stopPropagation(); p.toggleTask(tk, (ev.currentTarget as HTMLElement).closest('.ev-b')) }}>{tk.status === 'done' && <Check size={10} />}</button>}<b>{e.title}</b>{h > 52 ? <span>{hm(e.start)} – {hm(e.end)}</span> : h > 30 ? <span className="one">{hm(e.start)}</span> : null}<i className="rz" onPointerDown={ev => startMove(ev, e, 'resize')} /></div> })}
-            {p.planner && !list.length && <div className="pl-hint" style={{ top: (t === today ? Math.max(9, Math.ceil((now - today) / 3600000)) : 9) * HOUR + 8 }}><b>Nothing scheduled</b><span>{typeof window !== 'undefined' && window.innerWidth <= 1024 ? 'Press + to drop a task in the next free slot.' : 'Drag a task from the left, or press + to drop it in the next free slot.'}</span></div>}{draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
+            {p.planner && !list.length && <div className="pl-hint" style={{ top: (t === today ? Math.max(9, Math.ceil((now - today) / 3600000)) : 9) * HOUR + 8 }}><b>Nothing scheduled</b><span>{typeof window !== 'undefined' && window.innerWidth <= 1024 ? 'Press + to drop a task in the next free slot.' : 'Drag a task from the backlog, or press + to drop it in the next free slot.'}</span></div>}{draft && draft.day === t && <div className="ev-b ghost" style={{ top: (draft.a / 3600000) * HOUR, height: ((draft.b - draft.a) / 3600000) * HOUR, ['--c' as any]: cals[0]?.color }}><b>New event</b></div>}
             {t === today && <div className="nowline" style={{ top: nowTop }}><i /></div>}
           </div> })}</div>
       </div></div>
-      {popEv && <Popover ev={popEv} cals={cals} task={p.taskOf(popEv.itemId)} onToggle={p.toggleTask} onFocus={() => { p.startFocus(popEv); setPop(null) }} onClose={() => setPop(null)} />}
+      {popEv && <Popover ev={popEv} cals={cals} task={p.taskOf(popEv.itemId)} fresh={fresh === popEv.id} onToggle={p.toggleTask} onFocus={() => { p.startFocus(popEv); setPop(null); setFresh(null) }} onClose={() => { setPop(null); setFresh(null) }} />}
     </div>
   )
 }
 
-function Popover({ ev, cals, task, onToggle, onFocus, onClose }: { ev: CalEvent; cals: Cal[]; task?: Item; onToggle: (i: Item) => void; onFocus: () => void; onClose: () => void }) {
+function Popover({ ev, cals, task, fresh, onToggle, onFocus, onClose }: { ev: CalEvent; cals: Cal[]; task?: Item; fresh?: boolean; onToggle: (i: Item) => void; onFocus: () => void; onClose: () => void }) {
   const [title, setTitle] = useState(ev.title)
   const toIn = (t: number) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
-  const setT = (which: 'start' | 'end', v: string) => { const [h, m] = v.split(':').map(Number); const d = new Date(ev[which]); d.setHours(h, m, 0, 0); patchEvent(ev.id, { [which]: d.getTime() } as any) }
+  // Ignore half-typed or empty values, keep end after start (a moved start shifts the end by the old duration).
+  const setT = (which: 'start' | 'end', v: string) => {
+    if (!/^\d{2}:\d{2}$/.test(v)) return
+    const [h, m] = v.split(':').map(Number); if (!Number.isFinite(h) || !Number.isFinite(m)) return
+    const d = new Date(ev[which]); d.setHours(h, m, 0, 0); const t = d.getTime()
+    if (which === 'start') patchEvent(ev.id, { start: t, end: Math.max(t + 15 * 60000, t + (ev.end - ev.start)) } as any)
+    else patchEvent(ev.id, { end: Math.max(t, ev.start + 15 * 60000) } as any)
+  }
+  // Escape right after creating leaves no orphan "New event" behind.
+  const cancel = () => { if (fresh && title === ev.title && ev.title === 'New event') deleteEvent(ev.id); onClose() }
   const save = () => title.trim() && title !== ev.title && patchEvent(ev.id, { title: title.trim() })
   return <><div className="pm-scrim" onClick={() => { save(); onClose() }} />
-    <div className="ev-pop" role="dialog" aria-label="Edit event"><div className="ev-pop-h"><i style={{ background: cals.find(c => c.id === ev.calId)?.color }} /><input autoFocus value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { save(); onClose() } if (e.key === 'Escape') onClose() }} onFocus={e => e.target.select()} /><button className="iconbtn" onClick={() => { save(); onClose() }}><X size={14} /></button></div>
+    <div className="ev-pop" role="dialog" aria-label="Edit event"><div className="ev-pop-h"><i style={{ background: cals.find(c => c.id === ev.calId)?.color }} /><input autoFocus value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { save(); onClose() } if (e.key === 'Escape') cancel() }} onFocus={e => e.target.select()} /><button className="iconbtn" onClick={() => { save(); onClose() }}><X size={14} /></button></div>
       <div className="ev-pop-r"><span>{new Date(ev.start).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span></div>
       {!ev.allDay && <div className="ev-pop-r"><input type="time" value={toIn(ev.start)} onChange={e => setT('start', e.target.value)} /><span className="muted">to</span><input type="time" value={toIn(ev.end)} onChange={e => setT('end', e.target.value)} /></div>}
       <div className="ev-pop-r"><span>Test category</span><Select value={ev.testCat ?? ''} onChange={v => patchEvent(ev.id, { testCat: v || null })} options={[{ value: '', label: 'Automatic' }, { value: 'none', label: 'Not a test' }, ...catsOf(useData().items).map(c => ({ value: c.id, label: c.name }))]} label="Test category" /></div>

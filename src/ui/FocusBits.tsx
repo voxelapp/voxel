@@ -17,7 +17,8 @@ export function TimerChip() {
   }, [active, active ? Math.floor(now / 1000) : 0])
   const po = usePomo(); const pn = Math.max(now, Date.now(), useNow(po.status === 'running'))
   if (view === 'focus') return null
-  if (po.status !== 'idle') {
+  // A running task timer outranks a paused Pomodoro; a running Pomodoro outranks everything.
+  if (po.status === 'running' || (!active && po.status !== 'idle')) {
     const left = po.status === 'running' ? Math.max(0, po.endAt - pn) : po.left, sec = Math.ceil(left / 1000), t = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
     return (
       <div className="fchip" role="status" aria-live="off">

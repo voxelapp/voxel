@@ -66,6 +66,16 @@ export function createRepos(db: AppDB = sharedDb) {
       await db.transaction('rw', db.wings, db.outbox, async () => { await db.wings.put(w); await db.outbox.add({ table: 'wings', rowId: w.id, op: 'upsert', at: now }) })
       return w
     },
+    async update(id, patch) {
+      const now = Date.now()
+      await db.transaction('rw', db.wings, db.outbox, async () => { await db.wings.update(id, { ...patch, updatedAt: now }); await db.outbox.add({ table: 'wings', rowId: id, op: 'upsert', at: now }) })
+      notify()
+    },
+    async remove(id) {
+      const now = Date.now()
+      await db.transaction('rw', db.wings, db.outbox, async () => { await db.wings.update(id, { deletedAt: now, updatedAt: now }); await db.outbox.add({ table: 'wings', rowId: id, op: 'upsert', at: now }) })
+      notify()
+    },
   }
   return { db, items, wings, notify }
 }
@@ -143,17 +153,18 @@ export async function clearSample(r: Repos) {
   await r.db.time.where('id').startsWith('sample-').delete(); window.dispatchEvent(new Event('palace-time'))
 }
 
-export type ClearKind = 'events' | 'tasks' | 'notes' | 'goals'
+export type ClearKind = 'events' | 'tasks' | 'notes' | 'goals' | 'tests'
+const isTestItem = (i: Item) => i.data?.kind === 'testcat' || i.data?.kind === 'paper'
 /** Live counts per kind, for the Clear data screen. */
 export async function clearCounts(r: Repos): Promise<Record<ClearKind, number>> {
   const items = (await r.db.items.toArray()).filter(i => !i.deletedAt)
   const events = (await r.db.events.toArray()).filter(e => !e.deletedAt)
-  return { events: events.length, tasks: items.filter(i => i.type === 'task').length, notes: items.filter(i => i.type === 'note').length, goals: items.filter(i => i.type === 'goal' && i.data?.kind !== 'testcat').length }
+  return { events: events.length, tasks: items.filter(i => i.type === 'task').length, notes: items.filter(i => i.type === 'note').length, goals: items.filter(i => i.type === 'goal' && !isTestItem(i)).length, tests: items.filter(i => i.type === 'goal' && isTestItem(i)).length }
 }
 /** Soft delete the chosen kinds. Everything lands in Recently deleted and syncs. Files, PDFs, settings and Drive originals are never touched. */
 export async function clearData(r: Repos, kinds: ClearKind[]) {
   const now = Date.now(), want = new Set(kinds)
-  const items = (await r.db.items.toArray()).filter(i => !i.deletedAt && ((i.type === 'task' && want.has('tasks')) || (i.type === 'note' && want.has('notes')) || (i.type === 'goal' && i.data?.kind !== 'testcat' && want.has('goals'))))
+  const items = (await r.db.items.toArray()).filter(i => !i.deletedAt && ((i.type === 'task' && want.has('tasks')) || (i.type === 'note' && want.has('notes')) || (i.type === 'goal' && !isTestItem(i) && want.has('goals')) || (i.type === 'goal' && isTestItem(i) && want.has('tests'))))
   await r.db.transaction('rw', r.db.items, r.db.outbox, async () => {
     await r.db.items.bulkPut(items.map(i => ({ ...i, deletedAt: now, updatedAt: now })))
     await r.db.outbox.bulkAdd(items.map(i => ({ table: 'items' as const, rowId: i.id, op: 'upsert' as const, at: now })))

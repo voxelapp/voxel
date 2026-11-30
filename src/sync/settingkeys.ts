@@ -7,6 +7,8 @@ export const SETTING_KEYS = [
   'palace-goal-min', 'voxel.weekGoal', // focus and syllabus goals
   'voxel.rem', // reminder settings
   'voxel.nosb', // sidebar hidden
+  'voxel-cap', // quick-capture box contents
+  'voxel.pomo', // pomodoro preferences (durations, subject)
 ]
 export const SETTINGS_TS = 'voxel.settings.ts'
 export const SETTINGS_NAME = 'settings.json'

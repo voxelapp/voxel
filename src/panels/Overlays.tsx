@@ -19,7 +19,7 @@ import { THEMES, setTheme } from '../data/theme'
 import { toast } from '../ui/FocusBits'
 import { clearSample } from '../data/repo'
 import { TEMPLATES } from '../data/templates'
-import { parseQuick, addEvent } from '../data/events'
+import { parseQuick, addEvent, parseTaskInput } from '../data/events'
 import { sharedDb } from '../data/repo'
 import { Layers, CalendarPlus } from 'lucide-react'
 
@@ -73,7 +73,7 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     }
     if (!t) for (const i of [...items].filter(i => !i.deletedAt && i.type === 'note').sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4)) add({ id: i.id, group: 'Notes', label: i.title, hint: 'Recent', icon: FileText, run: done(() => openItem(i)) }, 1)
     if (t) {
-      for (const d of decks) { add({ id: 'dk-' + d.id, group: 'Cards', label: d.name, hint: 'Deck', icon: Layers, run: done(() => useUI.getState().openDeck(d.id)) }, fuzzy(t, d.name) * 1.4); add({ id: 'st-' + d.id, group: 'Actions', label: 'Study: ' + d.name, icon: Layers, run: done(() => useUI.getState().openDeck(d.id, true)) }, fuzzy(t, 'study ' + d.name)) }
+      for (const d of decks) { add({ id: 'dk-' + d.id, group: 'Cards', label: d.name, hint: 'Deck', icon: Layers, run: done(() => useUI.getState().openDeck(d.id)) }, fuzzy(t, d.name) * 1.4); if (fcards.some(c => c.deckId === d.id)) add({ id: 'st-' + d.id, group: 'Actions', label: 'Study: ' + d.name, icon: Layers, run: done(() => useUI.getState().openDeck(d.id, true)) }, fuzzy(t, 'study ' + d.name)) }
       const seen = new Set<string>(); for (const c of fcards) { if (seen.has(c.noteId)) continue; seen.add(c.noteId); const txt = c.front.replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/g, '$1'); add({ id: 'cd-' + c.noteId, group: 'Cards', label: txt.slice(0, 80), hint: decks.find(d => d.id === c.deckId)?.name, icon: Layers, run: done(() => useUI.getState().openDeck(c.deckId)) }, fuzzy(t, txt + ' ' + c.back)) }
       for (const f of files) add({ id: f.id, group: 'Files', label: f.name, hint: size(f.size), icon: Paperclip, run: done(() => openFromSearch(f.id)) }, fuzzy(t, f.name) * 1.5)
       out.push(...ask.map((x, n) => ({ ...x, score: n === 0 ? 0.5 : fuzzy(t, x.label) })).filter(x => x.score > 0) as Entry[])
@@ -82,13 +82,13 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
       out.push({ id: 'c-task', group: 'Actions', label: `Create task "${t}"`, icon: CheckSquare, score: 0.4, run: done(async () => openItem(await repos.items.create({ type: 'task', title: t, wingId }))) })
     }
     if (t && hits.q === t) for (const h of hits.h) add({ id: 'pg-' + h.fileId + h.page, group: INF, label: snippet(h.text, t), hint: h.name.replace(/\.pdf$/i, '') + ' · p.' + h.page, icon: Paperclip, run: done(() => { localStorage.setItem('voxel-pg:' + h.fileId, String(h.page)); localStorage.setItem('voxel-hl:' + h.fileId, h.anchor || t); void openFromSearch(h.fileId) }) }, h.score * 3)
-    const lim: Record<string, number> = { Actions: t ? 5 : 6, Notes: 5, Tasks: 4, Files: 3, [INF]: 4, [ASK]: 3 }
+    const lim: Record<string, number> = { Actions: t ? 5 : 6, Notes: 5, Tasks: 4, Cards: 4, Files: 3, [INF]: 4, [ASK]: 3 }
     const grouped: Entry[] = []
     const best = (g: string) => Math.max(0, ...out.filter(e => e.group === g && e.id !== 'c-note' && e.id !== 'c-task').map(e => e.score))
     const order = t ? [...GROUPS.filter(g => g !== ASK)].sort((x, y) => best(y) - best(x)).concat(ASK) : GROUPS
     for (const g of order) grouped.push(...out.filter(e => e.group === g).sort((a, b) => b.score - a.score).slice(0, lim[g]))
     return grouped
-  }, [q, items, files, hits, pl.tracks, pl.playing, pl.cur, timer.active])
+  }, [q, items, files, decks, fcards, hits, pl.tracks, pl.playing, pl.cur, timer.active])
   useEffect(() => { listRef.current?.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }) }, [sel])
   return (
     <div className="scrim" onClick={onClose}>
@@ -119,7 +119,8 @@ export function QuickCapture({ repos, wingId, onClose }: { repos: Repos; wingId:
   useEffect(() => { ref.current?.focus() }, [])
   const save = async (keepOpen: boolean) => {
     const t = text.trim(); if (!t) return
-    await repos.items.create({ type, title: t, wingId }); setText(''); setSaved(n => n + 1)
+    if (type === 'task') { const pv = parseTaskInput(t); await repos.items.create({ type, title: pv.title, wingId, dueAt: pv.dueAt, tags: pv.tags, data: pv.pri < 4 ? { pri: pv.pri } : {} }) }
+    else await repos.items.create({ type, title: t, wingId }); setText(''); setSaved(n => n + 1)
     if (!keepOpen) onClose()
   }
   return (

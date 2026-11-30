@@ -13,7 +13,7 @@ interface UI {
   fileSel: string | null      // selected file id in files view
   wingId: string | null
   go(v: View): void
-  open(id: string): void       // open an item in its own view
+  open(id: string, type?: 'note' | 'task'): void       // open an item in its own view; pass the item's type when it is known (links can point at either)
   openFile(id: string): void
   calFocus: { id: string; start: number } | null
   lookFor: string | null; reader: string | null; openReader(id: string): void; closeReader(): void
@@ -28,8 +28,9 @@ export const useUI = create<UI>(set => ({
   zen: false, setZen: zen => set({ zen }),
   view: 'home', sel: null, fileSel: null, wingId: null,
   taskFlt: null, goTasks: f => set({ view: 'tasks', taskFlt: f, sel: null }),
-  go: view => set({ view }),
-  open: id => set(s => ({ sel: id, view: s.view === 'tasks' ? 'tasks' : 'notes' })),
+  // A view switch drops the old selection: notes and tasks share `sel`, and a stale cross-view id breaks auto-select and back/forward history.
+  go: view => set(s => ({ view, sel: s.view === view ? s.sel : null })),
+  open: (id, type) => set(s => ({ sel: id, view: type ? (type === 'task' ? 'tasks' : 'notes') : s.view === 'tasks' ? 'tasks' : 'notes' })),
   openFile: id => set({ fileSel: id, view: 'files' }),
   calFocus: null, lookFor: null, reader: null, openReader: id => set({ reader: id, fileSel: id }), closeReader: () => set({ reader: null }),
   setWing: wingId => set({ wingId }),

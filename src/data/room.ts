@@ -2,7 +2,7 @@ import { touchSettings } from '../sync/settingkeys'
 import { create } from 'zustand'
 import { useEffect, useRef } from 'react'
 import { usePomo, minutesOf } from './pomo'
-import { useWeek } from './time'
+import { useWeek, useTimer } from './time'
 
 /* Study rooms: join by a 6 character code, no account. Only a nickname, a status, the session clock and
    three totals leave the device. Nothing about notes, tasks or titles is ever sent. */
@@ -32,17 +32,17 @@ function mergeMsgs(n?: Msg[]) { if (!n?.length) return; const s = useRoom.getSta
 
 /** Sends a heartbeat every few seconds while a room is joined and keeps the member list fresh. */
 export function useRoomBeat() {
-  const code = useRoom(s => s.code); const w = useWeek(); const po = usePomo()
-  const ref = useRef({ w, po }); ref.current = { w, po }
+  const code = useRoom(s => s.code); const w = useWeek(); const po = usePomo(); const tm = useTimer(s => s.active)
+  const ref = useRef({ w, po, tm }); ref.current = { w, po, tm }
   useEffect(() => {
     if (!code) return
     let stop = false, timer: ReturnType<typeof setTimeout>
     const beat = async () => {
-      const { w, po } = ref.current, r = useRoom.getState()
-      const running = po.status === 'running', status = running ? (po.mode === 'focus' ? 'studying' : 'break') : 'idle'
-      const el = running ? Math.max(0, minutesOf(po.cfg, po.mode) * 60000 - (po.endAt - Date.now())) : 0
+      const { w, po, tm } = ref.current, r = useRoom.getState()
+      const running = po.status === 'running', taskRunning = !!tm, status = running ? (po.mode === 'focus' ? 'studying' : 'break') : taskRunning ? 'studying' : 'idle'
+      const el = running ? Math.max(0, minutesOf(po.cfg, po.mode) * 60000 - (po.endAt - Date.now())) : taskRunning ? Date.now() - tm!.start : 0
       try {
-        const res = await fetch(`${r.url}/v1/room/${code}/hb`, { method: 'POST', body: JSON.stringify({ id: r.id, nick: r.nick || 'Guest', status, el, label: r.shareLabel && status === 'studying' ? po.label : '', today: w.today, week: w.week, streak: w.streak, goal: +(localStorage.getItem('palace-goal-min') || 180), since: r.lastId }) })
+        const res = await fetch(`${r.url}/v1/room/${code}/hb`, { method: 'POST', body: JSON.stringify({ id: r.id, nick: r.nick || 'Guest', status, el, label: r.shareLabel && status === 'studying' ? (running ? po.label : tm?.label ?? '') : '', today: w.today, week: w.week, streak: w.streak, goal: +(localStorage.getItem('palace-goal-min') || 180), since: r.lastId }) })
         const j = await res.json().catch(() => ({}))
         if (res.ok) { useRoom.getState().set({ members: j.members, roomGoal: j.roomGoal && typeof j.roomGoal.min === 'number' ? j.roomGoal : null, at: Date.now(), error: '' }); mergeMsgs(j.msgs) }
         else useRoom.getState().set({ error: j.error === 'full' ? 'This room is full (12 people).' : res.status === 404 || res.status === 401 ? 'This server does not have study rooms yet. Update it, or paste another server address under Server.' : 'Could not reach the room.' })

@@ -35,7 +35,7 @@ export function Lists({ kind }: { kind: 'note' | 'task' }) {
       { label: 'Copy title', run: () => { void navigator.clipboard?.writeText(i.title || '') } },
       { label: '', sep: true }, { label: 'Move to space', head: true },
       ...wings.filter(w => w.id !== i.wingId).map(w => ({ label: w.name, run: () => repos.items.update(i.id, { wingId: w.id }) })),
-      { label: '', sep: true }, { label: 'Delete', danger: true, run: () => deleteWithUndo(i.id) }]) }} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && useUI.setState({ sel: i.id })}>
+      { label: '', sep: true }, { label: 'Delete', danger: true, run: () => deleteWithUndo(i.id) }]) }} onClick={() => { useUI.setState({ sel: i.id }); setDet(true) }} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && (useUI.setState({ sel: i.id }), setDet(true))}>
       {isTask && <input type="checkbox" data-pri={i.data?.pri ?? 4} aria-label="Complete" checked={i.status === 'done'} onClick={e => e.stopPropagation()} onChange={e => e.target.checked ? completeTask(repos, i.id, i.title, e.target.closest('.row'), i.status) : repos.items.update(i.id, { status: 'open' })} />}
       <div className="tx"><div className={'tt' + (i.status === 'done' ? ' done' : '')}>{!wing.id && <i className="sdot" style={{ ['--c' as any]: wings.find(w => w.id === i.wingId)?.color, display: 'inline-block', marginRight: 7, verticalAlign: 'middle' }} />}{i.title || 'Untitled'}</div>
         {!isTask && <div className="ex">{excerpt(i.body) || 'Empty note'}</div>}

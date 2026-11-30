@@ -61,7 +61,7 @@ export function Editor({ item }: { item: Item }) {
   const wname = useData().wings.find(w => w.id === item.wingId)?.name
   return (
     <div className="ed">
-      <div className="ed-bar"><span className="crumb"><b>{wname}</b> / {isTask ? 'Tasks' : 'Notes'} / {title || 'Untitled'}</span><span className="sp" />
+      <div className="ed-bar"><span className="crumb">{wname && <><b>{wname}</b> / </>}{isTask ? 'Tasks' : 'Notes'} / {title || 'Untitled'}</span><span className="sp" />
         <button className="iconbtn" title={zenOn ? 'Leave focus mode (Esc)' : 'Focus mode (Ctrl Shift F)'} aria-label={zenOn ? 'Leave focus mode' : 'Focus mode'} onClick={() => useUI.getState().setZen(!zenOn)}>{zenOn ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         <span className={'savestate' + (saving ? '' : ' ok')} title={saving ? 'Saving' : 'Saved'}>{saving ? 'Saving…' : <Check size={13} />}</span>
         {!isTask && !canvasOn && <button className="iconbtn" title={preview ? 'Edit (Ctrl E)' : 'Preview (Ctrl E)'} aria-label={preview ? 'Edit' : 'Preview'} onClick={() => setPreview(!preview)}>{preview ? <Pencil size={15} /> : <Eye size={15} />}</button>}
@@ -98,7 +98,7 @@ export function Editor({ item }: { item: Item }) {
       </div>
       <div className="ed-foot">
         {bl.length > 0 && <div className="backs"><Link2 size={13} />Linked from{bl.map(b => <button key={b.id} className="bl" onClick={() => useUI.getState().open(b.id)}>{b.title || 'Untitled'}</button>)}</div>}
-        <Attachments itemId={item.id} />
+        <Attachments itemId={item.id} hint={isTask ? 'Drop PDFs, images or files anywhere on this task to attach them.' : undefined} />
       </div></>}
     </div>
   )
