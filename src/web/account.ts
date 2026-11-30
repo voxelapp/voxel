@@ -8,6 +8,7 @@ export const getSession = (): Session | null => { try { return JSON.parse(localS
 const MSG: Record<string, string> = {
   'bad-login': 'Wrong username or password.', 'too-many-attempts': 'Too many tries. Wait about 15 minutes and try again.', 'bad-invite': 'That invite code is not right.',
   taken: 'That username is taken.', 'bad-username': 'Use 3 to 32 letters, numbers, dots, dashes or underscores.', 'weak-password': 'Use a password of at least 10 characters.', 'signup-closed': 'Sign-up is closed right now.',
+  'account-disabled': 'This account is disabled.', 'not-admin': 'Admin only.', 'cannot-change-admin': 'The admin account cannot be changed here.', 'confirm-delete': 'Type DELETE to confirm.',
 }
 async function call(path: string, body: unknown, token?: string): Promise<{ ok: boolean; error?: string; data?: any }> {
   try {
@@ -41,3 +42,20 @@ export async function signOut(everywhere = false, wipe = IS_WEB) {
   const keep = ['slate-theme', 'voxel-variant']; const k: Record<string, string> = {}; keep.forEach(x => { const v = localStorage.getItem(x); if (v) k[x] = v })
   localStorage.clear(); Object.entries(k).forEach(([a, b]) => localStorage.setItem(a, b)); location.reload()
 }
+
+/* ---------- admin (the hareesh account only; the server enforces it) ---------- */
+export const isAdmin = () => getSession()?.user === 'hareesh'
+async function acall(path: string, body?: unknown): Promise<{ ok: boolean; error?: string; data?: any }> {
+  const s = getSession(); if (!s) return { ok: false, error: 'Not signed in' }
+  try {
+    const res = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + s.token }, body: body ? JSON.stringify(body) : undefined })
+    const data = await res.json().catch(() => ({}))
+    return res.ok ? { ok: true, data } : { ok: false, error: MSG[data.error] || 'Something went wrong. Try again.' }
+  } catch { return { ok: false, error: 'Could not reach the server. Check your connection.' } }
+}
+export interface AdminAccount { user: string; created: number; disabled: number; last: number | null }
+export const adminAccounts = () => acall('/v1/admin/accounts')
+export const adminDisable = (user: string, disabled: boolean) => acall('/v1/admin/disable', { user, disabled })
+export const adminSignupGet = () => acall('/v1/admin/signup')
+export const adminSignupSet = (body: { mode?: 'invite' | 'open'; code?: string }) => acall('/v1/admin/signup', body)
+export const adminDelete = (user: string) => acall('/v1/admin/delete', { user, confirm: 'DELETE' })

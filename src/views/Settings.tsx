@@ -4,7 +4,7 @@ import { askConfirm, askText } from '../ui/Ask'
 import { clearCounts, clearData, type ClearKind } from '../data/repo'
 import type { Item } from '../shared/types'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
-import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info } from 'lucide-react'
+import { Settings2, Palette, GraduationCap, CalendarDays, Paperclip, Cloud, Bot, Keyboard, Download, Database, Info, Shield } from 'lucide-react'
 import { DriveImport } from '../ui/DriveImport'
 import { diagRows, diagClear } from '../data/diag'
 import { BRAND } from '../brand'
@@ -21,6 +21,8 @@ import { ACCENTS, get, put } from '../data/prefs'
 import { ago, useData } from '../ctx'
 import { SyncPanel } from '../ui/SyncPanel'
 import { embedPref, setEmbedPref, embedState, onEmbedState, indexVectors, clearVectors, resolveTier, type Tier } from '../data/embed'
+import { isAdmin } from '../web/account'
+import { AdminPanel } from '../ui/AdminPanel'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
@@ -45,7 +47,7 @@ const SECTIONS = [
   { id: 'general', label: 'General', icon: Settings2 }, { id: 'appearance', label: 'Appearance', icon: Palette }, { id: 'study', label: 'Study', icon: GraduationCap },
   { id: 'calendar', label: 'Calendar & Planner', icon: CalendarDays }, { id: 'files', label: 'Files & PDF', icon: Paperclip }, { id: 'sync', label: 'Sync', icon: Cloud },
   { id: 'agents', label: 'AI agents', icon: Bot }, { id: 'keys', label: 'Shortcuts', icon: Keyboard }, { id: 'updates', label: 'Updates', icon: Download },
-  { id: 'data', label: 'Data', icon: Database }, { id: 'about', label: 'About', icon: Info },
+  { id: 'data', label: 'Data', icon: Database }, ...(isAdmin() ? [{ id: 'admin', label: 'Admin', icon: Shield }] : []), { id: 'about', label: 'About', icon: Info },
 ] as const
 const KEYS = [['Ctrl K', 'Search and commands'], ['Ctrl N', 'Capture a note'], ['Ctrl \\', 'Split view'], ['Ctrl 1 to 9', 'Switch section'], ['C', 'New event (Calendar, Planner)'], ['T', 'Jump to today'], ['Left / Right', 'Previous or next day, week, month'], ['Space', 'Quick look at a file'], ['Esc', 'Close a panel or dialog']]
 
@@ -156,7 +158,8 @@ export function SettingsView() {
         <Row label="Import" hint="Merge a backup into this device"><button className="btn sm" onClick={() => file.current?.click()}>Choose file</button></Row>
         {msg && <Row label="Result"><span className="muted">{msg}</span></Row>}</Group>
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { const r = await importBackup(f); setMsg(`Added ${r.added}, updated ${r.updated}`) } catch { setMsg('That file could not be read') } e.target.value = '' }} /></>,
-    about: <Group><div className="sx-about"><Mark size={40} /><div><b>{BRAND.name}</b><span>Version {VERSION}</span></div></div>
+    admin: <AdminPanel />,
+  about: <Group><div className="sx-about"><Mark size={40} /><div><b>{BRAND.name}</b><span>Version {VERSION}</span></div></div>
       <Row label="Tour" hint="A quick walk through the app"><button className="btn sm" onClick={() => { useUI.getState().go('home'); window.dispatchEvent(new Event('vx-tour')) }}>Take the tour</button></Row>
       <Row label="Source code" hint="Free software under the GNU AGPLv3"><a className="lnk" href={`https://github.com/${BRAND.repo}`} target="_blank" rel="noreferrer">GitHub</a></Row>
       <Row label="Privacy" hint="Your data stays on this device unless you turn on sync."><span /></Row>

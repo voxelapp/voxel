@@ -1,4 +1,6 @@
 import { AppDB } from '../data/repo'
+import { snapshotSettings, applySettings, readSettingsDoc } from './settings'
+import { SETTINGS_NAME, settingsTs } from './settingkeys'
 
 // Local-first sync. The local DB is the source of truth and always works offline.
 // A Remote is any dumb blob store (Google Drive today). Conflict rule: the record
@@ -47,6 +49,14 @@ export async function syncOnce(db: AppDB, remote: Remote, onChange?: () => void,
       } else base[n] = lu
     }
   }
+  // Account settings ride along as one small doc, newest edit wins. Older
+  // clients ignore the name, so this rolls out safely alongside them.
+  try {
+    const snap = snapshotSettings()
+    const ru = rem.get(SETTINGS_NAME)
+    if (snap && (ru === undefined || snap.ts > ru)) { await remote.write(SETTINGS_NAME, new Blob([JSON.stringify(snap)]), snap.ts); pushed++ }
+    else if (ru !== undefined && ru > settingsTs()) { const d = readSettingsDoc(await (await remote.read(SETTINGS_NAME)).text()); if (d) { applySettings(d); pulled++ } }
+  } catch { /* settings never block data sync */ }
   // Small records first, files last, so a slow or failing file never holds back notes, tasks and events.
   const order = [...rem.keys()].sort((a, b) => Number(a.startsWith('files-')) - Number(b.startsWith('files-')))
   let failed = 0, shown = false

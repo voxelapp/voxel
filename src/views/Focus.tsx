@@ -10,6 +10,7 @@ import { usePlayer, AMBIENT, SOUND_KEY } from '../data/player'
 import { useTimer, useNow, useWeek, fmt, fmtH, dayStart } from '../data/time'
 import { useData } from '../ctx'
 import { useUI } from '../store'
+import { touchSettings } from '../sync/settingkeys'
 
 type Tab = 'timer' | 'rooms' | 'stats'
 const TABS: { id: Tab; label: string }[] = [{ id: 'timer', label: 'Timer' }, { id: 'rooms', label: 'Rooms' }, { id: 'stats', label: 'Analytics' }]
@@ -28,7 +29,7 @@ export function Focus() {
   useEffect(() => { const p = useUI.getState().focusPre; if (p) { setIntent(p.intent); if (p.wingId) setSubj(p.wingId); useUI.getState().setFocusPre(null) } }, [])
   const go = () => { if (po.status === 'running') void po.pause(); else { po.setSubject(intent.trim() || 'Study session', subj); void po.start() } }
   const [goal, setGoal] = useState(() => +(localStorage.getItem(GOAL_KEY) || 180))
-  const setG = async () => { const v = await askText('Daily goal in minutes', String(goal)); const n = v ? parseInt(v, 10) : 0; if (n > 0) { localStorage.setItem(GOAL_KEY, String(n)); setGoal(n) } }
+  const setG = async () => { const v = await askText('Daily goal in minutes', String(goal)); const n = v ? parseInt(v, 10) : 0; if (n > 0) { localStorage.setItem(GOAL_KEY, String(n)); touchSettings(); setGoal(n) } }
   return (
     <div className="view">
       <div className="scroll"><div className="fx">

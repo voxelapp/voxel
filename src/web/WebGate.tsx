@@ -30,7 +30,7 @@ export function AccountForm({ onDone, inline }: { onDone: () => void; inline?: b
     <label>{mode === 'rec' ? 'New password' : 'Password'}<input className="field" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={pw} onChange={e => setPw(e.target.value)} minLength={mode === 'in' ? 1 : 10} required />{mode !== 'in' && <small className="muted">At least 10 characters.</small>}</label>
     {err && <div className="wg-err" role="alert">{err}</div>}
     <button className="btn primary wg-b" type="submit" disabled={busy}>{busy ? 'Please wait' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Reset password'}</button>
-    <div className="wg-alt">{mode === 'in' ? <><button type="button" onClick={() => { setMode('up'); setErr('') }}>Create an account</button><button type="button" onClick={() => { setMode('rec'); setErr('') }}>Forgot password</button></> : <button type="button" onClick={() => { setMode('in'); setErr('') }}>Back to sign in</button>}</div>
+    <div className="wg-alt">{mode === 'in' ? <><button type="button" onClick={() => { setMode('up'); setErr(''); setUser(''); setPw(''); setInvite(''); setCode('') }}>Create an account</button><button type="button" onClick={() => { setMode('rec'); setErr(''); setUser(''); setPw(''); setInvite(''); setCode('') }}>Forgot password</button></> : <button type="button" onClick={() => { setMode('in'); setErr(''); setUser(''); setPw(''); setInvite(''); setCode('') }}>Back to sign in</button>}</div>
   </form>)
 }
 const Auth = AccountForm

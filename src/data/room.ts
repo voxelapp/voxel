@@ -1,3 +1,4 @@
+import { touchSettings } from '../sync/settingkeys'
 import { create } from 'zustand'
 import { useEffect, useRef } from 'react'
 import { usePomo, minutesOf } from './pomo'
@@ -59,7 +60,7 @@ export const GOAL_KEY = 'palace-goal-min'
 export const myGoal = () => +(localStorage.getItem(GOAL_KEY) || 180)
 /** Save your daily goal (minutes), show it in the room at once and push it to the server now. */
 export function setMyGoal(min: number) {
-  const n = Math.max(5, Math.min(1440, Math.round(min))); localStorage.setItem(GOAL_KEY, String(n))
+  const n = Math.max(5, Math.min(1440, Math.round(min))); localStorage.setItem(GOAL_KEY, String(n)); touchSettings()
   const r = useRoom.getState(); r.set({ members: r.members.map(m => m.id === r.id ? { ...m, goal: n } : m) })
   window.dispatchEvent(new Event('vx-beat'))
 }

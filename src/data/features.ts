@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { WELCOME_KEY } from './onboard'
+import { touchSettings } from '../sync/settingkeys'
 
 /** Optional parts of the app. Off by default for new profiles, all on for profiles that existed before spaces. */
 export type FeatureId = 'goals' | 'tests' | 'cards' | 'focus' | 'rooms'
@@ -29,8 +30,10 @@ export const getFeatures = (): Features => (cache ??= load())
 export function setFeatures(p: Partial<Features>) {
   cache = { ...getFeatures(), ...p }
   try { localStorage.setItem(KEY, JSON.stringify(cache)) } catch { /* ignore */ }
-  subs.forEach(f => f())
+  touchSettings(); subs.forEach(f => f())
 }
+/** Re-reads after sync wrote new values, and tells subscribed views. */
+export function reloadFeatures() { cache = null; subs.forEach(f => f()) }
 export const useFeatures = (): Features => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, getFeatures)
 export const viewFeature = (v: string): FeatureId | null => (v === 'syllabus' ? 'goals' : v === 'tests' ? 'tests' : v === 'cards' ? 'cards' : v === 'focus' ? 'focus' : null)
 /** Space templates: which extras to switch on and which space names to suggest. */

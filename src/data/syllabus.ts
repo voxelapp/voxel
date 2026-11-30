@@ -1,3 +1,4 @@
+import { touchSettings } from '../sync/settingkeys'
 import type { Item } from '../shared/types'
 
 export type Level = 0 | 1 | 2 // not started, learning, confident
@@ -39,4 +40,4 @@ export const blocksThisWeek = (secs: Section[], now: number) => { const w = week
 export const withLevel = (t: Topic, now = Date.now()): Topic => { const s = nextLevel(t.s); const { at: _a, ...rest } = t; return s === 2 ? { ...rest, s, at: now } : { ...rest, s } }
 const GOAL_KEY = 'voxel.weekGoal'
 export const weekGoal = () => { try { const v = parseInt(localStorage.getItem(GOAL_KEY) || '', 10); return v > 0 ? v : 7 } catch { return 7 } }
-export const setWeekGoal = (n: number) => { try { localStorage.setItem(GOAL_KEY, String(Math.max(1, Math.min(99, Math.round(n))))) } catch { /* ignore */ } }
+export const setWeekGoal = (n: number) => { try { localStorage.setItem(GOAL_KEY, String(Math.max(1, Math.min(99, Math.round(n))))); touchSettings() } catch { /* ignore */ } }

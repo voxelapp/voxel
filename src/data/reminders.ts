@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { touchSettings } from '../sync/settingkeys'
 import type { Item, CalEvent } from '../shared/types'
 
 export interface RemCfg { on: boolean; eventLead: number; taskLead: number; allDayHour: number }
@@ -6,7 +7,7 @@ export const DEF: RemCfg = { on: true, eventLead: 10, taskLead: 0, allDayHour: 9
 const KEY = 'voxel.rem', SEEN = 'voxel.rem.seen'
 
 export const getRem = (): RemCfg => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return DEF } }
-export const setRem = (p: Partial<RemCfg>) => localStorage.setItem(KEY, JSON.stringify({ ...getRem(), ...p }))
+export const setRem = (p: Partial<RemCfg>) => { localStorage.setItem(KEY, JSON.stringify({ ...getRem(), ...p })); touchSettings() }
 
 export interface Due { key: string; title: string; body: string; kind: 'task' | 'event' }
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
