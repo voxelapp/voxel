@@ -22,7 +22,13 @@ const heroRun=async()=>{if(!hs.querySelector('.doc'))return;const tok=htok={v:0}
   await wait(500);to(q('mark.y'),4,18);await wait(1300);if(tok.v)return;q('mark.y').classList.add('on');await wait(800)
   for(const l of $('.chk li',hs)){if(tok.v)return;to(l.querySelector('i'),6,10);await wait(1300);if(tok.v)return;l.classList.add('ok');await wait(700)}
   if(tok.v)return;cu.style.transform='';await wait(4200)}}
-new IntersectionObserver(es=>{const on=es[0].isIntersecting;const fv=document.getElementById('hero-film');if(fv){on?fv.play().catch(()=>{}):fv.pause();return}if(on&&!hv){hv=true;heroRun()}else if(!on&&hv){hv=false;htok.v=1}},{threshold:.15}).observe(hs)
+const fvEl=document.getElementById('hero-film')
+if(fvEl){let fvOn=null,fvT=0
+ // the film plays only while on screen; off screen the video layer is removed so no stale frame can ever paint elsewhere
+ const fvChk=()=>{fvT=0;const r=hs.getBoundingClientRect(),on=r.bottom>-120&&r.top<innerHeight+120&&document.visibilityState==='visible';if(on===fvOn)return;fvOn=on;if(on){fvEl.style.visibility='';fvEl.play().catch(()=>{})}else{fvEl.pause();fvEl.style.visibility='hidden'}}
+ const fvQ=()=>{if(!fvT)fvT=requestAnimationFrame(fvChk)}
+ addEventListener('scroll',fvQ,{passive:true});addEventListener('resize',fvQ);addEventListener('pageshow',fvQ);document.addEventListener('visibilitychange',fvQ);addEventListener('hashchange',fvQ);fvChk()
+}else new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!hv){hv=true;heroRun()}else if(!on&&hv){hv=false;htok.v=1}},{threshold:.15}).observe(hs)
 // scenes
 const scenes=$('.scene[data-i]'),caps=$('.cap'),dn=$('.dotsnav i');let cur=-1,stok={v:0}
 const activate=async i=>{if(i===cur)return;cur=i;stok.v=1;const tok=stok={v:0}

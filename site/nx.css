@@ -142,3 +142,4 @@
 .sh{width:min(100%,calc(530px*var(--arn,1.5)))}
 @media(max-width:900px){.sh{width:min(100%,calc(300px*var(--arn,1.5)))}}
 @media(max-width:900px){.ss path{stroke-width:1.6}.scene[data-i="1"] .sn{display:none}}
+.film{contain:paint;isolation:isolate;transform:translateZ(0)}.film video{backface-visibility:hidden}
