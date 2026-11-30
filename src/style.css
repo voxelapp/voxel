@@ -1151,7 +1151,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 
 /* phone layout: bottom tab bar, no sidebar */
 .mnav,.mn-sheet-bg{display:none}
-@media(max-width:760px){
+@media(max-width:1024px){
 .app{grid-template-columns:1fr!important;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 .app>.side,.sbtoggle,.navbtns,.titlebar{display:none!important}
 .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--hair)}
@@ -1162,6 +1162,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .fchip{bottom:calc(70px + env(safe-area-inset-bottom))!important}
 .view .head{padding-left:16px;padding-right:16px}.scroll{padding-left:14px;padding-right:14px}
 }
+@media(min-width:761px) and (max-width:1024px){.sbtoggle{display:inline-flex!important}.navbtns{display:flex!important;left:14px}}
 
 .mback{display:none}
 @media(max-width:760px){
