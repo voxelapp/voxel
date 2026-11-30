@@ -125,6 +125,9 @@ Get the latest build from the [releases page](https://github.com/voxelapp/voxel/
 | --- | --- |
 | `Voxel_<version>_x64-setup.exe` | Windows 10 and 11 installer, about 3 MB |
 | `Voxel_<version>_universal.dmg` | macOS, Apple silicon and Intel |
+| `Voxel_<version>_amd64.AppImage` | Linux, runs without install |
+| `Voxel_<version>_amd64.deb` | Linux, Debian and Ubuntu |
+| `Voxel_<version>-1.x86_64.rpm` | Linux, Fedora and openSUSE |
 
 **Updates.** From version 0.2.3 Voxel checks for new releases on launch and every few hours. It downloads in the background and shows a "Restart to update" card. About also has a Check for updates button. Updates are signed.
 
