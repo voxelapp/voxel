@@ -18,6 +18,7 @@ import { MobileNav } from './ui/MobileNav'
 import { Home } from './views/Home'
 import { Lists } from './views/Lists'
 import { installDiag } from './data/diag'
+import { QA, qaBoot } from './qa'
 import { Reader } from './views/Reader'
 import { Files } from './views/Files'
 import { CalendarView } from './views/Calendar'
@@ -121,7 +122,8 @@ function App() {
   const toggleSbApp = () => setNosb(v => { localStorage.setItem('voxel.nosb', v ? '0' : '1'); return !v })
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSb() } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
   // A signed-in device already has an account: never send it through first-run setup.
-  const [welcome, setWelcome] = useState(() => { if (needsWelcome() && getSession()) { try { localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(TOUR_KEY, '1') } catch { /* ignore */ } return false } return needsWelcome() }), [tour, setTour] = useState(false)
+  useEffect(() => { void qaBoot(repos) }, [repos])
+  const [welcome, setWelcome] = useState(() => { if (QA) return false; if (needsWelcome() && getSession()) { try { localStorage.setItem(WELCOME_KEY, '1'); localStorage.setItem(TOUR_KEY, '1') } catch { /* ignore */ } return false } return needsWelcome() }), [tour, setTour] = useState(false)
   useEffect(() => { if (!welcome && needsTour()) setTour(true) }, [welcome])
   useEffect(() => { const f = (e: Event) => setOv((e as CustomEvent).detail); window.addEventListener('vx-ov', f); return () => window.removeEventListener('vx-ov', f) }, [])
   useEffect(() => { const w = () => setWelcome(true), t = () => setTour(true); window.addEventListener('vx-welcome', w); window.addEventListener('vx-tour', t); return () => { window.removeEventListener('vx-welcome', w); window.removeEventListener('vx-tour', t) } }, [])
