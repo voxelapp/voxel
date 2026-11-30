@@ -2259,3 +2259,12 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
   .pl-cap .pl-nums.r{grid-column:3;grid-row:1}
   .pl-cap .pl-bar{grid-column:1 / -1;grid-row:2}
 }
+@media (max-width:700px){
+  .ut-h{gap:8px 10px}
+  .ut-h h2{margin-right:auto!important}
+  .ut-h>.iconbtn{order:1}
+  .ut-h>.ut-chips{order:2;flex:1 1 100%}
+  .ut-empty{flex-wrap:wrap;align-items:flex-start}
+  .ut-empty div{flex:1 1 calc(100% - 40px)}
+  .ut-empty>.btn{margin-left:32px}
+}
