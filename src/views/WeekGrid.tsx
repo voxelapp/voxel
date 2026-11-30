@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, FileText, Play, Plus, Trash2, X } from 'lucide-react'
 import { CalEvent, Cal, Item } from '../shared/types'
 import { showMenu } from '../ui/ContextMenu'
-import { addEvent, patchEvent, deleteEvent } from '../data/events'
+import { addEvent, patchEvent, deleteEvent, parseQuick } from '../data/events'
 import { fmtH } from '../data/time'
 import { Select } from '../ui/Controls'
 import { useData } from '../ctx'
@@ -102,7 +102,10 @@ function Popover({ ev, cals, task, fresh, onToggle, onFocus, onClose }: { ev: Ca
   }
   // Escape right after creating leaves no orphan "New event" behind.
   const cancel = () => { if (fresh && title === ev.title && ev.title === 'New event') deleteEvent(ev.id); onClose() }
-  const save = () => title.trim() && title !== ev.title && patchEvent(ev.id, { title: title.trim() })
+  const save = () => { const t = title.trim(); if (!t || t === ev.title) return
+    const q = fresh ? parseQuick(t) : null
+    if (q) patchEvent(ev.id, { title: q.title, start: q.start, end: q.end } as any)
+    else patchEvent(ev.id, { title: t }) }
   return <><div className="pm-scrim" onClick={() => { save(); onClose() }} />
     <div className="ev-pop" role="dialog" aria-label="Edit event"><div className="ev-pop-h"><i style={{ background: cals.find(c => c.id === ev.calId)?.color }} /><input autoFocus value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { save(); onClose() } if (e.key === 'Escape') cancel() }} onFocus={e => e.target.select()} /><button className="iconbtn" onClick={() => { save(); onClose() }}><X size={14} /></button></div>
       <div className="ev-pop-r"><span>{new Date(ev.start).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span></div>
