@@ -50,7 +50,7 @@ const upd=()=>{tk=false;nav.classList.toggle('sc',scrollY>8)
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd()
 // number counters, timer
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const n=+e.target.dataset.n,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1200);e.target.textContent=Math.round(n*(.3+.7*p)+ (1-p)*n*.0);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.6});$('.num').forEach(n=>cio.observe(n))
-const tt=document.querySelector('.tt');if(tt){let s=25*60;const tm=setInterval(()=>{if(!document.body.contains(tt))return;const r=tt.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;s=s>0?s-1:25*60;tt.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.querySelector('.tf').style.strokeDashoffset=(1-s/(25*60)).toFixed(3)},1000)}
+const tt=document.querySelector('.timer .tt');if(tt){let s=25*60;const tm=setInterval(()=>{if(!document.body.contains(tt))return;const r=tt.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;s=s>0?s-1:25*60;tt.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.querySelector('.timer .tf').style.strokeDashoffset=(1-s/(25*60)).toFixed(3)},1000)}
 // magnetic buttons
 if(matchMedia('(hover:hover)').matches)$('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${((e.clientX-r.left)/r.width-.5)*10}px,${((e.clientY-r.top)/r.height-.5)*8-2}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')})
 })();

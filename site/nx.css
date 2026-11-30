@@ -41,7 +41,7 @@
 .nx .ck{flex:none;width:20px;height:20px;border:1.5px solid #B8BDCA;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:.25s}
 .nx .ck.on{background:var(--ink);border-color:var(--ink)}
 .nx .ck.on:after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.nx .tt{flex:1;white-space:nowrap}
+.nx .dtt{flex:1;white-space:nowrap}
 .nx .dr .ch{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:7px;font:500 12.5px Inter;color:var(--mut);white-space:nowrap}
 .nx .dr .p1{color:#C2362B;border-color:#F0CFCB}
 .nx .dc{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:22px;border-top:1px solid var(--line);background:var(--soft)}
