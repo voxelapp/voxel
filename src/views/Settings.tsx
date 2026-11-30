@@ -20,9 +20,21 @@ import { exportBackup, importBackup } from '../data/backup'
 import { ACCENTS, get, put } from '../data/prefs'
 import { ago, useData } from '../ctx'
 import { SyncPanel } from '../ui/SyncPanel'
+import { embedPref, setEmbedPref, embedState, onEmbedState, indexVectors } from '../data/embed'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
+function SemanticRow() {
+  const [, tick] = useState(0)
+  useEffect(() => onEmbedState(() => tick(n => n + 1)), [])
+  const st = embedState
+  const hint = !embedPref() ? 'Find PDF passages by meaning, not just matching words. Downloads a 23 MB model once; it runs fully on this device.'
+    : st.status === 'downloading' ? `Downloading the model… ${Math.round(st.progress * 100)}%`
+    : st.status === 'loading' ? 'Starting the model…'
+    : st.status === 'ready' ? `Ready. ${st.vectors ? st.vectors + ' passages indexed. ' : ''}Search from the command palette as usual.`
+    : st.status === 'error' ? 'Could not load the model. Keyword search still works.' : ''
+  return <Row label="Semantic search" hint={hint}><Tog on={embedPref()} set={v => { setEmbedPref(v); if (v) setTimeout(() => void indexVectors().catch(() => {}), 2500) }} label="Semantic search" /></Row>
+}
 const SECTIONS = [
   { id: 'general', label: 'General', icon: Settings2 }, { id: 'appearance', label: 'Appearance', icon: Palette }, { id: 'study', label: 'Study', icon: GraduationCap },
   { id: 'calendar', label: 'Calendar & Planner', icon: CalendarDays }, { id: 'files', label: 'Files & PDF', icon: Paperclip }, { id: 'sync', label: 'Sync', icon: Cloud },
@@ -116,9 +128,11 @@ export function SettingsView() {
       <Group title="Calendar">
         <Row label="Week starts on"><Seg value={get('voxel-weekstart', '0')} set={v => P('voxel-weekstart', v)} opts={[['0', 'Sunday'], ['1', 'Monday']]} /></Row>
         <Row label="Backlog panel" hint="Show the task backlog beside the Calendar grid"><Tog on={get('voxel-backlog', window.innerWidth >= 1500 ? '1' : '0') === '1'} set={v => P('voxel-backlog', v ? '1' : '0')} label="Backlog panel" /></Row></Group></>,
-    files: <Group title="PDF">
+    files: <>
+      <Group title="Search"><SemanticRow /></Group>
+      <Group title="PDF">
       <Row label="Ignore touch while using a pen" hint="Palm rejection. A pen stroke makes the screen ignore your hand for a few seconds."><Tog on={get('voxel-palm', '1') === '1'} set={v => P('voxel-palm', v ? '1' : '0')} label="Palm rejection" /></Row>
-      <Row label="PDF pages" hint="Dark page rendering is a per-file toggle in the viewer bar."><span className="sx-soon">Per file</span></Row></Group>,
+      <Row label="PDF pages" hint="Dark page rendering is a per-file toggle in the viewer bar."><span className="sx-soon">Per file</span></Row></Group></>,
     sync: <SyncPanel />,
     agents: <Group title="AI agents (MCP)">
       <Row label="Agent tokens" hint="Let an assistant read and edit Voxel through your sync server. Each token has its own access level and can be revoked."><button className="btn sm" onClick={() => useUI.getState().setAgentsOpen(true)}>Manage</button></Row>

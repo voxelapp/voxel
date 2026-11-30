@@ -2111,3 +2111,5 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .wg-code{font:600 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px;border-radius:var(--r-l);background:var(--raised);word-break:break-all}
 .wg-chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px!important;font-size:14px!important}
 .wg-i{padding:18px}.wg-i .wg-c{width:min(420px,100%)}.wg-i .wg-c h1{margin:0;font-size:17px}
+/* search hit highlight inside the PDF text layer */
+.tlayer span.vx-hl{background:color-mix(in srgb,#4F6BFF 32%,transparent);border-radius:2px}

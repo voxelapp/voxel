@@ -208,3 +208,7 @@ Takeaways, data and behaviour only:
 - Rize: a week table with people by day where cell shade shows hours, stacked bars split by label, client or project.
 - Clockify: stacked bars per day and a donut with the total in its centre.
 Not taken: any layout, colour or icon from these. The Voxel version uses neutral fills, a single cobalt mark, no blocks or towers.
+
+## Semantic search model (v0.3.68, opt-in)
+- Xenova/all-MiniLM-L6-v2 (ONNX port of sentence-transformers/all-MiniLM-L6-v2): Apache-2.0. Downloaded from Hugging Face on first enable, ~23 MB q8; runs fully on-device in a Web Worker.
+- @huggingface/transformers (runtime library): Apache-2.0.

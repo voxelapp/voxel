@@ -26,6 +26,8 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
   const blob = file.blob
   const host = useRef<HTMLDivElement>(null)
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null)
+  const [hlQ] = useState(() => { const v = localStorage.getItem('voxel-hl:' + file.id); if (v) localStorage.removeItem('voxel-hl:' + file.id); return v })
+  const [hlPg] = useState(() => +(localStorage.getItem('voxel-pg:' + file.id) || 1))
   const [err, setErr] = useState(''); const [zoom, setZoom] = useState(1); const [page, setPage] = useState(1); const [width, setWidth] = useState(640); const [fitMode, setFit] = useState<'w' | 'p' | null>(null)
   const [pdfDark, setPdfDark] = useState(() => { const v = localStorage.getItem('slate-pdf'); return v ? v === 'dark' : document.documentElement.dataset.theme === 'dark' })
   const flip = () => setPdfDark(d => { localStorage.setItem('slate-pdf', d ? 'light' : 'dark'); return !d })
@@ -136,7 +138,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
       </div>
       <div className="pdf-scroll" ref={host}>
         {!doc && <div className="pdf-load"><Loader2 className="spin" size={22} /></div>}
-        {doc && Array.from({ length: doc.numPages }, (_, i) => <Page key={i + ':' + Math.round(width * zoom)} doc={doc} n={i + 1} w={Math.max(240, width * zoom)} onSee={setPage} root={host} ed={ed} />)}
+        {doc && Array.from({ length: doc.numPages }, (_, i) => <Page key={i + ':' + Math.round(width * zoom)} doc={doc} n={i + 1} w={Math.max(240, width * zoom)} onSee={setPage} root={host} ed={ed} hl={hlQ} hlp={hlPg} />)}
       </div>
       </div>
     </div>
@@ -144,7 +146,7 @@ export function PdfViewer({ file, full }: { file: FileRec; full?: boolean }) {
 }
 
 const pinchState = { on: false }
-function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: number; w: number; onSee(n: number): void; root: React.RefObject<HTMLDivElement | null>; ed: Ed }) {
+function Page({ doc, n, w, onSee, root, ed, hl, hlp }: { doc: pdfjs.PDFDocumentProxy; n: number; w: number; onSee(n: number): void; root: React.RefObject<HTMLDivElement | null>; ed: Ed; hl?: string | null; hlp?: number }) {
   const ref = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null); const tl = useRef<HTMLDivElement>(null)
   const [h, setH] = useState(w * 1.294); const [pw, setPw] = useState(612); const [ph, setPh] = useState(792)
   useEffect(() => {
@@ -162,6 +164,9 @@ function Page({ doc, n, w, onSee, root, ed }: { doc: pdfjs.PDFDocumentProxy; n: 
               const items = tc.items.filter((it: any) => 'str' in it) as any[]; const divs = layer.textDivs as HTMLElement[]; let fixed = 0
               if (items.length === divs.length) divs.forEach((d, i) => { const it = items[i]; if (!it.str.trim() || Math.abs(it.transform[1]) > 0.01) return; const want = it.width * scale, got = d.getBoundingClientRect().width; if (got > 1 && Math.abs(want / got - 1) > 0.004) { d.style.setProperty('--scale-x', String((parseFloat(d.style.getPropertyValue('--scale-x')) || 1) * want / got)); fixed++ } })
               diag('pdf', 'text layer ' + el.childElementCount + ' nodes, refit ' + fixed)
+              if (hl && hlp === n) { const qw = [...new Set(hl.toLowerCase().split(/\s+/).filter(x => x.length > 2))]; let marks = 0
+                for (const d of divs) { const t = (d.textContent || '').toLowerCase(); const m = qw.filter(x => t.includes(x)); if (m.length >= 2 || m.some(x => x.length >= 5)) { d.classList.add('vx-hl'); marks++ } }
+                if (marks) diag('pdf', 'search highlight: ' + marks + ' runs on page ' + n) }
             }) }).catch(e => diag('error', 'text layer failed: ' + String(e))) }
           }
         }

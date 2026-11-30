@@ -8,9 +8,10 @@ import { sharedDb } from './repo'
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 export interface Passage { id: string; fileId: string; page: number; text: string }
 interface Done { fileId: string; stamp: number; pages: number }
-class PDb extends Dexie { passages!: Dexie.Table<Passage, string>; done!: Dexie.Table<Done, string>; constructor() { super('voxel-passages'); this.version(1).stores({ passages: 'id, fileId', done: 'fileId' }) } }
+class PDb extends Dexie { passages!: Dexie.Table<Passage, string>; done!: Dexie.Table<Done, string>; vecs!: Dexie.Table<{ id: string; fileId: string; page: number; v: Float32Array }, string>; constructor() { super('voxel-passages'); this.version(1).stores({ passages: 'id, fileId', done: 'fileId' }); this.version(2).stores({ passages: 'id, fileId', done: 'fileId', vecs: 'id, fileId' }) } }
 let db: PDb | null = null
 const get = () => db ??= new PDb()
+export const passageDb = get
 
 export const normalize = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 const osa = (a: string, b: string) => {
@@ -48,21 +49,22 @@ export async function indexNew(): Promise<void> {
   try {
     const files = (await sharedDb.files.toArray()).filter(f => !f.deletedAt && f.mime === 'application/pdf' && f.blob)
     const have = new Map((await get().done.toArray()).map(d => [d.fileId, d])); const live = new Set(files.map(f => f.id))
-    for (const [id] of have) if (!live.has(id)) { await get().passages.where('fileId').equals(id).delete(); await get().done.delete(id) }
+    for (const [id] of have) if (!live.has(id)) { await get().passages.where('fileId').equals(id).delete(); await get().vecs.where('fileId').equals(id).delete(); await get().done.delete(id) }
     const todo = files.filter(f => have.get(f.id)?.stamp !== f.updatedAt)
     indexState.files = files.length; indexState.done = files.length - todo.length
     for (const f of todo) {
       try {
         const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()) }).promise; const rows: Passage[] = []
         for (let n = 1; n <= Math.min(doc.numPages, 1500); n++) { const pg = await doc.getPage(n); const tc = await pg.getTextContent(); const text = tc.items.map((i: any) => i.str + (i.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim(); if (text.length > 20) rows.push({ id: f.id + ':' + n, fileId: f.id, page: n, text: text.slice(0, 6000) }); pg.cleanup(); if (n % 8 === 0) await new Promise(r => setTimeout(r, 0)) }
-        await get().passages.where('fileId').equals(f.id).delete(); await get().passages.bulkPut(rows); await get().done.put({ fileId: f.id, stamp: f.updatedAt, pages: doc.numPages }); await (doc as any).destroy?.(); indexState.pages += rows.length
+        await get().passages.where('fileId').equals(f.id).delete(); await get().vecs.where('fileId').equals(f.id).delete(); await get().passages.bulkPut(rows); await get().done.put({ fileId: f.id, stamp: f.updatedAt, pages: doc.numPages }); await (doc as any).destroy?.(); indexState.pages += rows.length
       } catch { await get().done.put({ fileId: f.id, stamp: f.updatedAt, pages: -1 }) }
       indexState.done++; await new Promise(r => setTimeout(r, 50))
     }
+    window.dispatchEvent(new Event('voxel-passages'))
   } finally { running = false }
 }
 
-export interface Hit { fileId: string; page: number; score: number; text: string; name: string }
+export interface Hit { fileId: string; page: number; score: number; text: string; name: string; anchor?: string }
 export async function searchPassages(query: string, limit = 5): Promise<Hit[]> {
   const q = query.trim(); if (q.length < 3 || typeof indexedDB === 'undefined') return []
   const names = new Map((await sharedDb.files.toArray()).filter(f => !f.deletedAt).map(f => [f.id, f.name])); const out: Hit[] = []
