@@ -12,6 +12,7 @@ import { Item, Wing } from './shared/types'
 import { Search } from 'lucide-react'
 import { useUI } from './store'
 import { startNav, installNavKeys, navBack, navForward, useNavState } from './data/nav'
+import { installTabSync } from './sync/tabs'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { ALL_WING, DataCtx } from './ctx'
 import { Sidebar } from './ui/Sidebar'
@@ -176,6 +177,7 @@ function App() {
 installFlush(); startAutoBackup()
 // The key guard makes the desktop app feel native; in a real browser Ctrl+F/R/L and F12 belong to the user.
 if ((window as any).slate?.tauri) installKeyGuard()
+installTabSync()
 createRoot(document.getElementById('root')!).render(<WebGate><App /></WebGate>)
 
 applyPrefs()
