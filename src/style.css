@@ -1120,7 +1120,7 @@ button,.btn,.row,.chip,.sf,.seg button,.iconbtn,.side nav a,.spaces button,a,inp
 .pomo.short .rf,.pomo.long .rf{stroke:var(--ink-2)}
 .ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
 .ring .rc b{font:600 54px/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ring .rc span{font:500 12px var(--mono,var(--ui));letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-.pomo-dots{display:flex;align-items:center;gap:7px}.pomo-dots i{width:10px;height:10px;border-radius:3px;border:1.5px solid var(--hair-2)}
+.pomo-dots{display:flex;align-items:center;gap:7px}.pomo-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--hair-2)}
 .pomo-dots i.on{background:var(--brand,var(--mu));border-color:var(--brand,var(--mu))}.pomo-dots i.cur{border-color:var(--ink)}
 .pomo-dots span{margin-left:8px;font:500 12px var(--ui);color:var(--ink-3)}
 .pomo-ctl{display:flex;align-items:center;gap:14px}
@@ -2154,9 +2154,9 @@ button.cardgo{background:none;border:0;padding:0}
 /* Selected pill state (priority, estimate). */
 .pv.sel{background:var(--ink);color:var(--bg);box-shadow:none}
 .pv.sel svg{color:var(--bg)}
-.pomo-modes button{height:auto;padding:6px 4px;flex-direction:column;gap:1px}
-.pomo-modes button small{font:500 10.5px var(--ui);color:var(--ink-3)}
-.pomo-modes button.on small{color:var(--ink-2)}
-.pomo-hint{font:500 12px var(--ui);color:var(--ink-3);text-align:center;max-width:420px;line-height:1.55;margin-top:-8px}
-.pomo-today{font:500 12.5px var(--ui);color:var(--ink-3);margin-top:-6px}
-.pomo-today b{color:var(--ink);font-weight:600}
+.pomo-meta{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px;margin-top:-6px}
+.pomo-meta-r{display:inline-flex;align-items:center;gap:8px}
+.pomo-tdy{font:500 12px var(--ui);color:var(--ink-3)}
+.pomo-info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:var(--ink-3);cursor:pointer;padding:0}
+.pomo-info:hover,.pomo-info.on{color:var(--ink-2);background:var(--raised)}
+.pomo-tip{font:500 12px var(--ui);color:var(--ink-3);text-align:center;max-width:420px;line-height:1.55;margin-top:-8px}

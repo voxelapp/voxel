@@ -4,7 +4,7 @@ import { Together } from './Together'
 import { FocusStats } from './FocusStats'
 import { askText } from '../ui/Ask'
 import { useState, useRef, useEffect } from 'react'
-import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff, ChevronDown } from 'lucide-react'
+import { Play, Pause, Square, SkipForward, RotateCcw, Waves, Music2, VolumeX, Plus, X, Minus, Bell, BellOff, ChevronDown, Info } from 'lucide-react'
 import { usePomo, PRESETS, minutesOf, type Mode } from '../data/pomo'
 import { usePlayer, AMBIENT, SOUND_KEY } from '../data/player'
 import { useTimer, useNow, useWeek, fmt, fmtH, dayStart } from '../data/time'
@@ -22,7 +22,7 @@ export function Focus() {
   const [intent, setIntent] = useState(''); const [subj, setSubj] = useState<string | null>(wingId)
   const [sound, setSoundS] = useState(() => localStorage.getItem(SOUND_KEY) || 'none')
   const setSound = (v: string) => { localStorage.setItem(SOUND_KEY, v); setSoundS(v); if (active) { if (v === 'none') pl.stop(); else if (v.startsWith('amb-')) pl.playAmbient(v as any); else void pl.playTrack(v) } }
-  const [setOpen, setSetOpen] = useState(false)
+  const [setOpen, setSetOpen] = useState(false); const [tip, setTip] = useState(false)
   const rooms = useFeatures().rooms; const [tab0, setTabS] = useState<Tab>(() => { const v = localStorage.getItem('voxel-fx-tab'); return TABS.some(t => t.id === v) ? v as Tab : 'timer' }); const tab: Tab = tab0 === 'rooms' && !rooms ? 'timer' : tab0
   const setTab = (t: Tab) => { localStorage.setItem('voxel-fx-tab', t); setTabS(t) }
   const po = usePomo(); const wk = useWeek()
@@ -39,14 +39,15 @@ export function Focus() {
         {tab === 'timer' && active && po.status === 'idle' && <NowRunning active={active} now={Math.max(now, Date.now())} stop={stop} wings={wings} />}
         {tab === 'timer' && (!active || po.status !== 'idle') && <section className={'pomo ' + po.mode}>
           <div className="pomo-l">
-            <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}><span>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</span><small>{po.cfg[m]} min</small></button>)}</div>
-            {po.status === 'idle' && <div className="pomo-hint">{po.mode === 'focus' ? `Focus ${po.cfg.focus} min, rest ${po.cfg.short} min. After ${po.cfg.rounds} rounds, a ${po.cfg.long} min long break. Only focus time counts.` : po.mode === 'short' ? `A ${po.cfg.short} min rest between focus rounds. Breaks never count toward your totals.` : `A ${po.cfg.long} min rest after ${po.cfg.rounds} focus rounds.`}</div>}
-            <div className="pomo-today"><b>{fmtH(wk.today) === '0m' ? 'No time' : fmtH(wk.today)}</b> focused today{wk.streak > 1 ? ` · ${wk.streak}-day streak` : ''}</div>
+            <div className="seg pomo-modes">{(['focus', 'short', 'long'] as Mode[]).map(m => <button key={m} className={po.mode === m ? 'on' : ''} disabled={po.status === 'running'} onClick={() => po.setMode(m)}>{m === 'focus' ? 'Focus' : m === 'short' ? 'Short break' : 'Long break'}</button>)}</div>
             <Ring />
             <input className="fx-intent fx-main" value={po.status === 'idle' ? intent : po.label} disabled={po.status !== 'idle'} placeholder="What will you work on?" onChange={e => setIntent(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} />
             <div className="pomo-subj" role="group" aria-label="Subject">{(po.status === 'idle' ? wings : wings.filter(x => x.id === po.wingId)).map(x => <button key={x.id} className={'sj' + ((po.status === 'idle' ? subj : po.wingId) === x.id ? ' on' : '')} disabled={po.status !== 'idle'} onClick={() => setSubj(subj === x.id ? null : x.id)}><i style={{ background: x.color }} />{x.name}</button>)}</div>
-            {<div className={'pomo-pre' + (po.status === 'idle' && po.mode === 'focus' ? '' : ' off')} aria-hidden={!(po.status === 'idle' && po.mode === 'focus')} role="group" aria-label="Session length">{PRESETS.map(x => <button key={x.id} className={po.cfg.focus === x.cfg.focus && po.cfg.short === x.cfg.short ? 'on' : ''} onClick={() => po.setCfg(x.cfg)}>{x.label.replace(' / ', ' · ')}<small>min</small></button>)}</div>}
-            <div className="pomo-dots" aria-label={'Round ' + po.round + ' of ' + po.cfg.rounds}>{Array.from({ length: po.cfg.rounds }, (_, i) => <i key={i} className={i + 1 < po.round || (po.mode === 'long' && i + 1 === po.round) ? 'on' : i + 1 === po.round && po.mode === 'focus' ? 'cur' : ''} />)}<span>Round {po.round} of {po.cfg.rounds}</span></div>
+            <div className="pomo-meta">
+              <span className="pomo-dots" aria-label={'Round ' + po.round + ' of ' + po.cfg.rounds}>{Array.from({ length: po.cfg.rounds }, (_, i) => <i key={i} className={i + 1 < po.round || (po.mode === 'long' && i + 1 === po.round) ? 'on' : i + 1 === po.round && po.mode === 'focus' ? 'cur' : ''} />)}<span>Round {po.round} of {po.cfg.rounds}</span></span>
+              <span className="pomo-meta-r"><span className="pomo-tdy">{fmtH(wk.today)} today</span><button className={'pomo-info' + (tip ? ' on' : '')} aria-label="How the focus timer works" aria-expanded={tip} onClick={() => setTip(v => !v)}><Info size={13} /></button></span>
+            </div>
+            {tip && <div className="pomo-tip">Focus {po.cfg.focus} min, rest {po.cfg.short} min. After {po.cfg.rounds} rounds, a {po.cfg.long} min long break. Breaks never count toward your totals. Timing stops if you pause.</div>}
             <div className="pomo-ctl">
               <button className="pomo-sec" aria-label="Reset" title="Reset the timer" onClick={() => void po.reset()}><RotateCcw size={15} />Reset</button>
               <button className="pomo-go" onClick={go}>{po.status === 'running' ? <><Pause size={16} />Pause</> : <><Play size={16} />{po.status === 'paused' ? 'Resume' : 'Start'}</>}</button>
