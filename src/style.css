@@ -2075,3 +2075,25 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 @media(max-width:640px){.tg-row{grid-template-columns:44px minmax(0,1fr) auto;padding:14px}.tg-av{width:44px;height:44px}.tg-bar{left:72px;right:14px}.tg-chatcol{padding:14px}}
 /* analytics empty state */
 .fs-es{display:grid;gap:6px;justify-items:start;padding:22px 4px 6px}.fs-es b{font:620 17px var(--ui);color:var(--ink)}.fs-es span{font:450 14px/1.45 var(--ui);color:var(--ink-2);max-width:42ch}.fs-es .btn{margin-top:10px}
+/* sync page */
+.sx-note{margin:-2px 2px 10px;font:450 13.5px/1.5 var(--ui);color:var(--ink-2)}.sx-note .lnk{display:inline-flex;gap:3px;align-items:center}
+.sx-form{display:grid;gap:14px;padding:18px 18px 16px;max-width:680px}
+.sx-form .fld{gap:6px}.sx-form .fld span{font-size:13px}.sx-form .fld input{height:42px;font-size:14.5px;border-radius:10px;padding:0 13px}
+.sx-form .muted{font-size:13px;line-height:1.5;margin:0}
+.sx-fa{display:flex;gap:10px;align-items:center}.sx-fa .btn{height:38px;padding:0 18px;font-size:14px}
+.sx-c .btn{height:36px;padding:0 16px;font-size:13.5px}.sx-row .sx-c .muted{font-size:13px}
+/* type scale floor: 13px labels, roomier controls */
+.sf{font-size:13px;height:30px}
+.eyebrow,.group{font-size:11.5px}
+.chip{font-size:12.5px}
+.muted,.when{font-size:13px}
+.btn{font-size:13.5px;min-height:32px}
+.crumb,.cardgo,.pomo-next,.wkbtn,.linkbtn{font-size:13px}
+.ad-more,.cd-n,.bl-est{font-size:12.5px}
+.tag-in{height:26px;font-size:13px}
+.seg button,.segmented button{font-size:13px;min-height:28px}
+.sx-pill{font-size:12.5px}.sx-l span{font-size:13px}.sx-l h3{font-size:12px}
+@media(max-width:700px){.btn{min-height:38px}.sf{height:36px}.iconbtn{min-width:36px;min-height:36px}}
+.row .chip,.up-row .chip,.sec .chip{height:22px;font-size:12px;padding:0 8px}
+.cw-hours span,.cw-head span,.cw-head em,.cw-all,.cal-dow span,.cd-f,.cd-n,.cd-n.wide,.ev .more,.row .meta,.row .when,.legend,.small,.fs-se,.fs-tile span,.hm-leg,.fs-pg,.fs-cmp .lg,.fs-facts small,.fs-big span,.cap-head,.an small,.pb-t small,.tg-n small,.tg-s small,.tg-m small,.step small,.mh-grid em,.fmeta,.ad,.ev-b span,.cv-pick em{font-size:12px}
+.cd-n{height:22px}

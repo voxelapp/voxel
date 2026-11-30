@@ -27,7 +27,6 @@ import { usePomoDriver } from './data/pomo'
 import { usePassageIndex } from './data/passages'
 import { CardsView } from './views/Cards'
 import { AskHost } from './ui/Ask'
-import { SyncDialog } from './ui/SyncDialog'
 import { AgentsDialog } from './ui/Agents'
 import { Wordmark } from './ui/Mark'
 import { SyllabusView } from './views/Syllabus'
@@ -156,7 +155,7 @@ function App() {
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}
-      <SyncDialog /><AgentsDialog /><About /><UpdateBar /><AskHost />
+      <AgentsDialog /><About /><UpdateBar /><AskHost />
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n} style={toast.undo ? { animationDuration: '6s', pointerEvents: 'auto' } : undefined}>{toast.t}{toast.undo && <button className="toast-undo" onClick={() => { toast.undo!(); setToast(null) }}>Undo</button>}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}

@@ -19,6 +19,7 @@ import { useSync, syncNow, connectDrive, disconnectDrive } from '../sync/service
 import { exportBackup, importBackup } from '../data/backup'
 import { ACCENTS, get, put } from '../data/prefs'
 import { ago, useData } from '../ctx'
+import { SyncPanel } from '../ui/SyncPanel'
 
 declare const __APP_VERSION__: string
 const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''
@@ -79,6 +80,7 @@ function ClearData() {
 
 export function SettingsView() {
   const [sec, setSec] = useState<string>(() => get('voxel-settings-sec', 'general'))
+  useEffect(() => { const f = () => setSec(get('voxel-settings-sec', 'general')); window.addEventListener('vx-settings-sec', f); return () => window.removeEventListener('vx-settings-sec', f) }, [])
   const go = (id: string) => { setSec(id); try { localStorage.setItem('voxel-settings-sec', id) } catch { /* ignore */ } }
   const [, bump] = useState(0); const re = () => bump(n => n + 1); const P = (k: string, v: string) => { put(k, v); re() }
   const ft = useFeatures(); const up = useUpdate(); const sy = useSync(); const [th, setTh] = useState(getTheme()); const [rem, setR] = useState(getRem())
@@ -117,16 +119,7 @@ export function SettingsView() {
     files: <Group title="PDF">
       <Row label="Ignore touch while using a pen" hint="Palm rejection. A pen stroke makes the screen ignore your hand for a few seconds."><Tog on={get('voxel-palm', '1') === '1'} set={v => P('voxel-palm', v ? '1' : '0')} label="Palm rejection" /></Row>
       <Row label="PDF pages" hint="Dark page rendering is a per-file toggle in the viewer bar."><span className="sx-soon">Per file</span></Row></Group>,
-    sync: <Group title="Sync">
-      <Row label="Status" hint={sy.server ? sy.server.url.replace(/^https?:\/\//, '') : 'No server connected. Everything stays on this device.'}><span className={'sx-pill ' + sy.phase}>{sy.phase === 'off' ? 'Off' : sy.phase === 'syncing' ? 'Syncing' : sy.phase === 'error' ? 'Problem' : 'On'}</span></Row>
-      {sy.last && <Row label="Last synced"><span className="muted">{ago(sy.last)}</span></Row>}
-      {sy.error && <Row label="Error"><span className="sx-err">{sy.error}</span></Row>}
-      <Row label="Server and token" hint="Connect or change your sync server"><button className="btn sm" onClick={() => useUI.getState().setSyncOpen(true)}>Open</button></Row>
-      <Row label="Sync now"><button className="btn sm" disabled={!sy.server || sy.phase === 'syncing'} onClick={() => syncNow()}>Sync</button></Row>
-      <Row label="Google Drive" hint={sy.reconnect ? 'Google asked you to sign in again. Nothing on this device was lost.' : sy.drive === 'connected' ? 'Connected. Backs up to a Voxel folder in your Drive.' : sy.drive === 'unavailable' ? 'Available in the desktop app.' : sy.drive === 'needs-setup' ? 'This build has no Google client set up.' : 'Back up to your Drive and import folders into Files.'}>
-        {sy.drive === 'connected' ? <button className="btn quiet sm" onClick={() => disconnectDrive()}>Disconnect</button> : sy.drive === 'signed-out' ? <button className="btn sm" onClick={() => connectDrive()}>{sy.reconnect ? 'Reconnect' : 'Connect'}</button> : null}</Row>
-      {sy.drive === 'connected' && <div className="sx-di"><DriveImport /></div>}
-      </Group>,
+    sync: <SyncPanel />,
     agents: <Group title="AI agents (MCP)">
       <Row label="Agent tokens" hint="Let an assistant read and edit Voxel through your sync server. Each token has its own access level and can be revoked."><button className="btn sm" onClick={() => useUI.getState().setAgentsOpen(true)}>Manage</button></Row>
       <Row label="Endpoint" hint={sy.server ? sy.server.url.replace(/\/+$/, '') + '/mcp' : 'Connect a sync server first.'}><span /></Row></Group>,

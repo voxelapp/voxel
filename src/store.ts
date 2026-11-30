@@ -23,7 +23,7 @@ export const useUI = create<UI>(set => ({
   deckSel: null, studying: false, openDeck: (deckSel, studying = false) => set({ deckSel, studying, view: 'cards' }),
   focusPre: null, setFocusPre: focusPre => set({ focusPre }),
   aboutOpen: false, setAboutOpen: aboutOpen => set({ aboutOpen }),
-  syncOpen: false, setSyncOpen: syncOpen => set({ syncOpen }), agentsOpen: false, setAgentsOpen: agentsOpen => set({ agentsOpen }),
+  syncOpen: false, setSyncOpen: open => { if (open) { try { localStorage.setItem('voxel-settings-sec', 'sync') } catch { /* ignore */ } window.dispatchEvent(new Event('vx-settings-sec')); set({ view: 'settings' }) } }, agentsOpen: false, setAgentsOpen: agentsOpen => set({ agentsOpen }),
   split: null, splitW: +((typeof localStorage !== 'undefined' && localStorage.getItem('slate.splitw')) || 0.5), setSplit: split => set({ split }), setSplitW: w => { localStorage.setItem('slate.splitw', String(w)); set({ splitW: w }) },
   zen: false, setZen: zen => set({ zen }),
   view: 'home', sel: null, fileSel: null, wingId: null,
