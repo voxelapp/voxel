@@ -2121,3 +2121,9 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .fx-now .fx-now-w{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2,var(--muted))}
 .fx-now .fx-now-w i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .fx-now .pomo-ctl{margin-top:14px}
+
+/* keep the spaces row clear of the fixed back/forward arrows */
+@media(min-width:761px){
+.subbar{padding-left:76px}
+html:has(.app.nosb) .subbar{padding-left:104px}
+}
