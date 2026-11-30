@@ -10,6 +10,7 @@ import { diagRows, diagClear } from '../data/diag'
 import { BRAND } from '../brand'
 import { useUI } from '../store'
 import { Mark } from '../ui/Mark'
+import { aiCfg, saveAiCfg, aiModels, aiChat, AI_PROVIDERS, type AiCfg } from '../data/ai'
 import { Select } from '../ui/Controls'
 import { THEMES, getTheme, setTheme } from '../data/theme'
 import { getRem, setRem, notify } from '../data/reminders'
@@ -142,9 +143,9 @@ export function SettingsView() {
       <Row label="Ignore touch while using a pen" hint="Palm rejection. A pen stroke makes the screen ignore your hand for a few seconds."><Tog on={get('voxel-palm', '1') === '1'} set={v => P('voxel-palm', v ? '1' : '0')} label="Palm rejection" /></Row>
       <Row label="PDF pages" hint="Dark page rendering is a per-file toggle in the viewer bar."><span className="sx-soon">Per file</span></Row></Group></>,
     sync: <SyncPanel />,
-    agents: <Group title="AI agents (MCP)">
+    agents: <><AiSettings /><Group title="AI agents (MCP)">
       <Row label="Agent tokens" hint="Let an assistant read and edit Voxel through your sync server. Each token has its own access level and can be revoked."><button className="btn sm" onClick={() => useUI.getState().setAgentsOpen(true)}>Manage</button></Row>
-      <Row label="Endpoint" hint={sy.server ? sy.server.url.replace(/\/+$/, '') + '/mcp' : 'Connect a sync server first.'}><span /></Row></Group>,
+      <Row label="Endpoint" hint={sy.server ? sy.server.url.replace(/\/+$/, '') + '/mcp' : 'Connect a sync server first.'}><span /></Row></Group></>,
     keys: <Group title="Keyboard">{KEYS.map(([k, t]) => <Row key={k} label={t}><kbd className="sx-k">{k}</kbd></Row>)}</Group>,
     updates: <Group title="Voxel updates">
       <Row label="Version" hint={VERSION ? 'Voxel ' + VERSION : ''}><span className="muted">{up.phase === 'checking' ? 'Checking…' : up.phase === 'ready' ? `${up.version} ready` : up.phase === 'current' ? 'Up to date' : up.phase === 'error' ? 'Could not check' : ''}</span></Row>
@@ -168,7 +169,7 @@ export function SettingsView() {
   const cur = SECTIONS.find(s => s.id === sec) ?? SECTIONS[0]
   return <div className="view settings">
     <nav className="sx-nav" aria-label="Settings sections"><h1>Settings</h1>{SECTIONS.map(s => <button key={s.id} className={s.id === cur.id ? 'on' : ''} onClick={() => go(s.id)}><s.icon size={15} />{s.label}</button>)}</nav>
-    <div className="sx-body"><div className="sx-in"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
+    <div className="sx-body"><div className="sx-field"><h2>{cur.label}</h2>{S[cur.id]}</div></div>
   </div>
 }
 
@@ -179,4 +180,21 @@ function Diagnostics() {
   return <>
     <Row label="Diagnostics" hint="Errors and file opens are logged here, on this device only."><span style={{ display: 'flex', gap: 6 }}><button className="btn sm" disabled={!rows.length} onClick={() => navigator.clipboard?.writeText(text)}>Copy</button><button className="btn quiet sm" disabled={!rows.length} onClick={diagClear}>Clear</button></span></Row>
     <div className="sx-diag">{rows.length ? text : 'Nothing logged.'}</div></>
+}
+
+function AiSettings() {
+  const [c, setC] = useState<AiCfg>(aiCfg)
+  const [hdr, setHdr] = useState(() => { const x = aiCfg(); return Object.entries(x.headers).map(([k, v]) => k + ': ' + v).join('\n') })
+  const [test, setTest] = useState(''); const [models, setModels] = useState<string[]>([]); const [busy, setBusy] = useState(false)
+  const save = (p: Partial<AiCfg>) => { saveAiCfg(p); setC(aiCfg()); setTest('') }
+  const saveHdr = (t: string) => { setHdr(t); const h: Record<string, string> = {}; for (const line of t.split('\n')) { const i = line.indexOf(':'); if (i > 0) h[line.slice(0, i).trim()] = line.slice(i + 1).trim() } save({ headers: h }) }
+  const refresh = async () => { setBusy(true); setTest(''); try { setModels(await aiModels()) } catch (e) { setTest('Model list failed: ' + (e instanceof Error ? e.message : '')) } setBusy(false) }
+  const check = async () => { setBusy(true); setTest(''); try { await aiChat([{ role: 'user', content: 'Say ok' }], 8); setTest('Connected. The key works.') } catch (e) { setTest(e instanceof Error ? e.message : 'Failed') } setBusy(false) }
+  return <Group title="Ask Voxel">
+    <Row label="Provider" hint={AI_PROVIDERS[c.provider].hint}><span className="pvwrap">{(Object.keys(AI_PROVIDERS) as (keyof typeof AI_PROVIDERS)[]).map(p => <button key={String(p)} className={'pv' + (c.provider === p ? ' sel' : '')} onClick={() => save({ provider: p })}>{AI_PROVIDERS[p].label}</button>)}</span></Row>
+    {c.provider === 'custom' && <Row label="Base URL" hint="Ends before /chat/completions, e.g. http://localhost:11434/v1"><input className="sx-field" value={c.baseUrl} placeholder="https://" onChange={e => save({ baseUrl: e.target.value })} /></Row>}
+    <Row label="Model" hint={c.provider === 'opencode' ? 'Chat models like kimi-k3 or glm-5.3. Refresh lists what your key can see.' : 'The model name your endpoint expects.'}><span className="pvwrap"><input className="sx-field" list="ai-models" value={c.model} placeholder="kimi-k3" onChange={e => save({ model: e.target.value })} /><datalist id="ai-models">{models.map(m => <option key={m} value={m} />)}</datalist><button className="btn sm" disabled={busy || !c.key} onClick={() => void refresh()}>Refresh</button></span></Row>
+    <Row label="API key" hint="Stored on this device only. It never syncs and never appears in logs."><input className="sx-field" type="password" value={c.key} placeholder="Paste your key" autoComplete="off" onChange={e => save({ key: e.target.value })} /></Row>
+    <Row label="Custom headers" hint="Optional. One per line as Name: value, sent with every request."><textarea className="sx-field" rows={2} value={hdr} placeholder={'X-Title: Voxel'} onChange={e => saveHdr(e.target.value)} /></Row>
+    <Row label="Connection" hint={test}><button className="btn sm" disabled={busy || !c.key} onClick={() => void check()}>{busy ? 'Testing…' : 'Test'}</button></Row></Group>
 }

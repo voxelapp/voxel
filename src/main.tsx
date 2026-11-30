@@ -1,4 +1,5 @@
 import { SettingsView } from './views/Settings'
+import { AskAI } from './panels/AskAI'
 import { applyPrefs } from './data/prefs'
 import { useFeatures, getFeatures, viewFeature } from './data/features'
 import { winCtl } from './data/tauri'
@@ -67,7 +68,7 @@ function App() {
   useRoomBeat()
   const repos = useMemo(() => createRepos(), [])
   const [wings, setWings] = useState<Wing[]>([]); const [items, setItems] = useState<Item[]>([])
-  const { view, wingId, setWing, go, split, splitW, reader } = useUI(); const ft = useFeatures()
+  const { view, wingId, setWing, go, split, splitW, reader, aiOpen, aiQuery, setAiOpen } = useUI(); const ft = useFeatures()
   usePlayerInit(); useFocusSound(); usePomoDriver(); usePassageIndex(); useEmbedIndex()
   useEffect(() => { const off = (view === 'cards' && !ft.cards) || (view === 'syllabus' && !ft.goals) || (view === 'tests' && !ft.tests) || (view === 'focus' && !ft.focus); if (off) go('home') }, [view, ft, go])
   const [ov, setOv] = useState<null | 'cmd' | 'cap'>(null)
@@ -161,7 +162,7 @@ function App() {
       </div>
       <MobileNav />
       {ft.focus && <><TimerChip /><StopSummary /></>}
-      <AgentsDialog /><About /><UpdateBar /><AskHost />
+      <AgentsDialog /><About /><UpdateBar /><AskHost />{aiOpen && <AskAI repos={repos} mode={aiOpen} query={aiQuery} onClose={() => setAiOpen(null)} />}
       {drag && <div className="dropveil"><span>Drop to attach</span></div>}
       {toast && <div className="toast" key={toast.n} style={toast.undo ? { animationDuration: '6s', pointerEvents: 'auto' } : undefined}>{toast.t}{toast.undo && <button className="toast-undo" onClick={() => { toast.undo!(); setToast(null) }}>Undo</button>}</div>}
       {welcome && <Onboarding repos={repos} onDone={async w => { await reloadWings(); setWing(null as any); setWelcome(false); useUI.getState().go('home') }} />}

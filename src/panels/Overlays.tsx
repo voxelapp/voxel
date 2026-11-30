@@ -60,9 +60,11 @@ export function CommandPalette({ items, repos, wingId, onClose }: { items: Item[
     { id: 'a-clear', group: 'Actions', label: 'Clear sample content', icon: Eraser, run: done(() => clearSample(repos)) },
   ]
   const ask = [
-    { id: 'ai-ask', label: q.trim() ? `${ASK}: "${q.trim()}"` : `${ASK} anything` },
-    { id: 'ai-sum', label: 'Summarize this note' }, { id: 'ai-task', label: 'Make tasks from this note' },
-  ].map(x => ({ ...x, group: ASK, hint: 'Coming soon', icon: Sparkles, run: () => {}, soon: true }))
+    { id: 'ai-ask', label: q.trim() ? `${ASK}: "${q.trim()}"` : `${ASK} anything`, run: done(() => useUI.getState().setAiOpen('ask', q.trim())) },
+    { id: 'ai-sum', label: 'Summarize this note', run: done(() => useUI.getState().setAiOpen('sum')) },
+    { id: 'ai-task', label: 'Make tasks from this note', run: done(() => useUI.getState().setAiOpen('task')) },
+    { id: 'ai-cards', label: 'Make flashcards from this note', run: done(() => useUI.getState().setAiOpen('cards')) },
+  ].map(x => ({ ...x, group: ASK, icon: Sparkles }))
   const results: Entry[] = useMemo(() => {
     const t = q.trim(); const out: Entry[] = []
     const add = (e: Omit<Entry, 'score'>, sc: number) => { if (sc > 0) out.push({ ...e, score: sc }) }
