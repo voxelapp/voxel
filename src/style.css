@@ -2097,3 +2097,4 @@ html:not(.has-tb) .app.nosb .view>.head{padding-top:52px}
 .row .chip,.up-row .chip,.sec .chip{height:22px;font-size:12px;padding:0 8px}
 .cw-hours span,.cw-head span,.cw-head em,.cw-all,.cal-dow span,.cd-f,.cd-n,.cd-n.wide,.ev .more,.row .meta,.row .when,.legend,.small,.fs-se,.fs-tile span,.hm-leg,.fs-pg,.fs-cmp .lg,.fs-facts small,.fs-big span,.cap-head,.an small,.pb-t small,.tg-n small,.tg-s small,.tg-m small,.step small,.mh-grid em,.fmeta,.ad,.ev-b span,.cv-pick em{font-size:12px}
 .cd-n{height:22px}
+.gb .gb-seg{display:flex;height:100%;width:100%;gap:1px;overflow:hidden;border-radius:inherit}.gb .gb-seg i{display:block;height:100%;flex:none;border-radius:0}
