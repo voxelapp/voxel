@@ -32,6 +32,6 @@ export async function syncNow() {
     if (state.server) await syncOnce(sharedDb, serverRemote(state.server), changed, 'server')
     const a = api(); if (a && state.drive === 'connected') await syncOnce(sharedDb, driveRemote(() => a.token()), changed, 'drive')
     set({ phase: 'idle', last: Date.now(), error: undefined })
-  } catch (e: any) { const m = String(e?.message ?? e); if (m.includes('reconnect')) { set({ phase: 'idle', drive: 'signed-out', reconnect: true, error: undefined }); arm() } else set({ phase: 'error', error: m.slice(0, 120) }) }
+  } catch (e: any) { const m = String(e?.message ?? e); if (m.includes('reconnect')) { set({ phase: 'idle', drive: 'signed-out', reconnect: true, error: undefined }); arm() } else { set({ phase: 'error', error: m.slice(0, 120) }); setTimeout(() => { if (state.phase === 'error') void syncNow() }, 30000) } }
 }
 export function useSync(): SyncState { const [, n] = useState(0); useEffect(() => { const f = () => n(x => x + 1); subs.add(f); refreshStatus(); return () => { subs.delete(f) } }, []); return state }
