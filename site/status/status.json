@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T06:42:48Z",
+ "updated": "2026-11-30T06:50:12Z",
  "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Recent: full-page Focus with long-history statistics, one dark surface scale, study rooms. Current work: rooms hardening, chat, accounts and sync.",
  "milestone": {
   "name": "Daily-driver polish",
@@ -211,8 +211,8 @@
   "Later, on hold: Android app with app blocker (tablets first), web app, code signing, marketing"
  ],
  "now": {
-  "t": "ship v0.3.75",
-  "since": "2026-11-30T06:42:48Z"
+  "t": "verify v0.3.75",
+  "since": "2026-11-30T06:50:12Z"
  },
  "history": [
   {
@@ -878,6 +878,10 @@
   {
    "at": "2026-11-30T06:42:48Z",
    "t": "QA fix batch shipped to desktop and web"
+  },
+  {
+   "at": "2026-11-30T06:50:12Z",
+   "t": "QA fix batch shipped; verifying desktop build"
   }
  ],
  "rules": [
