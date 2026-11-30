@@ -3,6 +3,7 @@
 // so single blobs above LIMIT are refused (attachments that large need object storage).
 import { handleMcp, manage } from './mcp.js'
 import { route as roomRoute, d1Store } from './rooms.js'
+import { authRoute, resolveNs } from './auth.js'
 const LIMIT = 60_000_000
 const CH = 900_000
 const NAME = /^[A-Za-z0-9._-]{1,200}$/
@@ -22,6 +23,11 @@ export default {
         let b = {}; try { b = raw ? JSON.parse(raw) : {} } catch { return send(400, { error: 'bad-json' }) }
         const r = await roomRoute(d1Store(env.DB), req.method, url.pathname, b); if (r) return send(r.code, r.body)
       }
+      if (url.pathname.startsWith('/v1/auth/')) {
+        const raw = await req.text(); if (raw.length > 4096) return send(413, { error: 'too-large' })
+        let b = {}; try { b = raw ? JSON.parse(raw) : {} } catch { return send(400, { error: 'bad-json' }) }
+        const r = await authRoute(env, req.method, url.pathname, b, req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '', req.headers.get('user-agent'), (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')); if (r) return send(r.code, r.body)
+      }
       if (url.pathname === '/mcp') return await handleMcp(req, env, send)
       if (url.pathname === '/v1/register' && req.method === 'POST') {
         if (env.OPEN_REGISTRATION !== '1') return send(403, { error: 'registration-closed' })
@@ -32,8 +38,8 @@ export default {
       const m = /^\/v1\/(?:(list)|blob\/([^/]+)|(mcp\/.*))$/.exec(url.pathname)
       if (!m) return send(404, { error: 'not-found' })
       const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
-      const ns = tok ? await sha(tok) : ''
-      if (!tok || !(await env.DB.prepare('SELECT 1 AS x FROM tokens WHERE hash=?').bind(ns).first())) return send(401, { error: 'bad-token' })
+      const ns = await resolveNs(env.DB, tok)
+      if (!ns) return send(401, { error: 'bad-token' })
       if (m[3]) return await manage(req, url, env, ns, send)
       if (m[1]) { const r = await env.DB.prepare('SELECT name,u FROM blobs WHERE ns=?').bind(ns).all(); return send(200, { items: r.results.map(x => ({ name: x.name, u: x.u })) }) }
       const name = decodeURIComponent(m[2]); if (!NAME.test(name)) return send(400, { error: 'bad-name' })
