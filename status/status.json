@@ -1,0 +1,998 @@
+{
+ "updated": "2026-12-01T02:45:42Z",
+ "summary": "Voxel is a notes, tasks, calendar and goals app with separate spaces for work, home and projects. Recent: planner redo, PDF annotation editor, MCP agent access, Settings page and day rings. Recent: full-page Focus with long-history statistics, one dark surface scale, study rooms. Current work: rooms hardening, chat, accounts and sync.",
+ "milestone": {
+  "name": "Daily-driver polish",
+  "steps": [
+   {
+    "t": "Custom title bar, Files folders, calendar fixes and Agenda view (v0.2.6 to v0.2.8)",
+    "s": "done"
+   },
+   {
+    "t": "Task-complete animation with undo",
+    "s": "done"
+   },
+   {
+    "t": "Planner: backlog, capacity bar, plan-my-day, redesigned twice from references (v0.3.0, v0.3.3)",
+    "s": "done"
+   },
+   {
+    "t": "MCP server and agent tokens: read, write and delete scopes, activity log with undo (v0.3.1)",
+    "s": "done"
+   },
+   {
+    "t": "PDF annotation editor: pen with pressure, highlighter, text highlight, underline, notes, shapes, eraser, export (v0.3.2)",
+    "s": "done"
+   },
+   {
+    "t": "Settings page from the Voxel logo (v0.3.4)",
+    "s": "done"
+   },
+   {
+    "t": "In-app rings, first pass: day rings on Home (v0.3.5)",
+    "s": "done"
+   },
+   {
+    "t": "Landing downloads deduplicated to one hero button and one repeat",
+    "s": "done"
+   },
+   {
+    "t": "Upcoming tests from the calendar, with categories: College entrance, School exam and your own (v0.3.6)",
+    "s": "done"
+   },
+   {
+    "t": "Rings on Focus and the planner, task-complete pulse (v0.3.8)",
+    "s": "done"
+   },
+   {
+    "t": "Data safety: crash-safe saves, daily snapshots with restore, Recently deleted with Undo, sync conflict copies (v0.3.7)",
+    "s": "done"
+   },
+   {
+    "t": "Search fix: opening a file from Ctrl K now works, typos still match, best match comes first (v0.3.9)",
+    "s": "done"
+   },
+   {
+    "t": "Checklists in notes: tick boxes sit inline with their text and can be ticked in the note view; list previews no longer show raw markers (v0.3.10)",
+    "s": "done"
+   },
+   {
+    "t": "Note focus mode: editor alone in a centred column, toolbar button, Ctrl Shift F or F11, Esc to leave (v0.3.11)",
+    "s": "done"
+   },
+   {
+    "t": "Settings: title bar logo now opens the full Settings page (v0.3.13)",
+    "s": "done"
+   },
+   {
+    "t": "Tests: plain timed practice (timer only), real Subject dropdown, Coaching tests category, delete removes both copies (v0.3.13)",
+    "s": "done"
+   },
+   {
+    "t": "Right-click app menus instead of the browser menu (v0.3.14)",
+    "s": "done"
+   },
+   {
+    "t": "Browser shortcuts blocked in the app window (Ctrl+J, Ctrl+P, Ctrl+F and others) (v0.3.15)",
+    "s": "done"
+   },
+   {
+    "t": "Google Drive sync: read-only folder mirror and a two-way Voxel folder",
+    "s": "now"
+   },
+   {
+    "t": "Exam presets from official sources, Indian and international",
+    "s": "todo"
+   },
+   {
+    "t": "Semantic recall: on-device embedding search across notes, tasks and PDFs, so search finds meaning",
+    "s": "todo"
+   },
+   {
+    "t": "Ask Voxel: answers over your notes using your own provider key (OpenCode Go preset, plus any OpenAI-compatible API)",
+    "s": "todo"
+   },
+   {
+    "t": "Landing stage 3 and a screenshot reshoot",
+    "s": "todo"
+   },
+   {
+    "t": "Mobile audit",
+    "s": "todo"
+   },
+   {
+    "t": "MCP: annotation read tool and a real MCP client test",
+    "s": "todo"
+   },
+   {
+    "t": "Large PDF import (files over 25 MB)",
+    "s": "todo"
+   },
+   {
+    "t": "Windows smoke test on a real PC",
+    "s": "todo"
+   },
+   {
+    "t": "Second brain: linked knowledge view",
+    "s": "todo"
+   },
+   {
+    "t": "Full-page PDF reader with thumbnails, outline, fit modes, full screen (v0.3.18)",
+    "s": "done"
+   },
+   {
+    "t": "Search opens files reliably, error messages and diagnostics (v0.3.18)",
+    "s": "done"
+   },
+   {
+    "t": "Link dropdown, every select, split-view and toolbar layout fixed after a reference pass (v0.3.19)",
+    "s": "done"
+   },
+   {
+    "t": "Fix stuck cursor in full screen reader (v0.3.20)",
+    "s": "done"
+   },
+   {
+    "t": "Reader no longer covers Settings/sidebar clicks, cleaner text highlights, Windows smoke run in CI (v0.3.21)",
+    "s": "done"
+   },
+   {
+    "t": "Reader full screen is in-app only, title bar drag area removed (v0.3.22)",
+    "s": "done"
+   },
+   {
+    "t": "Focus full-page timer and long-history statistics: Day to All time, picker, compare, stacked subjects, start/finish, heatmap (v0.3.38)",
+    "s": "done"
+   },
+   {
+    "t": "Dark theme: one surface scale across title bar, sidebar, toolbars and viewers; backup reminder in the sidebar (v0.3.39)",
+    "s": "done"
+   },
+   {
+    "t": "Study rooms: background heartbeat fix (v0.3.40) and text chat, 7-day messages (v0.3.41, server update pending)",
+    "s": "done"
+   },
+   {
+    "t": "Room chat (v0.3.41), calmer centred Focus page and shared room goal (v0.3.42)",
+    "s": "done"
+   },
+   {
+    "t": "Focus split into Timer, Rooms and Analytics tabs (v0.3.46)",
+    "s": "done"
+   },
+   {
+    "t": "Calendar fixes: faded other-month chips, cut titles, missing multi-day and date-only events, week view long-event block (v0.3.46)",
+    "s": "done"
+   },
+   {
+    "t": "Tests: remove, bulk remove, details with Show on calendar; editable room goal; contrast fix (v0.3.47)",
+    "s": "done"
+   },
+   {
+    "t": "Full QA pass: every page, every state, with automated layout checks",
+    "s": "doing"
+   },
+   {
+    "t": "Goals rebuilt around whole exams: one exam, subjects inside, migration of old syllabi (v0.3.48)",
+    "s": "done"
+   },
+   {
+    "t": "Tasks: priority ordering fixed, By date / By priority views, number keys (v0.3.49)",
+    "s": "done"
+   },
+   {
+    "t": "Goals reference pass and polish, dialog audit",
+    "s": "todo"
+   },
+   {
+    "t": "Dialog audit, Goals polish and a Goals reference pass",
+    "s": "doing"
+   }
+  ]
+ },
+ "inProgress": [
+  {
+   "t": "Shared daily goal and per-subject timer in rooms",
+   "d": "Next after chat; then sync fixes and optional accounts"
+  }
+ ],
+ "next": [
+  "QA release: automated page audit in the repo, contrast fixes, dead code removed (v0.3.51)",
+  "Focus timer, analytics and rooms: original premium layout, optional module, reference pass first",
+  "Goals: one unified goal per target exam, plus many custom goal templates for non-study use (fitness, reading, language, coding, job search, savings, habit, thesis)",
+  "Focus session end summary popup, and a clear running indicator in every window",
+  "Semantic recall: on-device embeddings over notes, tasks and PDFs, capable PCs only, Android uses the synced index (spec in docs/ROADMAP.md)",
+  "Colour dropper in the colour picker, and a check of the timed practice screen",
+  "PDF: confirm full screen, pinch zoom and search shortcuts work in every view; scanned PDF text (OCR)",
+  "MCP: test with a real client, file content read, annotation tool",
+  "Drive sync and Google Calendar import: finish and verify",
+  "Landing page: scroll scenes in the readable style, check wording is not study-only",
+  "Per-subject timer, room image/PDF sharing, chart tooltips, nudges, optional recovery-phrase accounts",
+  "Later, on hold: Android app with app blocker (tablets first), web app, code signing, marketing"
+ ],
+ "now": {
+  "t": "Overnight audit: stress and offline passes",
+  "since": "2026-12-01T02:45:42Z"
+ },
+ "history": [
+  {
+   "at": "2026-11-28T04:30:00Z",
+   "t": "Published the Voxel site and the first public source release (v0.1.0)"
+  },
+  {
+   "at": "2026-11-28T05:32:00Z",
+   "t": "Built the custom installer and tested it on a Windows machine"
+  },
+  {
+   "at": "2026-11-28T05:40:00Z",
+   "t": "Switched floating panels to solid surfaces, roomier calendar rows, custom title bar"
+  },
+  {
+   "at": "2026-11-28T05:44:00Z",
+   "t": "Added sidebar toggle (Ctrl+B) and focus timer chip with session summary"
+  },
+  {
+   "at": "2026-11-28T05:48:00Z",
+   "t": "Added themes: Notion Dark, OLED Black, Light"
+  },
+  {
+   "at": "2026-11-28T05:50:00Z",
+   "t": "Made Home planner-first with quick add and fixed empty first launch"
+  },
+  {
+   "at": "2026-11-28T05:54:00Z",
+   "t": "Set up automated screenshots of the real Windows app"
+  },
+  {
+   "at": "2026-11-28T06:04:00Z",
+   "t": "Released v0.1.2 and verified the installer end to end"
+  },
+  {
+   "at": "2026-11-28T06:11:00Z",
+   "t": "Aligned the sidebar toggle with the wordmark row"
+  },
+  {
+   "at": "2026-11-28T06:21:41Z",
+   "t": "Added task and event reminders with settings; tagged v0.1.3"
+  },
+  {
+   "at": "2026-11-28T06:22:31Z",
+   "t": "Added exam countdowns to Home"
+  },
+  {
+   "at": "2026-11-28T06:24:15Z",
+   "t": "Added syllabus tracker with progress on Home"
+  },
+  {
+   "at": "2026-11-28T06:27:00Z",
+   "t": "Added official-source syllabus presets (CBSE Class XII sciences and maths, JEE Main)"
+  },
+  {
+   "at": "2026-11-28T06:29:00Z",
+   "t": "Added timed test mode with scoring and history"
+  },
+  {
+   "at": "2026-11-28T06:29:23Z",
+   "t": "Added the daily note: one per space per day, from Home or the palette"
+  },
+  {
+   "at": "2026-11-28T06:39:37Z",
+   "t": "Updated JEE preset to the official 2026 syllabus (now includes Mathematics)"
+  },
+  {
+   "at": "2026-11-28T06:42:57Z",
+   "t": "Shipped the tracker for upcoming and past events with scores, attachments and trends"
+  },
+  {
+   "at": "2026-11-28T06:56:12Z",
+   "t": "Fixed collapsed sidebar toggle on Windows, stamped the Voxel icon on the app and installers"
+  },
+  {
+   "at": "2026-11-28T07:05:49Z",
+   "t": "Home exam card shows upcoming tests, form controls polished"
+  },
+  {
+   "at": "2026-11-28T07:09:19Z",
+   "t": "Dark theme accent changed to warm amber"
+  },
+  {
+   "at": "2026-11-28T07:15:49Z",
+   "t": "New blue-black default dark theme"
+  },
+  {
+   "at": "2026-11-28T07:23:09Z",
+   "t": "Four dark variants built for comparison"
+  },
+  {
+   "at": "2026-11-28T07:31:41Z",
+   "t": "Cobalt brand theme: dark, black, light"
+  },
+  {
+   "at": "2026-11-28T07:38:44Z",
+   "t": "README rewritten with Windows screenshots"
+  },
+  {
+   "at": "2026-11-28T07:51:10Z",
+   "t": "Clear sample removes demo spaces, sidebar animates"
+  },
+  {
+   "at": "2026-11-28T07:57:41Z",
+   "t": "Flat subjects and multi-subject practice pushed"
+  },
+  {
+   "at": "2026-11-28T08:11:33Z",
+   "t": "Slim note toolbar pushed"
+  },
+  {
+   "at": "2026-11-28T08:20:43Z",
+   "t": "Landing v2 built locally for review"
+  },
+  {
+   "at": "2026-11-28T08:51:26Z",
+   "t": "Custom select, number and date controls shipped to main"
+  },
+  {
+   "at": "2026-11-28T08:55:39Z",
+   "t": "Custom controls in settings, split pane, files, cards"
+  },
+  {
+   "at": "2026-11-28T09:27:09Z",
+   "t": "Deployed rebuilt landing"
+  },
+  {
+   "at": "2026-11-28T10:43:37Z",
+   "t": "Deployed 3D hero + mobile rebuild to Pages"
+  },
+  {
+   "at": "2026-11-28T11:09:06Z",
+   "t": "Resumed: SCROLL hint, Readout, mobile hero"
+  },
+  {
+   "at": "2026-11-28T11:11:00Z",
+   "t": "Status page updated: landing live, queue resumed"
+  },
+  {
+   "at": "2026-11-28T13:12:07Z",
+   "t": "Home towers skyline added locally"
+  },
+  {
+   "at": "2026-11-28T14:04:57Z",
+   "t": "Released v0.1.11: subject towers on Home and Syllabus (Windows installer, zip, update feed verified)"
+  },
+  {
+   "at": "2026-11-28T14:04:57Z",
+   "t": "Fixed landing pinned section sitting too low on shorter screens, and fixed the status page header and colors"
+  },
+  {
+   "at": "2026-11-28T14:34:44Z",
+   "t": "Roadmap updated, weekly block goal on Home (local)"
+  },
+  {
+   "at": "2026-11-28T14:58:41Z",
+   "t": "Keyboard section: shortcut list beside the palette; section audit at four sizes clean"
+  },
+  {
+   "at": "2026-11-28T15:02:52Z",
+   "t": "Headings: fixed clipped descenders; keyboard list live"
+  },
+  {
+   "at": "2026-11-28T15:14:17Z",
+   "t": "Paper results show a block tower per subject"
+  },
+  {
+   "at": "2026-11-28T15:40:41Z",
+   "t": "Fixed timed-test result vanishing on re-render; per-subject towers verified"
+  },
+  {
+   "at": "2026-11-28T15:42:38Z",
+   "t": "Narrow-window fixes: wrapping titles, priority row"
+  },
+  {
+   "at": "2026-11-28T15:47:53Z",
+   "t": "Readout canvas fits its card; local-first rows get a rounded inset panel"
+  },
+  {
+   "at": "2026-11-28T15:50:34Z",
+   "t": "Inline voxel icons build as the statement reveals; scrollbars hidden in app mock"
+  },
+  {
+   "at": "2026-11-28T15:53:07Z",
+   "t": "New README, banner, avatar and social preview, fresh app screenshots"
+  },
+  {
+   "at": "2026-11-28T15:56:39Z",
+   "t": "App pomodoro done, building landing recreation"
+  },
+  {
+   "at": "2026-11-28T16:04:38Z",
+   "t": "Landing pomodoro deployed, app pomodoro committed locally"
+  },
+  {
+   "at": "2026-11-28T16:18:03Z",
+   "t": "Fixed duplicate Physics labels and label overlap"
+  },
+  {
+   "at": "2026-11-28T16:35:44Z",
+   "t": "Capacitor shell added, planning blocker plugin and sync"
+  },
+  {
+   "at": "2026-11-28T16:39:29Z",
+   "t": "Mock window panes fit with no inner scroll"
+  },
+  {
+   "at": "2026-11-28T16:42:19Z",
+   "t": "About layout, version string, titlebar follows theme"
+  },
+  {
+   "at": "2026-11-28T16:58:14Z",
+   "t": "Phone layouts: tab bar, master/detail lists, focus card fixed"
+  },
+  {
+   "at": "2026-11-28T17:17:15Z",
+   "t": "Calendar day view on phones"
+  },
+  {
+   "at": "2026-11-28T17:36:39Z",
+   "t": "Released v0.1.12 (pomodoro, phone layout, tower labels, theme-synced window buttons)"
+  },
+  {
+   "at": "2026-11-28T18:22:59Z",
+   "t": "Tauri prerelease out; Android APK builds in CI; GitHub avatar and social preview set"
+  },
+  {
+   "at": "2026-11-29T04:11:47Z",
+   "t": "Tauri v0.2.0 is the default desktop release; README and landing downloads point to it; starting landing directions"
+  },
+  {
+   "at": "2026-11-29T04:21:32Z",
+   "t": "Landing draft 1 built, tower concepts next"
+  },
+  {
+   "at": "2026-11-29T04:33:48Z",
+   "t": "Design exploration paused, engineering batch"
+  },
+  {
+   "at": "2026-11-29T04:34:33Z",
+   "t": "Cloudflare Worker + D1 server written and tested, deploy pending API token"
+  },
+  {
+   "at": "2026-11-29T04:51:03Z",
+   "t": "Goal rings, new landing live, release building"
+  },
+  {
+   "at": "2026-11-29T05:04:21Z",
+   "t": "Landing rebuilt around a day timeline, new type, locked logo. v0.2.1 released. Optional parts and space templates committed locally."
+  },
+  {
+   "at": "2026-11-29T05:27:02Z",
+   "t": "Wiring updater: check on launch, Settings check, install and restart"
+  },
+  {
+   "at": "2026-11-29T05:28:21Z",
+   "t": "In-app update card and Settings check, released as 0.2.3"
+  },
+  {
+   "at": "2026-11-29T05:37:08Z",
+   "t": "V proportions fixed on landing; now Focus screen simplification and light theme hierarchy"
+  },
+  {
+   "at": "2026-11-29T05:39:10Z",
+   "t": "Focus simplified, light theme depth, About fixes"
+  },
+  {
+   "at": "2026-11-29T06:03:11Z",
+   "t": "Seamless title bar, default sync server"
+  },
+  {
+   "at": "2026-11-29T06:15:09Z",
+   "t": "Slim title bar, folders in Files, large-file sync"
+  },
+  {
+   "at": "2026-11-29T06:25:15Z",
+   "t": "Fixed hour label offset, card clipping, collapsible backlog"
+  },
+  {
+   "at": "2026-11-29T06:26:38Z",
+   "t": "v0.2.7 building (calendar)"
+  },
+  {
+   "at": "2026-11-29T06:28:09Z",
+   "t": "Task-complete animation pushed"
+  },
+  {
+   "at": "2026-11-29T06:33:58Z",
+   "t": "Planner view pushed (v0.3.0)"
+  },
+  {
+   "at": "2026-11-29T06:37:16Z",
+   "t": "MCP server deployed, agents UI, v0.3.1"
+  },
+  {
+   "at": "2026-11-29T06:45:57Z",
+   "t": "PDF annotation editor tested, releasing 0.3.2"
+  },
+  {
+   "at": "2026-11-29T06:47:59Z",
+   "t": "Reopened Planner after feedback"
+  },
+  {
+   "at": "2026-11-29T07:04:53Z",
+   "t": "Settings page shipped 0.3.4; starting in-app rings"
+  },
+  {
+   "at": "2026-11-29T07:16:39Z",
+   "t": "Shipped v0.2.6 to v0.3.5: title bar, Files folders, calendar fix and Agenda, tick animation, planner redo, MCP and agents, PDF editor, Settings, day rings, landing dedupe"
+  },
+  {
+   "at": "2026-11-29T07:24:35Z",
+   "t": "Starting data-safety pass: flush, rolling backups, trash, conflict copies"
+  },
+  {
+   "at": "2026-11-29T07:28:07Z",
+   "t": "v0.3.7 safety shipped (flush, snapshots, trash, conflict copies); next rings"
+  },
+  {
+   "at": "2026-11-29T07:29:52Z",
+   "t": "v0.3.8 rings shipped"
+  },
+  {
+   "at": "2026-11-29T07:34:58Z",
+   "t": "v0.3.9 search fix"
+  },
+  {
+   "at": "2026-11-29T07:39:17Z",
+   "t": "v0.3.11 focus mode"
+  },
+  {
+   "at": "2026-11-29T07:42:48Z",
+   "t": "0.3.12: title bar logo opens Settings"
+  },
+  {
+   "at": "2026-11-29T07:48:30Z",
+   "t": "0.3.13 shipped: timer, combo, coaching, paired delete"
+  },
+  {
+   "at": "2026-11-29T07:50:24Z",
+   "t": "0.3.14 right-click menus"
+  },
+  {
+   "at": "2026-11-29T07:59:16Z",
+   "t": "0.3.15 browser shortcuts"
+  },
+  {
+   "at": "2026-11-29T08:01:23Z",
+   "t": "0.3.16 dispatched: bundled Google client, reconnect prompt, Drive folder import"
+  },
+  {
+   "at": "2026-11-29T08:13:32Z",
+   "t": "0.3.16 released: Drive sync build compiled in CI; awaiting his sign-in test"
+  },
+  {
+   "at": "2026-11-29T08:17:01Z",
+   "t": "0.3.17 dispatched: Settings Drive row now live"
+  },
+  {
+   "at": "2026-11-29T08:23:39Z",
+   "t": "0.3.18 dispatched: reader, search-open fix, diagnostics, empty states"
+  },
+  {
+   "at": "2026-11-29T08:29:28Z",
+   "t": "0.3.19 dispatched"
+  },
+  {
+   "at": "2026-11-29T08:45:06Z",
+   "t": "0.3.20 dispatched: fullscreen cursor fix"
+  },
+  {
+   "at": "2026-11-29T08:59:30Z",
+   "t": "0.3.21 dispatched"
+  },
+  {
+   "at": "2026-11-29T09:04:57Z",
+   "t": "0.3.22 dispatched"
+  },
+  {
+   "at": "2026-11-29T09:21:12Z",
+   "t": "Highlight width fix shipped, building"
+  },
+  {
+   "at": "2026-11-29T09:40:17Z",
+   "t": "Highlight width refit shipped, building"
+  },
+  {
+   "at": "2026-11-29T09:55:51Z",
+   "t": "Reader close loop fix, dark highlight brightness"
+  },
+  {
+   "at": "2026-11-29T10:02:01Z",
+   "t": "Back/forward shipped, building"
+  },
+  {
+   "at": "2026-11-29T10:04:43Z",
+   "t": "Tablet touch targets, S Pen erase, signing workflow; building"
+  },
+  {
+   "at": "2026-11-29T10:23:51Z",
+   "t": "Signed arm64 APK attached to v0.3.27"
+  },
+  {
+   "at": "2026-11-29T10:44:02Z",
+   "t": "Root cause: Iterator missing in older WebView; fix building"
+  },
+  {
+   "at": "2026-11-29T10:48:54Z",
+   "t": "Spec recorded"
+  },
+  {
+   "at": "2026-11-29T10:56:35Z",
+   "t": "Recorded in roadmap"
+  },
+  {
+   "at": "2026-11-29T10:58:43Z",
+   "t": "Qwen3-Embedding-4B + reranker for 8GB VRAM"
+  },
+  {
+   "at": "2026-11-29T11:24:25Z",
+   "t": "Android status bar, flat title bar, reader sidebar/logo fixes"
+  },
+  {
+   "at": "2026-11-29T12:10:31Z",
+   "t": "Android icon/insets, desktop icon, calendar fit shipped"
+  },
+  {
+   "at": "2026-11-29T12:16:13Z",
+   "t": "Release building"
+  },
+  {
+   "at": "2026-11-29T13:02:34Z",
+   "t": "Clear data shipped in v0.3.33 build"
+  },
+  {
+   "at": "2026-11-29T13:31:42Z",
+   "t": "Landing motion built, preview sent"
+  },
+  {
+   "at": "2026-11-29T14:54:46Z",
+   "t": "v0.3.35 shipped: one General space, PDF pinch zoom"
+  },
+  {
+   "at": "2026-11-29T15:30:19Z",
+   "t": "Mobile overflow fixed; hero film v3 in review"
+  },
+  {
+   "at": "2026-11-29T16:18:45Z",
+   "t": "Hero film v6 pushed to the landing"
+  },
+  {
+   "at": "2026-11-29T16:52:01Z",
+   "t": "Shipped v0.3.36 study rooms (live timers, nickname-only)"
+  },
+  {
+   "at": "2026-11-29T17:19:37Z",
+   "t": "Redid the reference pass with real screenshots (17 viewed); rebuilt Focus statistics; v0.3.38 release dispatched"
+  },
+  {
+   "at": "2026-11-29T17:28:37Z",
+   "t": "Shipped v0.3.38 (Focus + statistics) and v0.3.39 (dark surface scale, backup reminder)"
+  },
+  {
+   "at": "2026-11-29T17:33:30Z",
+   "t": "Rooms: text chat built and tested (v0.3.41 dispatched, server deploy pending)"
+  },
+  {
+   "at": "2026-11-29T17:34:44Z",
+   "t": "Server live: room chat table and Worker updated, 120 s online window active"
+  },
+  {
+   "at": "2026-11-29T17:39:12Z",
+   "t": "v0.3.42: calmer centred Focus, room goal"
+  },
+  {
+   "at": "2026-11-29T17:59:26Z",
+   "t": "v0.3.46: Focus tabs and calendar fixes"
+  },
+  {
+   "at": "2026-11-29T18:08:13Z",
+   "t": "v0.3.47 shipped: test remove and details, editable room goal, contrast"
+  },
+  {
+   "at": "2026-11-29T18:13:23Z",
+   "t": "v0.3.48 shipped: exam goals, test dialog"
+  },
+  {
+   "at": "2026-11-29T18:15:39Z",
+   "t": "v0.3.49 shipped: task priority ordering"
+  },
+  {
+   "at": "2026-11-29T18:57:54Z",
+   "t": "Landing rebuilt with real app frames, feature rows, themes and download"
+  },
+  {
+   "at": "2026-11-29T19:02:18Z",
+   "t": "Landing: cropped panels, scribble underline, highlights, live typing demo"
+  },
+  {
+   "at": "2026-11-29T19:02:54Z",
+   "t": "Landing hero markup fix"
+  },
+  {
+   "at": "2026-11-29T19:03:02Z",
+   "t": "Landing live"
+  },
+  {
+   "at": "2026-11-29T19:04:05Z",
+   "t": "Rules updated"
+  },
+  {
+   "at": "2026-11-29T19:04:11Z",
+   "t": "Landing demo cleaned"
+  },
+  {
+   "at": "2026-11-29T19:04:51Z",
+   "t": "Landing demo fix"
+  },
+  {
+   "at": "2026-11-29T19:07:19Z",
+   "t": "Landing: earlier film and scroll show restored, new sections added"
+  },
+  {
+   "at": "2026-11-29T19:08:18Z",
+   "t": "Landing mobile fixes"
+  },
+  {
+   "at": "2026-11-29T19:11:54Z",
+   "t": "Landing live note section added; theme strip removed"
+  },
+  {
+   "at": "2026-11-29T19:13:27Z",
+   "t": "Landing: fun layer on live section"
+  },
+  {
+   "at": "2026-11-29T19:15:11Z",
+   "t": "Landing: cursor synced with ticks"
+  },
+  {
+   "at": "2026-11-29T19:18:07Z",
+   "t": "Semantic recall queued after QA, timer and goals"
+  },
+  {
+   "at": "2026-11-29T19:18:57Z",
+   "t": "Up next list rebuilt from a full request audit"
+  },
+  {
+   "at": "2026-11-29T19:21:47Z",
+   "t": "Sync worker test fixed"
+  },
+  {
+   "at": "2026-11-29T19:22:08Z",
+   "t": "Sync worker test passes"
+  },
+  {
+   "at": "2026-11-29T19:47:57Z",
+   "t": "v0.3.52: solid focus charts, no striped bars, palette-only colours"
+  },
+  {
+   "at": "2026-11-29T20:08:36Z",
+   "t": "v0.3.53: 12 non-exam goal templates, goal wording no longer study-only"
+  },
+  {
+   "at": "2026-11-29T20:28:34Z",
+   "t": "v0.3.54: session summary after a finished round"
+  },
+  {
+   "at": "2026-11-29T20:49:58Z",
+   "t": "v0.3.55: key numbers row on Focus analytics"
+  },
+  {
+   "at": "2026-11-29T21:13:04Z",
+   "t": "v0.3.56: search inside PDFs, typo tolerant, opens on the page"
+  },
+  {
+   "at": "2026-11-29T21:32:27Z",
+   "t": "v0.3.57: colour dropper, plain timed practice page"
+  },
+  {
+   "at": "2026-11-29T21:52:05Z",
+   "t": "MCP tested with the official SDK client: 20 tools, scopes, soft delete, log"
+  },
+  {
+   "at": "2026-11-29T22:03:02Z",
+   "t": "v0.3.58: .ics calendar import"
+  },
+  {
+   "at": "2026-11-29T22:36:34Z",
+   "t": "0.3.59: header wrap fix for narrow windows, Black theme checked on all pages"
+  },
+  {
+   "at": "2026-11-29T22:54:31Z",
+   "t": "0.3.60: sidebar-hidden header spacing fix"
+  },
+  {
+   "at": "2026-11-29T23:16:02Z",
+   "t": "0.3.61: neutral step level names, goal step ticking click-tested"
+  },
+  {
+   "at": "2026-11-29T23:59:15Z",
+   "t": "Landing scenes now use large real crops with scribbles and synced cursors"
+  },
+  {
+   "at": "2026-11-30T03:14:23Z",
+   "t": "v0.3.63: rooms redesigned (side-by-side members and chat), analytics empty state"
+  },
+  {
+   "at": "2026-11-30T03:20:00Z",
+   "t": "Landing hotfix: film video removed from layout when off screen"
+  },
+  {
+   "at": "2026-11-30T03:23:32Z",
+   "t": "Landing timer leak fixed"
+  },
+  {
+   "at": "2026-11-30T03:36:13Z",
+   "t": "v0.3.65 rooms shared goal"
+  },
+  {
+   "at": "2026-11-30T03:48:44Z",
+   "t": "Hosted web app with accounts"
+  },
+  {
+   "at": "2026-11-30T04:07:00Z",
+   "t": "v0.3.66"
+  },
+  {
+   "at": "2026-11-30T04:43:13Z",
+   "t": "v0.3.67: readability pass (12px minimum text), phone calendar tidy, black theme/dialog/hover/zoom audit"
+  },
+  {
+   "at": "2026-11-30T04:58:30Z",
+   "t": "v0.3.68: semantic PDF search (opt-in, on-device), search-result highlight in PDF viewer"
+  },
+  {
+   "at": "2026-11-30T05:17:49Z",
+   "t": "v0.3.70: web back-arrow fix, spaces-row overlap fix, sync baseline reset on account switch; web app redeployed"
+  },
+  {
+   "at": "2026-11-30T05:27:55Z",
+   "t": "NCERT Continuity PDF added to Hareesh account (Mathematics folder), byte-verified server-side; admin panel queued after Qwen tier"
+  },
+  {
+   "at": "2026-11-30T05:53:21Z",
+   "t": "settings sync across devices + admin panel shipped; sync failure fixed (D1 blob rewrite)"
+  },
+  {
+   "at": "2026-11-30T06:10:38Z",
+   "t": "tablet nav gap fixed; phone+tablet+laptop shots reviewed"
+  },
+  {
+   "at": "2026-11-30T06:24:59Z",
+   "t": "dispatched real-OS QA workflow (win/mac/linux+xvfb, wayland attempt) and v0.3.74 release"
+  },
+  {
+   "at": "2026-11-30T06:32:55Z",
+   "t": "first run: windows fully driveable; fixed linux paint-wait, mac signing, wayland pixman; rerunning"
+  },
+  {
+   "at": "2026-11-30T06:42:43Z",
+   "t": "QA fix batch shipped to desktop and web"
+  },
+  {
+   "at": "2026-11-30T06:42:48Z",
+   "t": "QA fix batch shipped to desktop and web"
+  },
+  {
+   "at": "2026-11-30T06:50:12Z",
+   "t": "QA fix batch shipped; verifying desktop build"
+  },
+  {
+   "at": "2026-11-30T07:16:24Z",
+   "t": "Ask Voxel shipped: cited answers, summaries, note-to-tasks and note-to-cards; BYO key stored on device only"
+  },
+  {
+   "at": "2026-11-30T07:35:56Z",
+   "t": "Focus timer rebuilt as analog session dial + today timeline (user-picked design)"
+  },
+  {
+   "at": "2026-11-30T07:42:20Z",
+   "t": "Dark theme remapped to warm charcoal (user feedback on Focus)"
+  },
+  {
+   "at": "2026-11-30T07:47:57Z",
+   "t": "Focus timer state syncs across devices; compact pause"
+  },
+  {
+   "at": "2026-11-30T07:51:12Z",
+   "t": "Settings propagate live across tabs (last open QA row closed)"
+  },
+  {
+   "at": "2026-11-30T08:00:11Z",
+   "t": "Wikilink selection race + small-text floor fixed"
+  },
+  {
+   "at": "2026-11-30T08:04:27Z",
+   "t": "Linux download button live on the site"
+  },
+  {
+   "at": "2026-11-30T08:32:00Z",
+   "t": "phone month view dots fix shipped; desktop run 46382408568 building"
+  },
+  {
+   "at": "2026-11-30T08:41:29Z",
+   "t": "planner phone capacity bar fix; v0.3.84 desktop queued, v0.3.85 building"
+  },
+  {
+   "at": "2026-11-30T09:04:12Z",
+   "t": "note title clip fix + home ring color; v0.3.85 desktop all green; v0.3.86 building"
+  },
+  {
+   "at": "2026-11-30T10:19:26Z",
+   "t": "Tests phone header fix; audits Goals/Files/Cards started"
+  },
+  {
+   "at": "2026-11-30T10:42:08Z",
+   "t": "study header spacing, neutral category colors; Cards study flow audited"
+  },
+  {
+   "at": "2026-11-30T11:14:22Z",
+   "t": "v0.3.89: PDF annotation palette swapped green for orange; Files uploads and previews verified"
+  },
+  {
+   "at": "2026-11-30T11:44:14Z",
+   "t": "v0.3.90: Add-test form marks fields fixed on desktop and phone"
+  },
+  {
+   "at": "2026-11-30T11:54:21Z",
+   "t": "v0.3.91: Tests insight tiles fixed on phones"
+  },
+  {
+   "at": "2026-11-30T12:26:06Z",
+   "t": "v0.3.92: Settings page layout fixed"
+  },
+  {
+   "at": "2026-11-30T12:35:04Z",
+   "t": "v0.3.93: real version in web app, green accents removed"
+  },
+  {
+   "at": "2026-11-30T12:56:28Z",
+   "t": "Landing Mac download falls back to newest release that has a dmg"
+  },
+  {
+   "at": "2026-11-30T13:06:49Z",
+   "t": "v0.3.94: flashcard stats and button hints on phones"
+  },
+  {
+   "at": "2026-11-30T13:19:59Z",
+   "t": "v0.3.95: slim empty state when syllabi exist; web live"
+  },
+  {
+   "at": "2026-11-30T13:30:29Z",
+   "t": "v0.3.96: new event titles parse plain-word dates; landing film poster fallback"
+  },
+  {
+   "at": "2026-11-30T18:06:56Z",
+   "t": "v0.3.97: nav and sidebar buttons stay in PDF reader on desktop; sync error state softer"
+  },
+  {
+   "at": "2026-12-01T02:45:42Z",
+   "t": "v0.3.98: long-list speed fix; offline reload and sync retry checked"
+  }
+ ],
+ "rules": [
+  "Windows first. Android and Mac work is paused; the site shows Windows and Mac only.",
+  "Universal product, not study-only. Landing and docs describe only features that exist in the app.",
+  "No AI-slop UI: every new screen starts with a reference pass on real screenshots that were actually viewed, logged with honest counts in docs/REFERENCES.md.",
+  "Timer is a full page with no card around it. Analytics cover all history, no cap, with Day, Week, Month, Year and All time.",
+  "Text sits centred in every chip, pill and button; audit alignment at desktop and 390 px, dark and light.",
+  "One dark surface scale across the whole app; no mixed blacks.",
+  "Privacy: nothing personal about the owner or testers on any public surface or in git. Demo and sample data is generic. Real data lives only in the owner's own sync space. Study rooms use nicknames only.",
+  "Free tier only, no purchases. Anything that would cost money is parked and listed, not bought.",
+  "Neutral commit identity, short human commit titles, no chat text in code, docs or the site.",
+  "Free or CC0 assets only, logged in docs/REFERENCES.md.",
+  "Every release: tested with real inspection, release notes and README updated, status page updated, tagged and verified as Latest.",
+  "Parked, not started: code signing, Play Store, web app, monetization and growth plan.",
+  "Design: neutral fills, with the brand blue only in small marks. No glow. Content columns are centred at every window width.",
+  "Check every page for centring and alignment at the real window size and at 390 px before shipping.",
+  "QA first: no new features until a full pass over every page and state is done and automated layout checks exist.",
+  "Landing page: never show the whole app window at once. Use cropped single panels, one feature at a time, with playful touches (scribbles, highlights, live demo).",
+  "Design: our own look. References show which data matters, never how it should look. No voxel blocks, towers or skylines in any chart or view."
+ ]
+}
