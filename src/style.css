@@ -2281,3 +2281,6 @@ body[data-fs=small] .eyebrow,body[data-fs=small] .group,body[data-fs=small] .sx-
 .ex-empty.slim svg{width:16px;height:16px}
 
 .syncchip.error{color:var(--ink-2)}
+
+/* long lists: skip layout and paint for rows far off screen */
+.lst .row{content-visibility:auto;contain-intrinsic-size:auto 56px}
